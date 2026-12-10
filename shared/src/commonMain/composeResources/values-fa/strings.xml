@@ -389,7 +389,7 @@
     <string name="assets_done">فایل‌ها به‌روز شد</string>
     <string name="assets_failed">دریافت ناموفق بود</string>
     <string name="assets_source">منبع داده</string>
-    <string name="assets_source_hint">منبع‌ها یکسان نیستند: دسته‌های ایران فقط در Chocolate4U و دسته‌های روسیه فقط در runetfreedom هستند. اگر قانونی دسته‌ای را بخواهد که در فایل شما نیست، هسته اصلاً اجرا نمی‌شود.</string>
+    <string name="assets_source_hint">منبع‌ها یکسان نیستند: دسته‌های ایران فقط در FDeghy و دسته‌های روسیه فقط در runetfreedom هستند. اگر قانونی دسته‌ای را بخواهد که در فایل شما نیست، هسته اصلاً اجرا نمی‌شود.</string>
     <string name="assets_bundled_note">فایل‌های داده همراه اپ نصب می‌شوند، پس مسیریابی از همان ابتدا کار می‌کند. برای نسخهٔ تازه‌تر دانلود کنید.</string>
 
     <string name="manual_encryption">رمزنگاری</string>

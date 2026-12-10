@@ -48,7 +48,10 @@ class DesktopSettings(private val store: KeyValueStore) {
                 )
             }
             runCatching {
-                if (moved != null && moved != stored) store.putString(KEY, json.encodeToString(AppSettings.serializer(), moved))
+                if (moved != null) {
+                    val encoded = json.encodeToString(AppSettings.serializer(), moved)
+                    if (moved != stored || encoded != raw) store.putString(KEY, encoded)
+                }
                 store.putString(DEFAULTS_KEY, DEFAULTS_VERSION)
             }
             moved
@@ -94,7 +97,7 @@ class DesktopSettings(private val store: KeyValueStore) {
         const val DESIGN_VERSION = "bento"
         const val MODE_VERSION = "2"
         const val DEFAULTS_KEY = "routing_defaults_version"
-        const val DEFAULTS_VERSION = "3"
+        const val DEFAULTS_VERSION = "4"
         const val LEGACY_RENDEZVOUS = "amp"
         const val LEGACY_DIRECT_DNS = "223.5.5.5"
     }

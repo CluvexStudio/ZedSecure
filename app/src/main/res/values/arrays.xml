@@ -251,6 +251,6 @@
     <string-array name="geo_files_sources" translatable="false">
         <item>Loyalsoldier/v2ray-rules-dat</item>
         <item>runetfreedom/russia-v2ray-rules-dat</item>
-        <item>Chocolate4U/Iran-v2ray-rules</item>
+        <item>FDeghy/Iran-v2ray-rules</item>
     </string-array>
 </resources>

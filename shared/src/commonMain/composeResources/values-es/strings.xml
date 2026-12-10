@@ -411,7 +411,7 @@
     <string name="assets_done">Archivos de datos actualizados</string>
     <string name="assets_failed">La descarga falló</string>
     <string name="assets_source">Fuente de datos</string>
-    <string name="assets_source_hint">Las fuentes difieren: solo Chocolate4U incluye las categorías de Irán y solo runetfreedom las de Rusia. Si una regla usa una categoría que tus archivos no tienen, el núcleo no se inicia.</string>
+    <string name="assets_source_hint">Las fuentes difieren: solo FDeghy incluye las categorías de Irán y solo runetfreedom las de Rusia. Si una regla usa una categoría que tus archivos no tienen, el núcleo no se inicia.</string>
     <string name="assets_bundled_note">Los archivos de datos vienen incluidos en la app, así que el enrutamiento funciona desde el principio. Descárgalos para tener una copia más reciente.</string>
     <string name="option_none">Ninguno</string>
     <string name="title_ui_settings">Interfaz</string>

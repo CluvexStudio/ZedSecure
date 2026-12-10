@@ -437,7 +437,7 @@
     <string name="assets_done">资源已更新</string>
     <string name="assets_failed">下载失败</string>
     <string name="assets_source">数据来源</string>
-    <string name="assets_source_hint">各来源并不相同：伊朗类别仅 Chocolate4U 提供，俄罗斯类别仅 runetfreedom 提供。若规则引用了文件中没有的类别，内核将无法启动。</string>
+    <string name="assets_source_hint">各来源并不相同：伊朗类别仅 FDeghy 提供，俄罗斯类别仅 runetfreedom 提供。若规则引用了文件中没有的类别，内核将无法启动。</string>
     <string name="assets_bundled_note">数据文件随应用一同安装，因此路由开箱即用。下载可获取更新的版本。</string>
 
     <string name="option_none">无</string>
