@@ -28,31 +28,43 @@ class DesktopSettings(private val store: KeyValueStore) {
 
     private fun load(): AppSettings {
         val raw = store.getString(KEY)
-        val stored = raw?.let {
+        val migratedRaw = raw?.replace(LEGACY_GEO_SOURCE_JSON, CURRENT_GEO_SOURCE_JSON)
+        val stored = migratedRaw?.let {
             runCatching { json.decodeFromString(AppSettings.serializer(), it) }.getOrNull()
         }?.let { settings ->
-            if (settings.renderingMode == RenderingMode.Auto && hadSoftwareRendering(raw)) {
+            if (settings.renderingMode == RenderingMode.Auto && hadSoftwareRendering(migratedRaw)) {
                 settings.copy(renderingMode = RenderingMode.Software)
             } else {
                 settings
             }
         }
+        val prevVersion = store.getString(DEFAULTS_KEY)?.toIntOrNull() ?: 0
         var current = if (store.getString(DEFAULTS_KEY) != DEFAULTS_VERSION) {
             val defaults = AppSettings()
-            val moved = stored?.let {
-                it.copy(
-                    directDns = if (it.directDns == LEGACY_DIRECT_DNS) defaults.directDns else it.directDns,
-                    geoFilesSource = if (it.geoFilesSource == GeoFilesSource.Loyalsoldier) defaults.geoFilesSource else it.geoFilesSource,
-                    domainStrategy = if (it.domainStrategy == DomainStrategy.IpIfNonMatch) defaults.domainStrategy else it.domainStrategy,
-                    torSnowflakeRendezvous = if (it.torSnowflakeRendezvous == LEGACY_RENDEZVOUS) defaults.torSnowflakeRendezvous else it.torSnowflakeRendezvous,
-                )
+            val moved = if (prevVersion < 3) {
+                stored?.let {
+                    it.copy(
+                        directDns = if (it.directDns == LEGACY_DIRECT_DNS) defaults.directDns else it.directDns,
+                        geoFilesSource = if (it.geoFilesSource == GeoFilesSource.Loyalsoldier) defaults.geoFilesSource else it.geoFilesSource,
+                        domainStrategy = if (it.domainStrategy == DomainStrategy.IpIfNonMatch) defaults.domainStrategy else it.domainStrategy,
+                        torSnowflakeRendezvous = if (it.torSnowflakeRendezvous == LEGACY_RENDEZVOUS) defaults.torSnowflakeRendezvous else it.torSnowflakeRendezvous,
+                    )
+                }
+            } else {
+                stored
             }
             runCatching {
-                if (moved != null && moved != stored) store.putString(KEY, json.encodeToString(AppSettings.serializer(), moved))
+                if (moved != null) {
+                    val encoded = json.encodeToString(AppSettings.serializer(), moved)
+                    if (moved != stored || encoded != raw) store.putString(KEY, encoded)
+                }
                 store.putString(DEFAULTS_KEY, DEFAULTS_VERSION)
             }
             moved
         } else {
+            if (stored != null && migratedRaw != raw) {
+                runCatching { store.putString(KEY, json.encodeToString(AppSettings.serializer(), stored)) }
+            }
             stored
         }
         if (current != null && store.getString(DESIGN_KEY) != DESIGN_VERSION) {
@@ -94,8 +106,10 @@ class DesktopSettings(private val store: KeyValueStore) {
         const val DESIGN_VERSION = "bento"
         const val MODE_VERSION = "2"
         const val DEFAULTS_KEY = "routing_defaults_version"
-        const val DEFAULTS_VERSION = "3"
+        const val DEFAULTS_VERSION = "4"
         const val LEGACY_RENDEZVOUS = "amp"
         const val LEGACY_DIRECT_DNS = "223.5.5.5"
+        const val LEGACY_GEO_SOURCE_JSON = "\"geoFilesSource\":\"Chocolate4U\""
+        const val CURRENT_GEO_SOURCE_JSON = "\"geoFilesSource\":\"FDeghy\""
     }
 }

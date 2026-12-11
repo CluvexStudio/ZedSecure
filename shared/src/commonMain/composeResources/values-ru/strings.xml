@@ -437,7 +437,7 @@
     <string name="assets_done">Файлы данных обновлены</string>
     <string name="assets_failed">Не удалось загрузить</string>
     <string name="assets_source">Источник данных</string>
-    <string name="assets_source_hint">Наборы различаются: иранские категории есть только у Chocolate4U, российские — только у runetfreedom. Если правило ссылается на отсутствующую категорию, ядро не запустится.</string>
+    <string name="assets_source_hint">Наборы различаются: иранские категории есть только у FDeghy, российские — только у runetfreedom. Если правило ссылается на отсутствующую категорию, ядро не запустится.</string>
     <string name="assets_bundled_note">Файлы данных входят в приложение, поэтому маршрутизация работает сразу. Загрузите, чтобы обновить их.</string>
 
     <string name="option_none">Нет</string>

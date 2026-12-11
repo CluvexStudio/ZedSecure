@@ -436,7 +436,7 @@
     <string name="assets_done">Assets updated</string>
     <string name="assets_failed">Download failed</string>
     <string name="assets_source">Data source</string>
-    <string name="assets_source_hint">Sources differ: only Chocolate4U carries the Iran categories and only runetfreedom the Russian ones. A rule naming a category your files lack stops the core from starting.</string>
+    <string name="assets_source_hint">Sources differ: only FDeghy carries the Iran categories and only runetfreedom the Russian ones. A rule naming a category your files lack stops the core from starting.</string>
     <string name="assets_bundled_note">Data files ship with the app, so routing works out of the box. Download to get a fresher copy.</string>
 
     <string name="option_none">None</string>
