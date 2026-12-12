@@ -17,10 +17,12 @@ object SshLink {
 
         val remark = body.substringAfter('#', "").let { ConfigParser.percentDecode(it) }
         val withoutRemark = body.substringBefore('#')
+        val query = queryOf(withoutRemark.substringAfter('?', ""))
+        val authority = withoutRemark.substringBefore('?').trimEnd('/')
 
-        val userInfo = withoutRemark.substringBeforeLast('@', "")
-        val endpoint = withoutRemark.substringAfterLast('@')
-        if (userInfo.isBlank() || endpoint.isBlank()) return null
+        val userInfo = authority.substringBeforeLast('@', "")
+        val endpoint = authority.substringAfterLast('@')
+        if (endpoint.isBlank()) return null
 
         val host: String
         val port: Int
@@ -33,18 +35,20 @@ object SshLink {
         }
         if (host.isBlank()) return null
 
-        val fields = splitFields(userInfo)
-            ?: splitFields(runCatching { decodeBase64(userInfo) }.getOrNull().orEmpty())
-            ?: listOf(ConfigParser.percentDecode(userInfo))
+        val fields = ownFields(userInfo)
+            ?: ownFields(runCatching { decodeBase64(userInfo) }.getOrNull().orEmpty())
+            ?: standardFields(userInfo)
 
-        val username = fields.getOrNull(0)?.let { ConfigParser.percentDecode(it) }.orEmpty()
-        val password = fields.getOrNull(1)?.let { ConfigParser.percentDecode(it) }.orEmpty()
-        val keyBlob = fields.getOrNull(2).orEmpty()
+        val username = ConfigParser.percentDecode(query.pick("user", "username") ?: fields[0]).trim()
+        val password = ConfigParser.percentDecode(query.pick("password", "pass", "pwd") ?: fields[1])
         if (username.isBlank()) return null
 
-        val privateKey = keyBlob.takeIf { it.isNotBlank() }
-            ?.let { runCatching { decodeBase64(it) }.getOrNull() }
-            ?.takeIf { it.contains("PRIVATE KEY") }
+        val privateKey = (query.pick("pk", "private_key", "privatekey", "key") ?: fields[2])
+            .takeIf { it.isNotBlank() }
+            ?.let(::keyOf)
+            .orEmpty()
+        val passphrase = query.pick("pkp", "passphrase", "key_passphrase", "private_key_passphrase")
+            ?.let { ConfigParser.percentDecode(it) }
             .orEmpty()
 
         return (remark.ifBlank { "$username@$host" }) to SshProfile(
@@ -54,6 +58,7 @@ object SshLink {
             authType = if (privateKey.isNotBlank()) SshProfile.AUTH_KEY else SshProfile.AUTH_PASSWORD,
             password = password,
             privateKey = privateKey,
+            keyPassphrase = passphrase,
         )
     }
 
@@ -72,16 +77,42 @@ object SshLink {
         return "$PREFIX$userInfo@$host:${profile.port}$fragment"
     }
 
-    private fun splitFields(value: String): List<String>? {
+    private fun ownFields(value: String): List<String>? {
         if (value.isBlank()) return null
         val parts = value.split(',')
-        if (parts.size < 3) return null
+        if (parts.size < 3 || parts.first().contains(':')) return null
+        val key = parts.last().trim()
+        if (key.isNotEmpty() && keyOf(key) == null) return null
 
         return listOf(
             parts.first().trim(),
             parts.subList(1, parts.size - 1).joinToString(",").trim(),
-            parts.last().trim(),
+            key,
         )
+    }
+
+    private fun standardFields(value: String): List<String> {
+        val colon = value.indexOf(':')
+        if (colon >= 0) return listOf(value.substring(0, colon), value.substring(colon + 1), "")
+        val parts = value.split(',')
+        if (parts.size == 2) return listOf(parts[0].trim(), parts[1], "")
+        return listOf(value, "", "")
+    }
+
+    private fun queryOf(raw: String): Map<String, String> = raw.split('&').mapNotNull { part ->
+        val name = part.substringBefore('=').trim().lowercase()
+        if (name.isEmpty()) null else name to part.substringAfter('=', "")
+    }.toMap()
+
+    private fun Map<String, String>.pick(vararg names: String): String? =
+        names.firstNotNullOfOrNull { name -> this[name]?.takeIf { it.isNotBlank() } }
+
+    private fun keyOf(raw: String): String? {
+        val plain = ConfigParser.percentDecode(raw).trim()
+        if (plain.contains("PRIVATE KEY")) return plain
+        return listOf(raw.trim(), plain).firstNotNullOfOrNull { candidate ->
+            runCatching { decodeBase64(candidate) }.getOrNull()?.takeIf { it.contains("PRIVATE KEY") }
+        }
     }
 
     private const val HEX = "0123456789ABCDEF"
