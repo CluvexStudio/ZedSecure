@@ -1,17 +1,18 @@
 package dev.cluvex.zedsecure.desktop.platform
 
+import dev.cluvex.zedsecure.desktop.core.PrivateDirs
 import dev.cluvex.zedsecure.platform.KeyValueStore
 import java.io.File
 import java.util.Properties
 
 class DesktopKeyValueStore(name: String) : KeyValueStore {
-    private val file: File = configDir().resolve("$name.properties")
+    private val file: File = configDir().resolve("$name.properties").also { PrivateDirs.hideFromOthers(it.parentFile) }
     private val props = Properties().apply {
         runCatching { if (file.exists()) file.inputStream().use { load(it) } }
     }
 
     private fun persist() = runCatching {
-        file.parentFile?.mkdirs()
+        if (file.parentFile.mkdirs()) PrivateDirs.hideFromOthers(file.parentFile)
 
         val tmp = java.io.File(file.parentFile, file.name + ".tmp")
         tmp.outputStream().use { props.store(it, "ZedSecure") }

@@ -130,6 +130,7 @@ fun main(args: Array<String>) {
         return
     }
     AppInfo.versionName = BUILD_VERSION
+    dev.cluvex.zedsecure.desktop.core.PrivateDirs.dropSharedLeftover()
     dev.cluvex.zedsecure.core.SshHostKeys.attach(DesktopKeyValueStore("ssh-keys"))
     Runtime.getRuntime().addShutdownHook(Thread { runCatching { DesktopVpn.shutdown() } })
 

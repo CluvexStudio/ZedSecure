@@ -71,13 +71,13 @@ private fun List<TrayEntry>.signature(): String = joinToString("|") { entry ->
 }
 
 private fun trayPng(key: String, icon: Painter): String {
-    val file = File(System.getProperty("java.io.tmpdir"), "zedsecure-tray-$key.png")
+    val file = File(dev.cluvex.zedsecure.desktop.core.PrivateDirs.work, "tray-$key.png")
     ImageIO.write(render(icon, LINUX_TRAY_PX), "png", file)
     return file.absolutePath
 }
 
 private fun trayIco(key: String, icon: Painter): String {
-    val file = File(System.getProperty("java.io.tmpdir"), "zedsecure-tray-$key.ico")
+    val file = File(dev.cluvex.zedsecure.desktop.core.PrivateDirs.work, "tray-$key.ico")
     file.writeBytes(icoBytes(WINDOWS_ICON_SIZES.map { render(icon, it) }))
     return file.absolutePath
 }

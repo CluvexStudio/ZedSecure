@@ -2,13 +2,14 @@ package dev.cluvex.zedsecure.desktop
 
 import dev.cluvex.zedsecure.desktop.core.AdminAnswer
 import dev.cluvex.zedsecure.desktop.core.Os
+import dev.cluvex.zedsecure.desktop.core.PrivateDirs
 import dev.cluvex.zedsecure.desktop.core.SystemProxy
 import dev.cluvex.zedsecure.desktop.core.TunMode
 import dev.cluvex.zedsecure.desktop.core.XrayCore
 import java.io.File
 
 fun main(args: Array<String>) {
-    val work = File(System.getProperty("java.io.tmpdir"), "zedsecure").apply { mkdirs() }
+    val work = PrivateDirs.work
     when (args.getOrNull(0)) {
         "system" -> {
             val (h, p) = hostPort(args) ?: return usage()

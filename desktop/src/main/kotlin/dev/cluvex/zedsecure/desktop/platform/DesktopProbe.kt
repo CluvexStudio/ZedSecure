@@ -2,6 +2,7 @@ package dev.cluvex.zedsecure.desktop.platform
 
 import dev.cluvex.zedsecure.core.LogBus
 import dev.cluvex.zedsecure.core.VpnManager
+import dev.cluvex.zedsecure.desktop.core.PrivateDirs
 import dev.cluvex.zedsecure.desktop.core.XrayBinary
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -17,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 object DesktopProbe {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val work = File(System.getProperty("java.io.tmpdir"), "zedsecure/probe").apply { mkdirs() }
+    private val work by lazy { File(PrivateDirs.work, "probe").apply { mkdirs() } }
     private val seq = AtomicInteger(0)
     private val running = java.util.concurrent.ConcurrentHashMap.newKeySet<Process>()
 

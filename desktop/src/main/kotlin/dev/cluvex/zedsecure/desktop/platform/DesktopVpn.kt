@@ -11,6 +11,7 @@ import dev.cluvex.zedsecure.desktop.core.DesktopTor
 import dev.cluvex.zedsecure.desktop.core.DesktopTun
 import dev.cluvex.zedsecure.desktop.core.EngineCgroup
 import dev.cluvex.zedsecure.desktop.core.PhysicalInterface
+import dev.cluvex.zedsecure.desktop.core.PrivateDirs
 import dev.cluvex.zedsecure.core.LocalPortPicker
 import dev.cluvex.zedsecure.desktop.core.SystemProxy
 import dev.cluvex.zedsecure.desktop.core.Os
@@ -43,7 +44,7 @@ object DesktopVpn {
     private const val CARRIER_CONFIG = "xray-carrier.json"
     private const val CHAIN = "The chain"
 
-    val work = File(System.getProperty("java.io.tmpdir"), "zedsecure").apply { mkdirs() }
+    val work: File get() = PrivateDirs.work
     @Volatile private var xray: XrayCore? = null
     private var tun: DesktopTun? = null
     private var stats: DesktopStats? = null

@@ -37,8 +37,8 @@ class DesktopMasterDns(
             ?: return fail("MasterDNS is not bundled with this build")
         val port = (firstPort..lastPort).firstOrNull { !inUse(it) } ?: return fail("no free local port near $firstPort")
         return try {
-            val dir = File(workDir, "masterdns-client").apply { mkdirs() }
-            val config = File(dir, "client_config.toml").apply { writeText(profile.copy(listenPort = port).toToml(LISTEN_HOST)) }
+            val dir = File(workDir, CLIENT_DIR).apply { mkdirs() }
+            val config = File(dir, CLIENT_CONFIG).apply { writeText(profile.copy(listenPort = port).toToml(LISTEN_HOST)) }
             val resolvers = File(dir, "client_resolvers.txt").apply { writeText(profile.resolversText()) }
             val proc = ProcessBuilder(bin.absolutePath, "-config", config.absolutePath, "-resolvers", resolvers.absolutePath)
                 .directory(dir)
@@ -79,6 +79,7 @@ class DesktopMasterDns(
                 running.waitFor(2, TimeUnit.SECONDS)
             }
         }
+        File(workDir, "$CLIENT_DIR/$CLIENT_CONFIG").delete()
     }
 
     private fun fail(reason: String): Int {
@@ -113,6 +114,8 @@ class DesktopMasterDns(
 
     companion object {
         const val LISTEN_HOST = "127.0.0.1"
+        private const val CLIENT_DIR = "masterdns-client"
+        private const val CLIENT_CONFIG = "client_config.toml"
         private const val READY_TIMEOUT_MS = 120_000L
         private val ERROR_WORDS = listOf("error", "failed", "fatal", "refused", "no usable")
         private val FATAL_WORDS = listOf("No valid connections", "MTU tests failed")
