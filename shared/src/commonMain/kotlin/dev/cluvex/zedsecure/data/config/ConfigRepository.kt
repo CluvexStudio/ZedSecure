@@ -35,6 +35,7 @@ import dev.cluvex.zedsecure.domain.config.SshLink
 import dev.cluvex.zedsecure.domain.config.SingBoxJson
 import dev.cluvex.zedsecure.domain.config.SingBoxLinks
 import dev.cluvex.zedsecure.domain.config.ServerIdentity
+import dev.cluvex.zedsecure.domain.config.ClashYaml
 import dev.cluvex.zedsecure.domain.config.SingBoxOnlyServers
 import dev.cluvex.zedsecure.domain.config.SubscriptionPreset
 import dev.cluvex.zedsecure.domain.config.Subscription
@@ -184,6 +185,12 @@ class ConfigRepository(private val store: KeyValueStore) {
             return@runCatching importText(link, subscriptionId).getOrThrow()
         }
 
+        if (ClashYaml.looksLike(trimmed)) {
+            val items = ClashYaml.parse(trimmed)
+            if (items.isEmpty()) throw IllegalArgumentException("no supported proxies in this Clash config")
+            return@runCatching importClash(items, subscriptionId)
+        }
+
         val bodies = buildList {
             runCatching { ConfigParser.decodeBase64Utf8(trimmed) }
                 .getOrNull()
@@ -241,6 +248,45 @@ class ConfigRepository(private val store: KeyValueStore) {
     private fun presetFor(subscriptionId: String): SubscriptionPreset? = subscriptionId.takeIf { it.isNotBlank() }
         ?.let { id -> _subscriptions.value.firstOrNull { it.id == id.removePrefix(STAGING).removePrefix(EXTRA) }?.preset }
         ?.takeUnless { it.isEmpty }
+
+    private fun importClash(items: List<ClashYaml.Item>, subscriptionId: String): Int {
+        val current = _profiles.value
+        val fresh = mutableListOf<VpnProfile>()
+        var duplicates = 0
+        val preset = presetFor(subscriptionId)
+        items.forEach { item ->
+            runCatching {
+                when (item) {
+                    is ClashYaml.Link -> VpnProfile.fromAnyLink(
+                        link = preset?.apply(item.link) ?: item.link,
+                        id = newId(),
+                        addedAt = currentTimeMillis(),
+                        subscriptionId = subscriptionId,
+                    )
+                    is ClashYaml.SingBox -> VpnProfile.fromSingBox(
+                        server = SingBoxJson.servers(item.fragment).first(),
+                        id = newId(),
+                        addedAt = currentTimeMillis(),
+                        subscriptionId = subscriptionId,
+                        name = item.name,
+                    )
+                }
+            }.onSuccess { profile ->
+                val payload = profile.rawPayload()
+                val duplicate = (current + fresh).any { it.subscriptionId == subscriptionId && it.rawPayload() == payload }
+                if (duplicate) duplicates++ else fresh += profile
+            }
+        }
+        lastImportDuplicates = duplicates
+        if (fresh.isEmpty()) {
+            if (duplicates > 0) return 0
+            throw IllegalArgumentException("no supported proxies in this Clash config")
+        }
+        _profiles.value = if (subscriptionId.isBlank()) fresh + current else current + fresh
+        persistProfiles()
+        if (_activeId.value == null) setActive(_profiles.value.firstOrNull()?.id)
+        return fresh.size
+    }
 
     private fun importSingBoxJson(body: String, subscriptionId: String): Int? {
         val shape = SingBoxJson.shapeOf(body)

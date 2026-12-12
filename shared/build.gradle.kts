@@ -30,6 +30,8 @@ kotlin {
                 api(libs.jsch)
 
                 implementation(libs.zxing.core)
+
+                implementation(libs.snakeyaml.engine)
             }
         }
         getByName("commonMain") {
