@@ -34,6 +34,7 @@ import dev.cluvex.zedsecure.domain.config.SsdLink
 import dev.cluvex.zedsecure.domain.config.SshLink
 import dev.cluvex.zedsecure.domain.config.SingBoxJson
 import dev.cluvex.zedsecure.domain.config.SingBoxLinks
+import dev.cluvex.zedsecure.domain.config.ServerIdentity
 import dev.cluvex.zedsecure.domain.config.SingBoxOnlyServers
 import dev.cluvex.zedsecure.domain.config.SubscriptionPreset
 import dev.cluvex.zedsecure.domain.config.Subscription
@@ -971,13 +972,17 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun removeDuplicates(): Int {
-        val seen = HashSet<String>()
-        val kept = ArrayList<VpnProfile>()
-        var removed = 0
-        _profiles.value.forEach { profile ->
-            val key = profile.rawPayload() ?: profile.id
-            if (profile.isLocked || seen.add(key)) kept += profile else removed++
+        val list = _profiles.value
+        val keys = list.map { ServerIdentity.of(it) ?: "id:${it.id}" }
+        val active = _activeId.value
+        val keeper = HashMap<String, Int>()
+        list.forEachIndexed { index, profile ->
+            if (profile.isLocked) return@forEachIndexed
+            val held = keeper[keys[index]]
+            if (held == null || (profile.id == active && list[held].id != active)) keeper[keys[index]] = index
         }
+        val kept = list.filterIndexed { index, profile -> profile.isLocked || keeper[keys[index]] == index }
+        val removed = list.size - kept.size
         if (removed > 0) {
             _profiles.value = kept
             if (!activeExists()) setActive(kept.firstOrNull()?.id)
