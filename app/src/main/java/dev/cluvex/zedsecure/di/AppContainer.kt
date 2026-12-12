@@ -60,6 +60,12 @@ class AppContainer(context: Context) {
             runCatching { Libv2ray.autoSelectNetworkChanged() }
         }
         dev.cluvex.zedsecure.core.AutoSelect.supportsPinning = true
+        dev.cluvex.zedsecure.core.ConnectionFeed.reader = { after ->
+            runCatching { Libv2ray.recentConnections(after) }.getOrNull()
+        }
+        dev.cluvex.zedsecure.core.ConnectionFeed.source = { active ->
+            dev.cluvex.zedsecure.core.SingBoxEngine.watchConnections(active)
+        }
         TrafficAccountant(configRepository, scope)
 
         LogcatTail.register(scope)

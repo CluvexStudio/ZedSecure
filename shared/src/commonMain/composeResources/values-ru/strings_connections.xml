@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logs_sites">Сайты</string>
+    <string name="logs_sites_search">Поиск сайтов</string>
+    <string name="logs_sites_empty">Сайтов пока нет. Подключитесь и откройте что-нибудь — каждый сайт появится здесь вместе с маршрутом.</string>
+    <string name="conn_route_proxy">Прокси</string>
+    <string name="conn_route_direct">Напрямую</string>
+    <string name="conn_route_block">Заблокировано</string>
+    <string name="conn_route_dns">DNS</string>
+    <string name="noir_live_routing">Маршруты сейчас</string>
+    <string name="noir_live_routing_all">Все</string>
+    <string name="noir_live_routing_wait">Откройте сайт — он появится здесь.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logs_sites">Sitios</string>
+    <string name="logs_sites_search">Buscar sitios</string>
+    <string name="logs_sites_empty">Aún no hay sitios. Conéctate y abre algo; cada sitio aparece aquí con la ruta que tomó.</string>
+    <string name="conn_route_proxy">Proxy</string>
+    <string name="conn_route_direct">Directo</string>
+    <string name="conn_route_block">Bloqueado</string>
+    <string name="conn_route_dns">DNS</string>
+    <string name="noir_live_routing">Rutas en vivo</string>
+    <string name="noir_live_routing_all">Ver todo</string>
+    <string name="noir_live_routing_wait">Abre un sitio y aparecerá aquí.</string>
+</resources>

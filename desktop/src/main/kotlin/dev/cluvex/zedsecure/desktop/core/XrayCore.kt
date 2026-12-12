@@ -15,7 +15,11 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.TimeUnit
 
-class XrayCore(private val workDir: File, private val engineCgroup: String? = null) {
+class XrayCore(
+    private val workDir: File,
+    private val engineCgroup: String? = null,
+    private val reportConnections: Boolean = true,
+) {
     @Volatile private var process: Process? = null
     @Volatile private var stopped = false
     private val lock = Any()
@@ -38,6 +42,10 @@ class XrayCore(private val workDir: File, private val engineCgroup: String? = nu
     }
 
     private fun echo(source: dev.cluvex.zedsecure.core.LogSource, line: String) {
+        if (line.startsWith(CONN_PREFIX)) {
+            dev.cluvex.zedsecure.core.ConnectionFeed.pushLine(line.substring(CONN_PREFIX.length))
+            return
+        }
         println("[xray] $line")
         if (line.isNotBlank()) {
             val text = line.replace(Regex("^\\d{4}/\\d\\d/\\d\\d \\d\\d:\\d\\d:\\d\\d(\\.\\d+)? "), "")
@@ -55,7 +63,10 @@ class XrayCore(private val workDir: File, private val engineCgroup: String? = nu
             val started = EngineCgroup.start(
                 ProcessBuilder(*command(bin))
                     .directory(workDir)
-                    .apply { environment()["XRAY_LOCATION_ASSET"] = DesktopGeoAssets.dir.absolutePath },
+                    .apply {
+                        environment()["XRAY_LOCATION_ASSET"] = DesktopGeoAssets.dir.absolutePath
+                        if (reportConnections) environment()["ZEDSECURE_CONNS"] = "1"
+                    },
                 engineCgroup,
             )
             val kept = synchronized(lock) {
@@ -108,6 +119,8 @@ class XrayCore(private val workDir: File, private val engineCgroup: String? = nu
     }
 
     companion object {
+        private const val CONN_PREFIX = "zedconn "
+
         private const val READY_TIMEOUT_MS = 20_000L
         private val LOCAL_LISTEN = setOf("127.0.0.1", "localhost", "::1", "0.0.0.0", "::", "")
 

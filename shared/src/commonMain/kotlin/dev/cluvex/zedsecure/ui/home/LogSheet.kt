@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.cluvex.zedsecure.core.ConnSite
+import dev.cluvex.zedsecure.core.ConnectionFeed
 import dev.cluvex.zedsecure.core.LogBus
 import dev.cluvex.zedsecure.core.LogEntry
 import dev.cluvex.zedsecure.core.LogSource
@@ -75,6 +77,8 @@ import dev.cluvex.zedsecure.shared.resources.logs_jump_latest
 import dev.cluvex.zedsecure.shared.resources.logs_no_match
 import dev.cluvex.zedsecure.shared.resources.logs_search
 import dev.cluvex.zedsecure.shared.resources.logs_share
+import dev.cluvex.zedsecure.shared.resources.logs_sites
+import dev.cluvex.zedsecure.shared.resources.logs_sites_search
 import dev.cluvex.zedsecure.shared.resources.logs_source_all
 import dev.cluvex.zedsecure.shared.resources.logs_source_app
 import dev.cluvex.zedsecure.shared.resources.logs_title
@@ -91,6 +95,7 @@ import dev.cluvex.zedsecure.ui.platform.draggableHorizontalScroll
 import dev.cluvex.zedsecure.ui.platform.mouseDragScrollVertical
 import dev.cluvex.zedsecure.ui.platform.rememberAppSheetState
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -140,27 +145,38 @@ private fun sourceColor(source: LogSource, dark: Boolean): Color = when (source)
 }
 
 @Composable
-fun LogSheet(onDismiss: () -> Unit) {
+fun LogSheet(onDismiss: () -> Unit, startOnSites: Boolean = false) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
-        LogPanel(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 20.dp), fill = false)
+        LogPanel(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 20.dp), fill = false, startOnSites = startOnSites)
     }
 }
 
+private const val SITES_TAB = "sites"
+
 @Composable
-fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true) {
+fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, startOnSites: Boolean = false) {
     val platform = LocalPlatform.current
     val glass = Glass.active
     val logsCopied = stringResource(Res.string.logs_copied)
     val entries by LogBus.entries.collectAsStateWithLifecycle()
+    val sites by ConnectionFeed.sites.collectAsStateWithLifecycle()
 
     DisposableEffect(Unit) {
         LogBus.attach()
-        onDispose { LogBus.detach() }
+        ConnectionFeed.attach()
+        onDispose {
+            ConnectionFeed.detach()
+            LogBus.detach()
+        }
     }
     val activeKind by VpnManager.activeKind.collectAsStateWithLifecycle()
     val sessionSource = sourceOfKind(activeKind)
-    var picked by rememberSaveable { mutableStateOf(sessionSource?.name ?: "") }
+    var picked by rememberSaveable { mutableStateOf(if (startOnSites) SITES_TAB else sessionSource?.name ?: "") }
     var query by rememberSaveable { mutableStateOf("") }
+    val sitesMode = picked == SITES_TAB
+    val shownSites = remember(sites, query, sitesMode) {
+        if (sitesMode) sites.filter { connMatches(it, query) } else emptyList()
+    }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
@@ -179,7 +195,8 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true) {
     LaunchedEffect(shown.size, picked) {
         if (shown.isNotEmpty() && atBottom) listState.scrollToItem(shown.lastIndex)
     }
-    val exportText = { shown.joinToString("\n") { LogBus.render(it) } }
+    val exportText = { if (sitesMode) connExport(shownSites) else shown.joinToString("\n") { LogBus.render(it) } }
+    val clearShown = { if (sitesMode) ConnectionFeed.clear() else LogBus.clear() }
 
     Column(modifier) {
         Row(
@@ -206,7 +223,7 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true) {
                 platform.toast(logsCopied)
             }
             val onShare = { platform.shareText(exportText()) }
-            val onClear = { LogBus.clear() }
+            val onClear = clearShown
             if (glass) {
                 GlassToolGroup(
                     listOf(
@@ -222,16 +239,27 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true) {
             }
         }
 
-        SearchBox(query, { query = it }, glass)
+        SearchBox(query, { query = it }, glass, if (sitesMode) Res.string.logs_sites_search else Res.string.logs_search)
 
         Row(
             Modifier.fillMaxWidth().draggableHorizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SourceTab(stringResource(Res.string.logs_source_all), entries.size, selected == null, glass) { picked = "" }
+            SourceTab(stringResource(Res.string.logs_source_all), entries.size, selected == null && !sitesMode, glass) { picked = "" }
+            SourceTab(stringResource(Res.string.logs_sites), sites.size, sitesMode, glass) { picked = SITES_TAB }
             sources.forEach { src ->
                 SourceTab(sourceName(src), counts[src] ?: 0, selected == src, glass) { picked = src.name }
             }
+        }
+
+        if (sitesMode) {
+            SitesBody(
+                sites = shownSites,
+                anySites = sites.isNotEmpty(),
+                glass = glass,
+                modifier = if (fill) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(440.dp),
+            )
+            return@Column
         }
 
         Box(if (fill) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(440.dp)) {
@@ -288,10 +316,10 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true) {
 }
 
 @Composable
-private fun SearchBox(query: String, onQuery: (String) -> Unit, glass: Boolean) {
+private fun SearchBox(query: String, onQuery: (String) -> Unit, glass: Boolean, hint: StringResource) {
     val label = if (glass) Glass.colors.label else MaterialTheme.colorScheme.onSurface
     val muted = if (glass) Glass.colors.label2 else MaterialTheme.colorScheme.onSurfaceVariant
-    val placeholder = stringResource(Res.string.logs_search)
+    val placeholder = stringResource(hint)
     Row(
         Modifier
             .fillMaxWidth()

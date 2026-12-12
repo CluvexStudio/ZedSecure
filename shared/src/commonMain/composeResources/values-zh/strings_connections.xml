@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logs_sites">站点</string>
+    <string name="logs_sites_search">搜索站点</string>
+    <string name="logs_sites_empty">还没有站点。连接后随便打开点什么，每个站点及其所走的线路都会显示在这里。</string>
+    <string name="conn_route_proxy">代理</string>
+    <string name="conn_route_direct">直连</string>
+    <string name="conn_route_block">已拦截</string>
+    <string name="conn_route_dns">DNS</string>
+    <string name="noir_live_routing">实时路由</string>
+    <string name="noir_live_routing_all">全部</string>
+    <string name="noir_live_routing_wait">打开一个网站，它就会出现在这里。</string>
+</resources>

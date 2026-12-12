@@ -412,7 +412,7 @@ object DesktopVpn {
         val port = localPort(CARRIER_PORT)
         val json = keepCoreOutside(DesktopXray.withSocksPort(xrayJsonOf(outer, options), LocalProxy.SOCKS_PORT, port))
         carrierBypass = resolveHosts(DesktopXray.extractServerHosts(json))
-        val core = XrayCore(work)
+        val core = XrayCore(work, reportConnections = false)
         carrier = core
         return if (core.start(json, CARRIER_CONFIG)) port else -1
     }

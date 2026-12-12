@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logs_sites">سایت‌ها</string>
+    <string name="logs_sites_search">جستجوی سایت</string>
+    <string name="logs_sites_empty">هنوز سایتی نیست. وصل شوید و چیزی باز کنید؛ هر سایت با مسیری که رفته اینجا می‌آید.</string>
+    <string name="conn_route_proxy">پروکسی</string>
+    <string name="conn_route_direct">مستقیم</string>
+    <string name="conn_route_block">مسدود</string>
+    <string name="conn_route_dns">DNS</string>
+    <string name="noir_live_routing">مسیر زنده</string>
+    <string name="noir_live_routing_all">همه</string>
+    <string name="noir_live_routing_wait">یک سایت باز کنید تا اینجا بیاید.</string>
+</resources>
