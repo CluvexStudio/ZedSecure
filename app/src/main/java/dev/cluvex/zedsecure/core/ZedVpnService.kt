@@ -79,6 +79,7 @@ class ZedVpnService : VpnService() {
     private var outerDnsTunnel: DnsTunnelController? = null
     private var crossOuterKind: String? = null
     private var crossInnerKind: String? = null
+    @Volatile private var carrierOnFront = false
 
     @Volatile private var userStop = false
     private var killSwitchEnabled = false
@@ -1256,7 +1257,7 @@ class ZedVpnService : VpnService() {
                     pollAutoSelect()
                 }
 
-                val (down, up) = if (FrontCore.isRunning) FrontCore.readTrafficDelta() else when (kind) {
+                val (down, up) = if (FrontCore.isRunning && !carrierOnFront) FrontCore.readTrafficDelta() else when (kind) {
                     VpnManager.KIND_XRAY, VpnManager.KIND_SNISPOOF -> XrayController.readTrafficDelta()
 
                     VpnManager.KIND_PSIPHON -> uidTrafficDelta()
@@ -1548,6 +1549,7 @@ class ZedVpnService : VpnService() {
         connected = false
         connectWhen = 0L
         crossInnerKind = null
+        carrierOnFront = false
 
         lastUidRx = -1L
         lastUidTx = -1L
@@ -1901,7 +1903,7 @@ class ZedVpnService : VpnService() {
         VpnManager.KIND_MASTERDNS -> masterDns?.isRunning == true
         VpnManager.KIND_TOR -> (if (outer) outerTor else tor)?.isRunning == true
         VpnManager.KIND_SSH -> (if (outer) outerSsh else ssh)?.isRunning == true
-        else -> XrayController.isRunning
+        else -> if (outer && carrierOnFront) FrontCore.isRunning else XrayController.isRunning
     }
 
     private fun startCrossChain(
@@ -1987,7 +1989,13 @@ class ZedVpnService : VpnService() {
                         maxListenPort = LocalPorts.SSH_MAX,
                     )
                     outerSsh = c
-                    onReady(c.start())
+                    val port = c.start()
+                    if (port > 0) {
+                        onReady(port)
+                    } else {
+                        VpnManager.onError(engineFailed(R.string.crosschain_outer_failed, c.lastError))
+                        stopEverything()
+                    }
                 }
             }
             VpnManager.KIND_DNS_TUNNEL -> {
@@ -2012,8 +2020,11 @@ class ZedVpnService : VpnService() {
             else -> {
                 val carrierPort = LocalPortPicker.pick(LocalPorts.CHAIN_CARRIER)
                 val carrier = XrayJsonBuilder.withSocksPort(config, LocalPorts.XRAY_SOCKS, carrierPort)
-                if (!XrayController.start(carrier)) {
-                    VpnManager.onError(coreStartError())
+                val onFront = crossInnerKind !in ENGINE_INNERS
+                carrierOnFront = onFront
+                val started = if (onFront) FrontCore.start(this, carrier) else XrayController.start(carrier)
+                if (!started) {
+                    VpnManager.onError(coreStartError(if (onFront) FrontCore.lastError else XrayController.lastError))
                     onReady(-1)
                 } else {
                     onReady(carrierPort)
@@ -2071,7 +2082,13 @@ class ZedVpnService : VpnService() {
                         proxySocksPort = carrierPort,
                     )
                     ssh = c
-                    bridgeEngine(descriptor, c.start(), tunMtu)
+                    val port = c.start()
+                    if (port > 0) {
+                        bridgeEngine(descriptor, port, tunMtu)
+                    } else {
+                        VpnManager.onError(engineFailed(R.string.crosschain_inner_failed, c.lastError))
+                        stopEverything()
+                    }
                 }
             }
             VpnManager.KIND_TOR -> {
@@ -2143,6 +2160,10 @@ class ZedVpnService : VpnService() {
 
     companion object {
         private const val TAG = "ZedVpnService"
+
+        private val ENGINE_INNERS = setOf(
+            VpnManager.KIND_DNS_TUNNEL, VpnManager.KIND_SSH, VpnManager.KIND_TOR, VpnManager.KIND_PSIPHON,
+        )
 
         private const val ZEPTUN_PROOF_MS = 6_000L
 

@@ -808,18 +808,43 @@ class ConfigRepository(private val store: KeyValueStore) {
             is ProfileSource.OpenConnect -> { addOpenConnect(src.settings, name); 1 }
             is ProfileSource.Ikev2 -> { addIkev2(src.settings, name); 1 }
             is ProfileSource.ProxyChain, is ProfileSource.CrossChain -> {
-                val ids = payload.members.map { link ->
-                    val before = _profiles.value.map { it.id }.toSet()
-                    importText(link).getOrThrow()
-                    _profiles.value.firstOrNull { it.id !in before }?.id
-                        ?: throw IllegalArgumentException("chain member did not import")
+                val wanted = if (src is ProfileSource.CrossChain) 2 else payload.members.size
+                require(payload.members.size == wanted && wanted >= 2) { "this chain link is missing its servers" }
+                val created = mutableListOf<String>()
+                val ids = try {
+                    payload.members.map { link -> importChainMember(link, created) }
+                } catch (e: Throwable) {
+                    created.forEach { remove(it) }
+                    throw e
                 }
                 if (src is ProfileSource.ProxyChain) addProxyChain(ids, name)
                 else addCrossChain(ids[0], ids[1], name)
+                lastImportDuplicates = 0
                 1
             }
             else -> throw IllegalArgumentException("unsupported zedsecure:// payload")
         }
+    }
+
+    private fun importChainMember(link: String, created: MutableList<String>): String {
+        val before = _profiles.value.map { it.id }.toSet()
+        importText(link).getOrThrow()
+        _profiles.value.firstOrNull { it.id !in before }?.let { fresh ->
+            created += fresh.id
+            return fresh.id
+        }
+        return existingMemberId(link) ?: throw IllegalArgumentException("chain member did not import")
+    }
+
+    private fun existingMemberId(link: String): String? {
+        val trimmed = link.trim()
+        val payloads = buildSet {
+            add(trimmed)
+            runCatching { VpnProfile.fromAnyLink(link = trimmed, id = "", addedAt = 0L) }
+                .getOrNull()?.rawPayload()?.let { add(it) }
+        }
+        val matches = _profiles.value.filter { it.rawPayload() in payloads }
+        return (matches.firstOrNull { it.subscriptionId.isBlank() } ?: matches.firstOrNull())?.id
     }
 
     fun autoSelectProfile(id: String): VpnProfile? {
