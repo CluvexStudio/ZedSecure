@@ -2,6 +2,7 @@ package dev.cluvex.zedsecure.ui.bento
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import com.materialkolor.ktx.toHct
 import com.materialkolor.ktx.toneColor
 import com.materialkolor.palettes.TonalPalette
@@ -44,6 +45,7 @@ data class BentoColors(
     val stageTone: BentoTone get() = BentoTone(stage, onStage)
     val limeTone: BentoTone get() = BentoTone(lime, onLime)
     val surfaceTone: BentoTone get() = BentoTone(surface, ink)
+    val homeTone: BentoTone get() = BentoTone(lerp(surface, stage, if (dark) 0.34f else 0.14f), ink)
 
     fun tone(kind: BentoToneKind): BentoTone = when (kind) {
         BentoToneKind.Stage -> stageTone

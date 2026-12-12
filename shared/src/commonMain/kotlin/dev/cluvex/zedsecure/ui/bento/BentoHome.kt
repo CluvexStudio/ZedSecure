@@ -240,7 +240,7 @@ internal fun BentoHome(
                                 icon = Res.drawable.ic_download,
                                 bps = if (live) ui.downloadBps else 0,
                                 history = downHistory,
-                                tone = c.blue,
+                                tone = c.homeTone,
                                 live = live,
                                 modifier = Modifier.weight(1f),
                             )
@@ -249,7 +249,7 @@ internal fun BentoHome(
                                 icon = Res.drawable.ic_upload,
                                 bps = if (live) ui.uploadBps else 0,
                                 history = upHistory,
-                                tone = c.violet,
+                                tone = c.homeTone,
                                 live = live,
                                 modifier = Modifier.weight(1f),
                             )
@@ -262,13 +262,13 @@ internal fun BentoHome(
                                 label = stringResource(Res.string.bento_connected_for),
                                 value = if (live) formatElapsed(ui.elapsedSeconds) else "--:--",
                                 onClick = onStatusTap,
-                                tone = c.coral.takeIf { c.colorful },
+                                tone = c.homeTone,
                                 modifier = Modifier.weight(1f),
                             )
                             FactTile(
                                 label = stringResource(Res.string.bento_data_session),
                                 value = formatBytes(ui.totalDownload + ui.totalUpload),
-                                tone = c.cyan.takeIf { c.colorful },
+                                tone = c.homeTone,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -281,10 +281,10 @@ internal fun BentoHome(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             if (onOpenSpeedTest != null && live) {
-                                ActionChip(stringResource(Res.string.title_speedtest), Res.drawable.ic_fill_speed, onOpenSpeedTest, c.pink.takeIf { c.colorful })
+                                ActionChip(stringResource(Res.string.title_speedtest), Res.drawable.ic_fill_speed, onOpenSpeedTest, c.homeTone)
                             }
                             if (onOpenMap != null) {
-                                ActionChip(stringResource(Res.string.map_title), Res.drawable.ic_fill_map, onOpenMap, c.violet.takeIf { c.colorful })
+                                ActionChip(stringResource(Res.string.map_title), Res.drawable.ic_fill_map, onOpenMap, c.homeTone)
                             }
                         }
                     }
@@ -295,7 +295,7 @@ internal fun BentoHome(
                         Row(
                             Modifier
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(c.surface)
+                                .background(c.homeTone.container)
                                 .clickable(role = Role.Button) {
                                     platform.copyToClipboard(localProxyAddress)
                                     platform.toast(copied)
@@ -313,7 +313,7 @@ internal fun BentoHome(
 
                     if (lockedNote != null) {
                         val noteScroll = rememberScrollState()
-                        Box(Modifier.fillMaxWidth().clip(BentoShapes.small()).background(c.surface)) {
+                        Box(Modifier.fillMaxWidth().clip(BentoShapes.small()).background(c.homeTone.container)) {
                             NoteText(
                                 text = lockedNote,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -583,7 +583,7 @@ private fun PickRow(pick: BentoServerPick, index: Int, count: Int, onClick: () -
             .fillMaxWidth()
             .heightIn(min = BentoMetrics.rowMin())
             .clip(BentoShapes.row(index, count))
-            .background(c.surface)
+            .background(c.homeTone.container)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
