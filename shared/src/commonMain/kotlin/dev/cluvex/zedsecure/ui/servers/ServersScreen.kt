@@ -409,7 +409,10 @@ fun ServersScreen(
     LaunchedEffect(subscriptions) {
         val id = openSubscriptionId ?: return@LaunchedEffect
         val index = subscriptions.indexOfFirst { it.id == id }
-        if (index >= 0 && index + 2 != groupIndex) groupIndex = index + 2
+        when {
+            index >= 0 && index + 2 != groupIndex -> groupIndex = index + 2
+            index < 0 -> groupIndex = activeGroupIndex()
+        }
     }
 
     fun afterUpdatePlan() = dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate.AfterUpdate(
@@ -437,8 +440,9 @@ fun ServersScreen(
         }
     }
 
-    androidx.compose.runtime.LaunchedEffect(activeId, subscriptions.size, showAllGroup) {
-        groupIndex = activeGroupIndex()
+    LaunchedEffect(Unit) { groupIndex = activeGroupIndex() }
+    LaunchedEffect(showAllGroup) {
+        if (!showAllGroup && groupIndex == 0) groupIndex = activeGroupIndex()
     }
 
     val shown = when {

@@ -35,6 +35,7 @@ import dev.cluvex.zedsecure.domain.config.SshLink
 import dev.cluvex.zedsecure.domain.config.SingBoxJson
 import dev.cluvex.zedsecure.domain.config.SingBoxLinks
 import dev.cluvex.zedsecure.domain.config.SingBoxOnlyServers
+import dev.cluvex.zedsecure.domain.config.SubscriptionPreset
 import dev.cluvex.zedsecure.domain.config.Subscription
 import dev.cluvex.zedsecure.domain.config.SubscriptionHeaders
 import dev.cluvex.zedsecure.domain.config.SubscriptionMeta
@@ -208,9 +209,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         val current = _profiles.value
         val fresh = mutableListOf<VpnProfile>()
         var duplicates = 0
-        val preset = subscriptionId.takeIf { it.isNotBlank() }
-            ?.let { id -> _subscriptions.value.firstOrNull { it.id == id }?.preset }
-            ?.takeUnless { it.isEmpty }
+        val preset = presetFor(subscriptionId)
         links.map { preset?.apply(it) ?: it }.forEach { link ->
             runCatching {
                 VpnProfile.fromAnyLink(
@@ -237,6 +236,10 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     private var lastImportDuplicates: Int = 0
+
+    private fun presetFor(subscriptionId: String): SubscriptionPreset? = subscriptionId.takeIf { it.isNotBlank() }
+        ?.let { id -> _subscriptions.value.firstOrNull { it.id == id.removePrefix(STAGING).removePrefix(EXTRA) }?.preset }
+        ?.takeUnless { it.isEmpty }
 
     private fun importSingBoxJson(body: String, subscriptionId: String): Int? {
         val shape = SingBoxJson.shapeOf(body)
@@ -1320,9 +1323,12 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     private fun String.withoutFormatChars(): String = filterNot { it.category == CharCategory.FORMAT }
 
-    private fun reuseIdentities(subscriptionId: String, previous: List<VpnProfile>) {
-        if (previous.isEmpty()) return
-        val taken = mutableSetOf<String>()
+    private fun reusedIdentities(
+        fresh: List<VpnProfile>,
+        previous: List<VpnProfile>,
+        taken: MutableSet<String>,
+    ): List<VpnProfile> {
+        if (previous.isEmpty()) return fresh
         fun keys(p: VpnProfile) = listOf(
             p.rawPayload()?.let { "link:$it" },
             "ep:${p.name}|${p.address}|${p.port}",
@@ -1336,24 +1342,49 @@ class ConfigRepository(private val store: KeyValueStore) {
                 byKey.putIfAbsent(k, old)
             }
         }
+        return fresh.map { p ->
+            val old = keys(p).asSequence()
+                .filterNotNull()
+                .mapNotNull { byKey[it] }
+                .firstOrNull { it.id !in taken }
+                ?: return@map p
+            taken += old.id
+            p.copy(
+                id = old.id,
+                addedAt = old.addedAt,
+                lastPingMs = p.lastPingMs ?: old.lastPingMs,
+                countryCode = p.countryCode ?: old.countryCode,
+                bytesDown = old.bytesDown,
+                bytesUp = old.bytesUp,
+            )
+        }
+    }
+
+    private fun commitStaged(subscriptionId: String, staging: String, previous: List<VpnProfile>) {
         _profiles.update { list ->
-            list.map { p ->
-                if (p.subscriptionId != subscriptionId) return@map p
-                val old = keys(p).asSequence()
-                    .filterNotNull()
-                    .mapNotNull { byKey[it] }
-                    .firstOrNull { it.id !in taken }
-                    ?: return@map p
-                taken += old.id
-                p.copy(
-                    id = old.id,
-                    addedAt = old.addedAt,
-                    lastPingMs = p.lastPingMs ?: old.lastPingMs,
-                    countryCode = p.countryCode ?: old.countryCode,
-                    bytesDown = old.bytesDown,
-                    bytesUp = old.bytesUp,
-                )
+            val fresh = list.filter { it.subscriptionId == staging }.map { it.copy(subscriptionId = subscriptionId) }
+            val placed = reusedIdentities(fresh, previous, mutableSetOf())
+            val anchor = list.indexOfFirst { it.subscriptionId == subscriptionId }
+            val rest = list.filterNot { it.subscriptionId == subscriptionId || it.subscriptionId == staging }
+            val at = if (anchor < 0) {
+                rest.size
+            } else {
+                list.subList(0, anchor).count { it.subscriptionId != staging }
             }
+            rest.subList(0, at) + placed + rest.subList(at, rest.size)
+        }
+        persistProfiles()
+    }
+
+    private fun reuseIdentities(subscriptionId: String, previous: List<VpnProfile>) {
+        if (previous.isEmpty()) return
+        val previousIds = previous.mapTo(HashSet()) { it.id }
+        _profiles.update { list ->
+            val fresh = list.filter { it.subscriptionId == subscriptionId && it.id !in previousIds }
+            if (fresh.isEmpty()) return@update list
+            val taken = list.mapNotNullTo(HashSet()) { p -> p.id.takeIf { it in previousIds } }
+            val swapped = fresh.zip(reusedIdentities(fresh, previous, taken)).associate { (a, b) -> a.id to b }
+            list.map { swapped[it.id] ?: it }
         }
         persistProfiles()
     }
@@ -1397,8 +1428,8 @@ class ConfigRepository(private val store: KeyValueStore) {
 
             val previousActive = _activeId.value
 
-            removeAll { it.subscriptionId == id }
-            val first = importText(body, subscriptionId = id)
+            val staging = STAGING + id
+            val first = importText(body, subscriptionId = staging)
             var added = first.getOrElse { 0 }
             if (added == 0) {
                 val fallbackUas = listOf(
@@ -1409,7 +1440,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                 for (fallbackUa in fallbackUas) {
                     val retry = runCatching { fetch(sub.url, fallbackUa) }.getOrNull() ?: continue
                     if (!seenBodies.add(retry.body)) continue
-                    added = importText(retry.body, subscriptionId = id).getOrElse { 0 }
+                    added = importText(retry.body, subscriptionId = staging).getOrElse { 0 }
                     if (added > 0) {
                         if (!SubscriptionHeaders.parse(retry.headers).isEmpty) {
                             meta = SubscriptionHeaders.parse(retry.headers)
@@ -1419,8 +1450,13 @@ class ConfigRepository(private val store: KeyValueStore) {
                 }
             }
 
-            if (added == 0) throw first.exceptionOrNull()
-                ?: IllegalArgumentException("no supported configs found")
+            if (added == 0) {
+                _profiles.update { list -> list.filterNot { it.subscriptionId == staging } }
+                persistProfiles()
+                throw first.exceptionOrNull() ?: IllegalArgumentException("no supported configs found")
+            }
+
+            commitStaged(id, staging, previous)
 
             previous.firstOrNull { it.id == previousActive && SingBoxOnlyServers.isPlaceholder(it) }?.let { old ->
                 _profiles.value
@@ -1430,10 +1466,16 @@ class ConfigRepository(private val store: KeyValueStore) {
 
             added += replaceSingBoxPlaceholders(id, sub.url)
             reuseIdentities(id, previous)
-            if (previousActive != null && _activeId.value != previousActive &&
-                profile(previousActive) != null
-            ) {
-                setActive(previousActive)
+            val activeNow = _activeId.value
+            when {
+                previousActive == null -> Unit
+                profile(previousActive) != null -> if (activeNow != previousActive) setActive(previousActive)
+                activeNow != null && activeNow != previousActive && profile(activeNow) != null -> Unit
+                else -> {
+                    val name = previous.firstOrNull { it.id == previousActive }?.name
+                    val fresh = _profiles.value.filter { it.subscriptionId == id }
+                    setActive((fresh.firstOrNull { it.name == name } ?: fresh.firstOrNull() ?: _profiles.value.firstOrNull())?.id)
+                }
             }
             _subscriptions.value = _subscriptions.value.map {
                 if (it.id == id) {
@@ -1589,6 +1631,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     private fun loadProfiles(): List<VpnProfile> {
         val raw = store.getString(KEY_PROFILES) ?: return emptyList()
         val loaded = runCatching { json.decodeFromString<List<VpnProfile>>(raw) }.getOrDefault(emptyList())
+            .filterNot { it.subscriptionId.startsWith(STAGING) }
         return repairOpenVpnType(loaded)
     }
 
@@ -1625,6 +1668,9 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_SUBS = "subscriptions"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
+        private const val STAGING = "staging:"
+
+        private const val EXTRA = "extra:"
 
         val DEFAULT_UA = "v2rayNG/${AppInfo.versionName}"
 
