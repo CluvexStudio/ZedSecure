@@ -283,6 +283,7 @@ class MainActivity : ComponentActivity() {
         handleConnectRequest(intent)
         val repo = (application as ZedSecureApp).container.settingsRepository
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         setContent {
             val settings by repo.settings.collectAsStateWithLifecycle()
             val dark = when (settings.themeMode) {
