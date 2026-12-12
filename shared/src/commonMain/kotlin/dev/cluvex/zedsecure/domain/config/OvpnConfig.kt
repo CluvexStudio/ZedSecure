@@ -110,7 +110,7 @@ object OvpnConfig {
                     put("peer_address", peer)
                 }
 
-                directives.first("cipher")?.firstOrNull()?.let { put("cipher", it) }
+                directives.first("cipher")?.firstOrNull()?.let(::dataCipher)?.let { put("cipher", it) }
             } else {
                 put("tls", tls(directives, blocks) ?: buildJsonObject {})
                 (username ?: inline?.first)?.takeIf { it.isNotBlank() }?.let { put("username", it) }
@@ -120,14 +120,15 @@ object OvpnConfig {
                     if (args.getOrNull(1) == "1") put("static_challenge_echo", true)
                 }
 
-                val ciphers = directives.first("data-ciphers")?.firstOrNull()
-                    ?.split(':')?.filter { it.isNotBlank() }
+                val pinned = (directives.first("data-ciphers") ?: directives.first("ncp-ciphers"))?.firstOrNull()
+                    ?.split(':')?.mapNotNull(::dataCipher)?.distinct()
                     .orEmpty()
-                if (ciphers.isNotEmpty()) {
-                    putJsonArray("data_ciphers") { ciphers.forEach { add(it) } }
+                val fallback = (directives.first("data-ciphers-fallback") ?: directives.first("cipher"))
+                    ?.firstOrNull()?.let(::dataCipher)
+                val offered = pinned.ifEmpty {
+                    (OFFERED_DATA_CIPHERS + listOfNotNull(fallback?.takeIf { it != "NONE" })).distinct()
                 }
-                val fallback = directives.first("data-ciphers-fallback")?.firstOrNull()
-                    ?: directives.first("cipher")?.firstOrNull()
+                putJsonArray("data_ciphers") { offered.forEach { add(it) } }
                 fallback?.let { put("data_ciphers_fallback", it) }
 
                 directives.number("reneg-sec")?.let {
@@ -161,7 +162,7 @@ object OvpnConfig {
             if (directives.flag("redirect-private")) put("redirect_private", true)
             if (directives.flag("block-ipv6")) put("block_ipv6", true)
 
-            directives.first("auth")?.firstOrNull()?.let { put("auth", it) }
+            directives.first("auth")?.firstOrNull()?.let(::digest)?.let { put("auth", it) }
 
             directives.first("compress")?.let { put("compression", it.firstOrNull() ?: "stub") }
             directives.first("comp-lzo")?.let { put("compression_lzo", it.firstOrNull() ?: "yes") }
@@ -199,8 +200,10 @@ object OvpnConfig {
 
     private fun tls(directives: List<Directive>, blocks: Map<String, List<String>>): JsonObject? {
         val ca = blocks["ca"]
-        val cert = blocks["cert"]
-        val key = blocks["key"]
+        val sendsClientCert = !directives.flag("client-cert-not-required") &&
+            blocks["cert"] != null && blocks["key"] != null
+        val cert = blocks["cert"]?.takeIf { sendsClientCert }
+        val key = blocks["key"]?.takeIf { sendsClientCert }
         val wrapType = when {
             blocks.containsKey("tls-crypt-v2") -> "tls_crypt_v2"
             blocks.containsKey("tls-crypt") -> "tls_crypt"
@@ -340,7 +343,9 @@ object OvpnConfig {
             if (directives.any { it.name == name }) throw UnsupportedException(Reason.UnsupportedCredentials, name)
         }
 
+        val skipsClientCert = directives.flag("client-cert-not-required")
         listOf("ca", "cert", "key", "tls-auth", "tls-crypt", "tls-crypt-v2", "secret").forEach { name ->
+            if (skipsClientCert && (name == "cert" || name == "key")) return@forEach
             val named = directives.first(name)?.firstOrNull()
             if (named != null && !blocks.containsKey(name)) {
                 throw UnsupportedException(Reason.ExternalFiles, "$name $named")
@@ -393,6 +398,20 @@ object OvpnConfig {
     private fun dotted(value: Long): String =
         listOf(24, 16, 8, 0).joinToString(".") { ((value shr it) and 0xff).toString() }
 
+    private fun dataCipher(raw: String): String? {
+        val name = raw.trim().removePrefix("?").uppercase()
+        if (name in DATA_CIPHERS) return name
+        val stream = listOf("-CFB", "-OFB").firstOrNull { name.endsWith(it) } ?: return null
+        return name.takeIf { it.removeSuffix(stream) + "-CBC" in DATA_CIPHERS }
+    }
+
+    private fun digest(raw: String): String? {
+        val name = raw.trim().uppercase().removePrefix("RSA-")
+            .replace(Regex("^SHA2?-"), "SHA")
+            .replace(Regex("^(RIPEMD-?160|RMD160)$"), "RIPEMD160")
+        return name.takeIf { it in DIGESTS }
+    }
+
     private fun ifconfig(directives: List<Directive>): Pair<String, String>? {
         val args = directives.first("ifconfig") ?: return null
         val local = args.getOrNull(0)?.takeIf { it.count { c -> c == '.' } == 3 } ?: return null
@@ -429,7 +448,8 @@ object OvpnConfig {
     private fun comment(text: String): String? = text.lineSequence()
         .map { it.trim() }
         .firstOrNull { (it.startsWith("#") || it.startsWith(";")) && it.length > 2 }
-        ?.drop(1)?.trim()?.takeIf { it.isNotBlank() && it.length <= 60 }
+        ?.drop(1)?.trim()?.replace(Regex("^OVPN_[A-Z0-9_]*NAME\\s*=\\s*"), "")
+        ?.takeIf { it.isNotBlank() && it.length <= 60 }
 
     private fun List<Directive>.first(name: String): List<String>? = firstOrNull { it.name == name }?.args
 
@@ -509,4 +529,19 @@ object OvpnConfig {
     )
 
     private val INLINE_BLOCKS = setOf("ca", "cert", "key", "tls-auth", "tls-crypt", "tls-crypt-v2", "secret")
+
+    private val OFFERED_DATA_CIPHERS = listOf(
+        "AES-256-GCM", "AES-128-GCM", "CHACHA20-POLY1305", "AES-192-GCM", "AES-256-CBC", "AES-192-CBC", "AES-128-CBC",
+    )
+
+    private val DATA_CIPHERS = setOf(
+        "BF-CBC", "DES-CBC", "DES-EDE-CBC", "DES-EDE3-CBC", "CAST5-CBC",
+        "AES-128-CBC", "AES-192-CBC", "AES-256-CBC",
+        "ARIA-128-CBC", "ARIA-192-CBC", "ARIA-256-CBC",
+        "CAMELLIA-128-CBC", "CAMELLIA-192-CBC", "CAMELLIA-256-CBC",
+        "SEED-CBC", "SM4-CBC",
+        "AES-128-GCM", "AES-192-GCM", "AES-256-GCM", "CHACHA20-POLY1305", "NONE",
+    )
+
+    private val DIGESTS = setOf("SHA1", "SHA224", "SHA256", "SHA384", "SHA512", "RIPEMD160", "MD5", "NONE")
 }

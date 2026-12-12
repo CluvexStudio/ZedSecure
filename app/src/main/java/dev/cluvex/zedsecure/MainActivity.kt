@@ -102,9 +102,15 @@ class MainActivity : ComponentActivity() {
             val bytes = runCatching {
                 contentResolver.openInputStream(uri)?.use { it.readBytes() }
             }.getOrNull()
-            val name = uri.lastPathSegment?.substringAfterLast('/') ?: "file"
+            val name = displayNameOf(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file"
             pending?.complete(if (bytes != null) FilePick(name, bytes) else null)
         }
+
+    private fun displayNameOf(uri: Uri): String? = runCatching {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0)?.takeIf { it.isNotBlank() } else null
+        }
+    }.getOrNull()
 
     private var qrScanPending: ((String?) -> Unit)? = null
     private val qrScanLauncher =
