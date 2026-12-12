@@ -8,6 +8,7 @@ import java.security.SecureRandom
 object LocalSecrets {
     private const val PREFS = "zed_local_secrets"
     private const val KEY_CONNECT = "connect_token"
+    private const val KEY_DEVICE = "device_seed"
     private const val EXTRA_CONNECT_TOKEN = "dev.cluvex.zedsecure.extra.CONNECT_TOKEN"
 
     private val cache = HashMap<String, String>()
@@ -26,6 +27,14 @@ object LocalSecrets {
 
     fun forget(intent: Intent) {
         runCatching { intent.removeExtra(EXTRA_CONNECT_TOKEN) }
+    }
+
+    fun openConnectDeviceId(ctx: Context, server: String): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update(secret(ctx, KEY_DEVICE).toByteArray())
+        digest.update(0.toByte())
+        digest.update(server.trim().lowercase().toByteArray())
+        return digest.digest().joinToString("") { "%02X".format(it) }
     }
 
     @Synchronized

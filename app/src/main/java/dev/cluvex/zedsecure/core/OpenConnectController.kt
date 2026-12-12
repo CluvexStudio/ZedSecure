@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import dev.cluvex.zedsecure.core.AppLog as Log
 import dev.cluvex.zedsecure.domain.config.OpenConnectProfile
-import dev.cluvex.zedsecure.platform.DeviceIdentity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -456,7 +455,10 @@ class OpenConnectController(
             if (profile.reportedOs.isNotBlank()) {
                 setReportedOS(profile.reportedOs)
                 if (OpenConnectProfile.isMobileOs(profile.reportedOs)) {
-                    runCatching { setMobileInfo("1.0", profile.reportedOs, deviceUniqueId()) }
+                    runCatching {
+                        val server = profile.serverUrl().removePrefix("https://").substringBefore('/')
+                        setMobileInfo("1.0", profile.reportedOs, LocalSecrets.openConnectDeviceId(service, server))
+                    }
                 }
             }
 
@@ -564,12 +566,6 @@ class OpenConnectController(
             return runCatching { kotlin.io.encoding.Base64.Default.decode(cleaned) }
                 .recoverCatching { kotlin.io.encoding.Base64.UrlSafe.decode(cleaned) }
                 .getOrElse { ByteArray(0) }
-        }
-
-        fun deviceUniqueId(): String {
-            val raw = DeviceIdentity.id.ifBlank { "zedsecure" }
-
-            return raw.filter { it.isLetterOrDigit() }.lowercase().padEnd(16, '0').take(40)
         }
 
         private val PIN_PREFIX = Regex("^(sha1|sha256|pin-sha256):", RegexOption.IGNORE_CASE)
