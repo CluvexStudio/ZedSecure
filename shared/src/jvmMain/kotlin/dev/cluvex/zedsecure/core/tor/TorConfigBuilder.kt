@@ -109,8 +109,7 @@ object TorConfigBuilder {
         } else {
             val defaults = defaultBridges(torDir, transport)
             val enabled = settings.torEnabledBridges.split('\n').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-            val chosen = if (enabled.isEmpty()) defaults.take(8) else defaults.filter { it in enabled }
-            chosen.ifEmpty { defaults.take(8) }
+            defaults.filter { it in enabled }.ifEmpty { defaults }
         }
         lines.forEach { appendLine("Bridge $it") }
     }
