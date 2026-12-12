@@ -258,7 +258,7 @@ fun SingBoxFields(draft: SingBoxDraft) {
             SbField(draft["idle_session_check_interval"], { draft["idle_session_check_interval"] = it }, Res.string.sb_idle_check)
             SbField(draft["idle_session_timeout"], { draft["idle_session_timeout"] = it }, Res.string.sb_idle_timeout)
             SbField(draft["min_idle_session"], { draft["min_idle_session"] = it.filter(Char::isDigit).take(4) }, Res.string.sb_min_idle, number = true)
-            TlsFields(draft, alpnDefault = null, fingerprint = true)
+            TlsFields(draft, alpnDefault = null, fingerprint = true, reality = true)
         }
         SingBoxKind.HYSTERIA -> {
             SbField(draft.user, { draft.user = it }, Res.string.manual_auth)
@@ -396,8 +396,36 @@ fun SingBoxFields(draft: SingBoxDraft) {
 }
 
 @Composable
-private fun TlsFields(draft: SingBoxDraft, alpnDefault: String?, fingerprint: Boolean, sniKey: String = "sni") {
+private fun TlsFields(draft: SingBoxDraft, alpnDefault: String?, fingerprint: Boolean, sniKey: String = "sni", reality: Boolean = false) {
+    val usingReality = reality && (draft["security"].equals("reality", ignoreCase = true) || draft["pbk"].isNotBlank())
+    if (reality) {
+        PickerField(
+            stringResource(Res.string.manual_security),
+            listOf("" to "TLS", "reality" to "REALITY"),
+            if (usingReality) "reality" else "",
+            { picked ->
+                draft["security"] = picked
+                if (picked.isEmpty()) {
+                    draft["pbk"] = ""
+                    draft["sid"] = ""
+                } else if (draft["fp"].isBlank()) {
+                    draft["fp"] = "chrome"
+                }
+            },
+        )
+    }
     SbField(draft[sniKey], { draft[sniKey] = it }, Res.string.manual_sni)
+    if (usingReality) {
+        SbField(draft["pbk"], { draft["pbk"] = it.trim() }, Res.string.manual_public_key)
+        SbField(draft["sid"], { draft["sid"] = it.trim() }, Res.string.manual_short_id)
+        PickerField(
+            stringResource(Res.string.manual_fingerprint),
+            SingBoxTuning.FINGERPRINTS.map { it to it },
+            draft["fp"].ifBlank { "chrome" },
+            { draft["fp"] = it },
+        )
+        return
+    }
     OutlinedTextField(
         value = draft["alpn"],
         onValueChange = { draft["alpn"] = it },

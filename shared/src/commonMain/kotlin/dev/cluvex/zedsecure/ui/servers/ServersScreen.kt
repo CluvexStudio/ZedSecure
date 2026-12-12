@@ -1787,6 +1787,14 @@ fun ServersScreen(
 
     editTarget?.let { target ->
         val singBoxFormLink = remember(target.id, editAsJson) { if (editAsJson) null else singBoxFormLinkOf(target) }
+        val singBoxExtras = remember(target.id, editAsJson) {
+            if (editAsJson) {
+                null
+            } else {
+                (target.source as? dev.cluvex.zedsecure.domain.config.ProfileSource.SingBox)?.json
+                    ?.let { dev.cluvex.zedsecure.domain.config.SingBoxLinks.fragmentExtras(it) }
+            }
+        }
         when {
             singBoxFormLink != null -> {
                 ManualConfigSheet(
@@ -1805,7 +1813,12 @@ fun ServersScreen(
                         if (updated == null) {
                             toastRes(Res.string.config_invalid)
                         } else {
-                            repository.update(updated.copy(lastPingMs = target.lastPingMs, countryCode = target.countryCode))
+                            val kept = singBoxExtras?.let { extras ->
+                                (updated.source as? dev.cluvex.zedsecure.domain.config.ProfileSource.SingBox)?.let { src ->
+                                    updated.copy(source = src.copy(json = dev.cluvex.zedsecure.domain.config.SingBoxLinks.withExtras(src.json, extras)))
+                                }
+                            } ?: updated
+                            repository.update(kept.copy(lastPingMs = target.lastPingMs, countryCode = target.countryCode))
                             toastRes(Res.string.saved)
                         }
                         editTarget = null

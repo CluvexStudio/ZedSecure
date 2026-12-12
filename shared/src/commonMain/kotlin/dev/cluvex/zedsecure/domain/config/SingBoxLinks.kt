@@ -218,13 +218,84 @@ object SingBoxLinks {
         return Parsed(name, outbound)
     }
 
-    fun formEditable(outbound: JsonObject): Boolean {
-        val type = outbound.str("type") ?: return false
-        if (type !in FORM_TYPES) return false
+    fun formEditable(outbound: JsonObject): Boolean = formExtras(outbound) != null
+
+    fun formExtras(outbound: JsonObject): JsonObject? {
+        val type = outbound.str("type") ?: return null
+        if (type !in FORM_TYPES) return null
         val name = outbound.str("tag") ?: "server"
-        val link = build(outbound, name) ?: return false
-        val back = runCatching { parse(link).outbound }.getOrNull() ?: return false
-        return back == JsonObject(outbound + ("tag" to JsonPrimitive(name)))
+        val link = build(outbound, name) ?: return null
+        val back = runCatching { parse(link).outbound }.getOrNull() ?: return null
+        return extrasOf(meaningful(JsonObject(outbound + ("tag" to JsonPrimitive(name)))), meaningful(back))
+    }
+
+    fun fragmentExtras(fragmentJson: String): JsonObject? {
+        val outbound = singleOutbound(fragmentJson) ?: return null
+        return formExtras(outbound)?.takeIf { it.isNotEmpty() }
+    }
+
+    fun withExtras(fragmentJson: String, extras: JsonObject): String {
+        if (extras.isEmpty()) return fragmentJson
+        val root = runCatching { Json.parseToJsonElement(Jsonc.strip(fragmentJson)) }.getOrNull() as? JsonObject ?: return fragmentJson
+        val outbounds = root["outbounds"] as? JsonArray ?: return fragmentJson
+        val outbound = outbounds.singleOrNull() as? JsonObject ?: return fragmentJson
+        val merged = JsonObject(root + ("outbounds" to JsonArray(listOf(fillMissing(outbound, extras)))))
+        return SingBoxJson.encode(merged)
+    }
+
+    private fun singleOutbound(fragmentJson: String): JsonObject? {
+        val root = runCatching { Json.parseToJsonElement(Jsonc.strip(fragmentJson)) }.getOrNull() as? JsonObject ?: return null
+        if (root.containsKey("endpoints")) return null
+        return (root["outbounds"] as? JsonArray)?.singleOrNull() as? JsonObject
+    }
+
+    private fun fillMissing(target: JsonObject, extras: JsonObject): JsonObject {
+        val out = LinkedHashMap<String, JsonElement>(target)
+        for ((key, value) in extras) {
+            val have = out[key]
+            out[key] = when {
+                have == null -> value
+                have is JsonObject && value is JsonObject -> fillMissing(have, value)
+                else -> have
+            }
+        }
+        return JsonObject(out)
+    }
+
+    private fun meaningful(element: JsonObject): JsonObject = JsonObject(
+        element.mapNotNull { (key, value) ->
+            val kept = when (value) {
+                is JsonObject -> meaningful(value).takeIf { it.isNotEmpty() }
+                is JsonArray -> value.takeIf { it.isNotEmpty() }
+                is JsonNull -> null
+                is JsonPrimitive -> value.takeUnless {
+                    (!it.isString && it.booleanOrNull == false) || (it.isString && it.content.isEmpty())
+                }
+            }
+            kept?.let { key to it }
+        }.toMap(),
+    )
+
+    private fun extrasOf(original: JsonObject, back: JsonObject): JsonObject? {
+        val extras = LinkedHashMap<String, JsonElement>()
+        for ((key, value) in original) {
+            val mirror = back[key]
+            when {
+                mirror == null -> extras[key] = value
+                value is JsonObject && mirror is JsonObject -> {
+                    val inner = extrasOf(value, mirror) ?: return null
+                    if (inner.isNotEmpty()) extras[key] = inner
+                }
+                !sameValue(value, mirror) -> return null
+            }
+        }
+        return JsonObject(extras)
+    }
+
+    private fun sameValue(a: JsonElement, b: JsonElement): Boolean = when {
+        a is JsonPrimitive && b is JsonPrimitive -> a.content == b.content
+        a is JsonArray && b is JsonArray -> a.size == b.size && a.indices.all { sameValue(a[it], b[it]) }
+        else -> a == b
     }
 
     fun build(outbound: JsonObject, name: String): String? {
@@ -672,6 +743,11 @@ object SingBoxLinks {
             ?.takeIf { it.isNotEmpty() }?.let { query += "alpn" to it.joinToString(",") }
         if (kind == TlsKind.Tcp) {
             (tls["utls"] as? JsonObject)?.takeIf { it.bool("enabled") == true }?.str("fingerprint")?.let { query += "fp" to it }
+            (tls["reality"] as? JsonObject)?.takeIf { it.bool("enabled") == true }?.let { reality ->
+                query += "security" to "reality"
+                reality.str("public_key")?.let { query += "pbk" to it }
+                reality.str("short_id")?.let { query += "sid" to it }
+            }
         }
         echQuery(tls)?.let { query += "ech" to it }
     }
@@ -703,10 +779,20 @@ object SingBoxLinks {
             if (kind != TlsKind.Naive && q["disable_sni"]?.truthy() == true) put("disable_sni", true)
             if (alpn.isNotEmpty()) putJsonArray("alpn") { alpn.forEach { add(it) } }
             if (kind == TlsKind.Tcp) {
-                q["fp"]?.trim()?.lowercase()?.takeIf { it in SingBoxTuning.FINGERPRINTS }?.let { fp ->
+                val reality = q["security"]?.trim().equals("reality", ignoreCase = true) || !q["pbk"].isNullOrBlank()
+                val fp = q["fp"]?.trim()?.lowercase()?.takeIf { it in SingBoxTuning.FINGERPRINTS }
+                    ?: if (reality) "chrome" else null
+                fp?.let {
                     putJsonObject("utls") {
                         put("enabled", true)
-                        put("fingerprint", fp)
+                        put("fingerprint", it)
+                    }
+                }
+                if (reality) {
+                    putJsonObject("reality") {
+                        put("enabled", true)
+                        q["pbk"]?.trim()?.takeIf { it.isNotEmpty() }?.let { put("public_key", it) }
+                        q["sid"]?.trim()?.takeIf { it.isNotEmpty() }?.let { put("short_id", it) }
                     }
                 }
             }
