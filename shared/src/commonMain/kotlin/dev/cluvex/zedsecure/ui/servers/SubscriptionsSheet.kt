@@ -435,7 +435,7 @@ private fun UserAgentPicker(value: String, onChange: (String) -> Unit) {
     val singBox = ConfigRepository.SING_BOX_UA
     val isDefault = value.isBlank() || value == default
     val isAlt = value == alt
-    val isSingBox = value == singBox
+    val isSingBox = value == singBox || value == ConfigRepository.LEGACY_SING_BOX_UA
     var custom by remember { mutableStateOf(!isDefault && !isAlt && !isSingBox) }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

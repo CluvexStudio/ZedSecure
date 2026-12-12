@@ -39,6 +39,8 @@ object SingBoxOnlyServers {
         return profiles.flatMap { byPlaceholder[it.id] ?: listOf(it) }
     }
 
+    fun familyOf(profile: VpnProfile): String? = endpointOf(profile)?.family
+
     private data class Endpoint(val address: String, val port: Int, val family: String?)
 
     private fun endpointOf(profile: VpnProfile): Endpoint? {

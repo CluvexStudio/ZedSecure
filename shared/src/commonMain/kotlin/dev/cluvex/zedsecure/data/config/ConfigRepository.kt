@@ -1482,10 +1482,10 @@ class ConfigRepository(private val store: KeyValueStore) {
             val staging = STAGING + id
             val first = importText(body, subscriptionId = staging)
             var added = first.getOrElse { 0 }
+            var answeredUa = primaryUa
             if (added == 0) {
-                val fallbackUas = listOf(
-                    if (primaryUa.startsWith(V2RAYNG_UA_PREFIX)) ALT_UA else DEFAULT_UA,
-                    SING_BOX_UA,
+                val fallbackUas = (
+                    listOf(if (primaryUa.startsWith(V2RAYNG_UA_PREFIX)) ALT_UA else DEFAULT_UA) + SING_BOX_UAS
                 ).filter { it != primaryUa }
                 val seenBodies = mutableSetOf(body)
                 for (fallbackUa in fallbackUas) {
@@ -1493,6 +1493,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                     if (!seenBodies.add(retry.body)) continue
                     added = importText(retry.body, subscriptionId = staging).getOrElse { 0 }
                     if (added > 0) {
+                        answeredUa = fallbackUa
                         if (!SubscriptionHeaders.parse(retry.headers).isEmpty) {
                             meta = SubscriptionHeaders.parse(retry.headers)
                         }
@@ -1505,6 +1506,10 @@ class ConfigRepository(private val store: KeyValueStore) {
                 _profiles.update { list -> list.filterNot { it.subscriptionId == staging } }
                 persistProfiles()
                 throw first.exceptionOrNull() ?: IllegalArgumentException("no supported configs found")
+            }
+
+            if (answeredUa.startsWith(V2RAYNG_UA_PREFIX)) {
+                added += runCatching { addMissingProtocols(id, staging, sub.url) }.getOrDefault(0)
             }
 
             commitStaged(id, staging, previous)
@@ -1540,11 +1545,46 @@ class ConfigRepository(private val store: KeyValueStore) {
         }
     }
 
+    private fun addMissingProtocols(subscriptionId: String, staging: String, url: String): Int {
+        val staged = _profiles.value.filter { it.subscriptionId == staging }
+        if (staged.isEmpty() || staged.any { SingBoxOnlyServers.isPlaceholder(it) }) return 0
+        val families = staged.mapNotNullTo(HashSet()) { SingBoxOnlyServers.familyOf(it) }
+        if (families.isEmpty()) return 0
+        val body = fetchSingBox(url, quick = true) ?: return 0
+        val extra = STAGING + EXTRA + subscriptionId
+        val savedDuplicates = lastImportDuplicates
+        return try {
+            if (importText(body, subscriptionId = extra).getOrElse { 0 } <= 0) return 0
+            val endpoints = staged.mapTo(HashSet()) { "${it.address.lowercase()}:${it.port}" }
+            val keep = _profiles.value.filter { candidate ->
+                candidate.subscriptionId == extra &&
+                    !SingBoxOnlyServers.isPlaceholder(candidate) &&
+                    SingBoxOnlyServers.familyOf(candidate)?.let { it !in families } == true &&
+                    "${candidate.address.lowercase()}:${candidate.port}" !in endpoints
+            }.mapTo(HashSet()) { it.id }
+            if (keep.isEmpty()) return 0
+            _profiles.update { list ->
+                list.mapNotNull { profile ->
+                    when {
+                        profile.subscriptionId != extra -> profile
+                        profile.id in keep -> profile.copy(subscriptionId = staging)
+                        else -> null
+                    }
+                }
+            }
+            keep.size
+        } finally {
+            lastImportDuplicates = savedDuplicates
+            _profiles.update { list -> list.filterNot { it.subscriptionId == extra } }
+            persistProfiles()
+        }
+    }
+
     private fun replaceSingBoxPlaceholders(subscriptionId: String, url: String): Int {
         val imported = _profiles.value.filter { it.subscriptionId == subscriptionId }
         val placeholders = imported.filter { SingBoxOnlyServers.isPlaceholder(it) }
         if (placeholders.isEmpty()) return 0
-        val body = runCatching { fetch(url, SING_BOX_UA).body }.getOrNull() ?: return 0
+        val body = fetchSingBox(url) ?: return 0
         if (SingBoxJson.shapeOf(body) == SingBoxJson.Shape.None) return 0
         val missing = SingBoxOnlyServers.missing(imported, SingBoxJson.servers(body))
         if (missing.isEmpty()) return 0
@@ -1595,20 +1635,36 @@ class ConfigRepository(private val store: KeyValueStore) {
         return total
     }
 
-    private fun fetch(url: String, userAgent: String? = null): HttpTextResponse {
+    private fun fetch(url: String, userAgent: String? = null, quick: Boolean = false): HttpTextResponse {
         val ua = resolveUa(userAgent)
+        val connectMs = if (quick) 8_000 else 15_000
+        val readMs = if (quick) 12_000 else 20_000
         val tunnelPort = dev.cluvex.zedsecure.core.VpnManager.activeSocksPort?.takeIf {
             it > 0 && dev.cluvex.zedsecure.core.VpnManager.status.value.state ==
                 dev.cluvex.zedsecure.domain.model.ConnectionState.Connected
         }
         if (tunnelPort != null) {
-            runCatching { return httpGetResponse(url, userAgent = ua, socksPort = tunnelPort) }
+            runCatching {
+                return httpGetResponse(url, userAgent = ua, socksPort = tunnelPort, connectTimeoutMs = connectMs, readTimeoutMs = readMs)
+            }
         }
-        return httpGetResponse(url, userAgent = ua)
+        return httpGetResponse(url, userAgent = ua, connectTimeoutMs = connectMs, readTimeoutMs = readMs)
+    }
+
+    private fun fetchSingBox(url: String, quick: Boolean = false): String? {
+        var firstAnswer: String? = null
+        for (ua in SING_BOX_UAS) {
+            val body = runCatching { fetch(url, ua, quick).body }.getOrNull() ?: break
+            if (SingBoxJson.shapeOf(body) != SingBoxJson.Shape.None) return body
+            if (firstAnswer == null) firstAnswer = body
+        }
+        return firstAnswer
     }
 
     private fun resolveUa(userAgent: String?): String =
-        userAgent?.trim()?.takeIf { it.isNotBlank() } ?: DEFAULT_UA
+        userAgent?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { if (it == LEGACY_SING_BOX_UA) SING_BOX_UA else it }
+            ?: DEFAULT_UA
 
     fun createLockedZsx(request: ZsxSealRequest): ByteArray = ZsxCrypto.seal(request)
 
@@ -1727,7 +1783,13 @@ class ConfigRepository(private val store: KeyValueStore) {
 
         val ALT_UA = "ZedSecure/${AppInfo.versionName}"
 
-        const val SING_BOX_UA = "SFA/1.14.4 (sing-box 1.14.4)"
+        const val SING_BOX_UA = "SFA (sing-box 1.14.4; language en_US)"
+
+        const val SING_BOX_UA_VERSIONED = "SFA/1.14.4 (612; sing-box 1.14.4; language en_US)"
+
+        const val LEGACY_SING_BOX_UA = "SFA/1.14.4 (sing-box 1.14.4)"
+
+        val SING_BOX_UAS = listOf(SING_BOX_UA, SING_BOX_UA_VERSIONED)
 
         const val V2RAYNG_UA_PREFIX = "v2rayNG/"
 
