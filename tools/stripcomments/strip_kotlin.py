@@ -1,17 +1,10 @@
 #!/usr/bin/env python3
-"""Remove comments from Kotlin, Java and XML sources without touching code.
-
-A lexer, not a regular expression: `//` inside a string, `/*` inside a raw
-string, and `"` inside a `${...}` template all have to be understood to know
-where a comment really starts.
-"""
 import sys
 
 CODE, STRING, RAW, CHAR, LINE, BLOCK, BACKTICK = range(7)
 
 
 def scan_kotlin(src, nested_blocks=True, report_state=False):
-    """Return the (start, end) of every comment span."""
     spans = []
     state = CODE
     i, n = 0, len(src)
@@ -165,7 +158,6 @@ def tidy(text, xml=False):
 
 
 def ends_clean(src, nested_blocks):
-    """True when the file lexes to the end in plain code with nothing open."""
     spans, final = scan_kotlin(src, nested_blocks, report_state=True)
     return not spans and final
 
