@@ -70,7 +70,7 @@ val AppSettings.effectiveLocalProxyPort: Int
 fun AppSettings.engineRemoteDns(): String =
     remoteDnsPrimary.trim().takeIf { remoteDnsMode == "custom" && it.isNotEmpty() } ?: XrayJsonBuilder.ENGINE_REMOTE_DNS
 
-private fun AppSettings.lanShare(): XrayJsonBuilder.LanShare? =
+fun AppSettings.lanShare(): XrayJsonBuilder.LanShare? =
     if (!proxySharing) null
     else XrayJsonBuilder.LanShare(
         port = effectiveLanSocksPort,
@@ -78,6 +78,7 @@ private fun AppSettings.lanShare(): XrayJsonBuilder.LanShare? =
         password = socksPassword,
         udp = socksEnableUdp,
         auth = lanShareAuth,
+        http = appendHttpProxy,
     )
 
 private fun String.toRuleList(): List<String> =

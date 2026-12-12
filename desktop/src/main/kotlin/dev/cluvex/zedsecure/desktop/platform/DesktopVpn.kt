@@ -27,6 +27,7 @@ import dev.cluvex.zedsecure.domain.config.autoSelectTuning
 import dev.cluvex.zedsecure.domain.config.effectiveLanSocksPort
 import dev.cluvex.zedsecure.domain.config.effectiveLocalProxyPort
 import dev.cluvex.zedsecure.domain.config.engineRemoteDns
+import dev.cluvex.zedsecure.domain.config.lanShare
 import dev.cluvex.zedsecure.domain.config.toBuildOptions
 import dev.cluvex.zedsecure.domain.model.AppSettings
 import dev.cluvex.zedsecure.domain.model.RunMode
@@ -97,6 +98,7 @@ object DesktopVpn {
         val profile = config.activeProfile()?.unsealed() ?: run { VpnManager.onError("Select a config first"); return }
 
         runMode = settingsProvider().runMode
+        dev.cluvex.zedsecure.domain.config.ImportedListeners.report(profile)
 
         when {
             profile.sniSpoofSettings() != null ->
@@ -570,6 +572,7 @@ object DesktopVpn {
                     source.json,
                     socksPort = socksPort,
                     clashApiPort = localPort(METRICS_PORT, setOf(socksPort)),
+                    lan = settingsProvider().lanShare(),
                 )
             }.getOrElse { VpnManager.onError(it.message ?: "Not a usable sing-box config"); return@thread }
             val core = adopt(XrayCore(work))
@@ -582,6 +585,7 @@ object DesktopVpn {
             }
             VpnManager.activeSocksPort = prepared.socksPort
             DesktopSingBoxStats(prepared.clashApi, prepared.clashSecret).also { singBoxStats = it; it.start() }
+            shareOnLan()
             VpnManager.onConnected(name)
         }
     }

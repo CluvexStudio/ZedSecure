@@ -17,6 +17,7 @@ import dev.cluvex.zedsecure.domain.config.XrayJsonBuilder
 import dev.cluvex.zedsecure.domain.config.autoSelectTuning
 import dev.cluvex.zedsecure.domain.config.effectiveLocalProxyPort
 import dev.cluvex.zedsecure.domain.config.engineRemoteDns
+import dev.cluvex.zedsecure.domain.config.lanShare
 import dev.cluvex.zedsecure.domain.config.singBoxDeviceOptions
 import dev.cluvex.zedsecure.domain.config.toBuildOptions
 import dev.cluvex.zedsecure.domain.model.AppSettings
@@ -64,6 +65,7 @@ class StartPlanner(context: Context) {
         } catch (e: Exception) {
             return Plan.Failure(messageFor(e))
         }
+        dev.cluvex.zedsecure.domain.config.ImportedListeners.report(profile)
         val settings = settingsRepository.settings.value
 
         val proxyOnly = allowProxyOnly && settings.runMode == RunMode.ProxyOnly &&
@@ -159,6 +161,7 @@ class StartPlanner(context: Context) {
                 src.json,
                 ipv6 = s.enableIpv6,
                 device = s.singBoxDeviceOptions(),
+                lan = s.lanShare(),
             ).json
         }
         profile.sshSettings()?.let {

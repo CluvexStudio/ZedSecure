@@ -680,9 +680,7 @@ class ZedVpnService : VpnService() {
                 stopEverything()
                 return@launch
             }
-            VpnManager.activeSocksPort = runCatching {
-                dev.cluvex.zedsecure.domain.config.SingBoxConfigs.prepareForDevice(configJson).socksPort
-            }.getOrNull()
+            VpnManager.activeSocksPort = dev.cluvex.zedsecure.domain.config.SingBoxConfigs.localPortOf(configJson)
             advance(VpnNotifications.Stage.Tunnel)
             finishConnected()
         }

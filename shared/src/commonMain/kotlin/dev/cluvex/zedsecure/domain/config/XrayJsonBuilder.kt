@@ -565,10 +565,7 @@ object XrayJsonBuilder {
                     add(socksInbound(socksPort, options))
                     if (options.appendHttpProxy) add(httpInbound(socksPort + 1, options))
 
-                    usableLanShare(options)?.let { lan ->
-                        add(lanSocksInbound(lan, options))
-                        if (options.appendHttpProxy) add(lanHttpInbound(lan))
-                    }
+                    lanInbounds(options).forEach { add(it) }
                 }
             } else {
                 putJsonArray("inbounds") {}
@@ -778,11 +775,20 @@ object XrayJsonBuilder {
         val password: String,
         val udp: Boolean,
         val auth: Boolean = true,
-    )
+        val http: Boolean = false,
+    ) {
+        val isUsable: Boolean
+            get() = (!auth || username.isNotBlank() && password.isNotBlank()) &&
+                port in 1..65534 && !LocalPorts.isInternal(port) && !LocalPorts.isInternal(port + 1)
+    }
 
-    private fun usableLanShare(options: BuildOptions): LanShare? = options.lan?.takeIf {
-        (!it.auth || it.username.isNotBlank() && it.password.isNotBlank()) &&
-            it.port in 1..65534 && !LocalPorts.isInternal(it.port) && !LocalPorts.isInternal(it.port + 1)
+    private fun lanInbounds(options: BuildOptions, taken: JsonElement? = null): List<JsonObject> {
+        val lan = options.lan?.takeIf { it.isUsable } ?: return emptyList()
+        val ports = (taken as? JsonArray).orEmpty().mapNotNull { ((it as? JsonObject)?.get("port") as? JsonPrimitive)?.content?.trim() }
+        return buildList {
+            if (lan.port.toString() !in ports) add(lanSocksInbound(lan, options))
+            if (options.appendHttpProxy && (lan.port + 1).toString() !in ports) add(lanHttpInbound(lan))
+        }
     }
 
     fun tunNoiseRules(inboundTag: String): List<JsonObject> = listOf(
@@ -1093,8 +1099,10 @@ object XrayJsonBuilder {
         forSpeedtest: Boolean = false,
 
         geoAssetsAvailable: Boolean = true,
+
+        options: BuildOptions = BuildOptions(),
     ): String {
-        val root = leanJson.parseToJsonElement(Jsonc.strip(rawJson)) as JsonObject
+        val root = ImportedListeners.xray(leanJson.parseToJsonElement(Jsonc.strip(rawJson)) as JsonObject)
 
         val patched = buildJsonObject {
             root.forEach { (k, v) ->
@@ -1118,6 +1126,7 @@ object XrayJsonBuilder {
                             }
                         }
                         if (!rewroteSocks) add(socksInbound(socksPort))
+                        lanInbounds(options, taken = v).forEach { add(it) }
                     }
 
                     "outbounds" -> putJsonArray("outbounds") {
@@ -1135,13 +1144,17 @@ object XrayJsonBuilder {
                     "dns", "fakedns" -> if (!forSpeedtest) put(k, v)
                     "policy" -> if (!forSpeedtest) put("policy", withStatsPolicy(v as? JsonObject))
                     "stats" -> Unit
+                    "api", "metrics" -> if (!forSpeedtest) put(k, v)
 
                     "log" -> put("log", quietAccessLog(v))
                     else -> put(k, v)
                 }
             }
             if (!forSpeedtest && root["inbounds"] == null) {
-                putJsonArray("inbounds") { add(socksInbound(socksPort)) }
+                putJsonArray("inbounds") {
+                    add(socksInbound(socksPort))
+                    lanInbounds(options).forEach { add(it) }
+                }
             }
             if (forSpeedtest && root["inbounds"] == null) {
                 putJsonArray("inbounds") {}

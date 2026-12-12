@@ -249,6 +249,7 @@ data class VpnProfile(
             src.json,
             forSpeedtest = forSpeedtest,
             geoAssetsAvailable = options.geoAssetsAvailable,
+            options = options,
         )
         is ProfileSource.Sealed ->
             configJsonFromPayload(
@@ -292,6 +293,7 @@ data class VpnProfile(
                 src.settings.link,
                 forSpeedtest = forSpeedtest,
                 geoAssetsAvailable = options.geoAssetsAvailable,
+                options = options,
             )
         } else {
             XrayJsonBuilder.build(
@@ -587,6 +589,7 @@ data class VpnProfile(
                     trimmed,
                     forSpeedtest = forSpeedtest,
                     geoAssetsAvailable = options.geoAssetsAvailable,
+                    options = options,
                 )
             } else if (SingBoxLinks.handles(trimmed)) {
                 val parsed = SingBoxLinks.parse(trimmed)
