@@ -111,6 +111,9 @@ fun MainScaffold(
         dockShown = true
         glassMini = false
     }
+    androidx.compose.runtime.LaunchedEffect(platform) {
+        platform.droppedFiles.collect { if (it.isNotEmpty()) current = TopDestination.Servers }
+    }
     val glassSearch = androidx.compose.runtime.remember { dev.cluvex.zedsecure.ui.glass.GlassSearchState() }
     val glassShrink = settings.glass.shrinkTabBar
     val glassScroll = androidx.compose.runtime.remember(glassShrink) {

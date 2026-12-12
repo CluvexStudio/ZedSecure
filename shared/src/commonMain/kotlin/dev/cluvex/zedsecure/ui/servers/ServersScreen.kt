@@ -107,6 +107,7 @@ import dev.cluvex.zedsecure.ui.theme.readableOn
 import dev.cluvex.zedsecure.ui.theme.ZedGradients
 import dev.cluvex.zedsecure.ui.theme.pingColor
 import dev.cluvex.zedsecure.ui.theme.ZedLime
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.cluvex.zedsecure.ui.platform.mouseDragScroll
@@ -257,53 +258,66 @@ fun ServersScreen(
         )
     }
 
+    suspend fun importPicked(picked: dev.cluvex.zedsecure.ui.platform.FilePick) {
+        if (dev.cluvex.zedsecure.data.config.ConfigArchive.isZip(picked.bytes)) {
+            importArchive(picked.bytes)
+            return
+        }
+        val text = picked.bytes.decodeToString()
+        if (text.isBlank()) {
+            toastRes(Res.string.config_invalid)
+            return
+        }
+        val fileName = picked.name.substringBeforeLast('.').takeIf { it.isNotBlank() }
+
+        val namedOvpn = picked.name.endsWith(".ovpn", ignoreCase = true)
+        val info = runCatching {
+            dev.cluvex.zedsecure.domain.config.OvpnConfig
+                .takeIf { namedOvpn || it.looksLikeOvpn(text) }?.inspect(text)
+        }
+        info.onFailure {
+            toastImportFailure(it)
+
+            if (namedOvpn) return
+        }
+        val ovpn = info.getOrNull()
+        if (ovpn != null && ovpn.needsCredentials && !ovpn.hasInlineCredentials) {
+            ovpnPrompt = OvpnPrompt(text = text, name = fileName ?: ovpn.name)
+            return
+        }
+        if (ovpn != null) {
+            repository.addOvpn(text, name = fileName ?: ovpn.name)
+                .onSuccess { platform.toast(getString(Res.string.servers_imported, 1)) }
+                .onFailure { toastImportFailure(it) }
+            return
+        }
+        withContext(kotlinx.coroutines.Dispatchers.Default) { repository.importPasted(text) }
+            .onSuccess { r ->
+                platform.toast(
+                    when {
+                        r.subscription -> getString(Res.string.subs_imported, r.subscriptionName, r.count)
+                        r.count > 0 -> getString(Res.string.servers_imported, r.count)
+                        r.duplicates > 0 -> getString(Res.string.servers_already_added, r.duplicates)
+                        else -> getString(Res.string.config_invalid)
+                    },
+                )
+            }
+            .onFailure { toastImportFailure(it) }
+    }
+
     fun importFromFile() {
         scope.launch {
-            val picked = platform.pickFileBytes() ?: return@launch
-            if (dev.cluvex.zedsecure.data.config.ConfigArchive.isZip(picked.bytes)) {
-                importArchive(picked.bytes)
-                return@launch
-            }
-            val text = picked.bytes.decodeToString()
-            if (text.isBlank()) {
-                toastRes(Res.string.config_invalid)
-                return@launch
-            }
-            val fileName = picked.name.substringBeforeLast('.').takeIf { it.isNotBlank() }
+            importPicked(platform.pickFileBytes() ?: return@launch)
+        }
+    }
 
-            val namedOvpn = picked.name.endsWith(".ovpn", ignoreCase = true)
-            val info = runCatching {
-                dev.cluvex.zedsecure.domain.config.OvpnConfig
-                    .takeIf { namedOvpn || it.looksLikeOvpn(text) }?.inspect(text)
+    androidx.compose.runtime.LaunchedEffect(platform) {
+        platform.droppedFiles.collect { pending ->
+            if (pending.isEmpty()) return@collect
+            platform.takeDroppedFiles().forEach { file ->
+                androidx.compose.runtime.snapshotFlow { ovpnPrompt }.first { it == null }
+                importPicked(file)
             }
-            info.onFailure {
-                toastImportFailure(it)
-
-                if (namedOvpn) return@launch
-            }
-            val ovpn = info.getOrNull()
-            if (ovpn != null && ovpn.needsCredentials && !ovpn.hasInlineCredentials) {
-                ovpnPrompt = OvpnPrompt(text = text, name = fileName ?: ovpn.name)
-                return@launch
-            }
-            if (ovpn != null) {
-                repository.addOvpn(text, name = fileName ?: ovpn.name)
-                    .onSuccess { platform.toast(getString(Res.string.servers_imported, 1)) }
-                    .onFailure { toastImportFailure(it) }
-                return@launch
-            }
-            withContext(kotlinx.coroutines.Dispatchers.Default) { repository.importPasted(text) }
-                .onSuccess { r ->
-                    platform.toast(
-                        when {
-                            r.subscription -> getString(Res.string.subs_imported, r.subscriptionName, r.count)
-                            r.count > 0 -> getString(Res.string.servers_imported, r.count)
-                            r.duplicates > 0 -> getString(Res.string.servers_already_added, r.duplicates)
-                            else -> getString(Res.string.config_invalid)
-                        },
-                    )
-                }
-                .onFailure { toastImportFailure(it) }
         }
     }
 

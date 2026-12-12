@@ -9,6 +9,10 @@ import dev.cluvex.zedsecure.ui.platform.AutomaticRendering
 import dev.cluvex.zedsecure.ui.platform.FilePick
 import dev.cluvex.zedsecure.ui.platform.Platform
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.awt.Toolkit
@@ -175,6 +179,24 @@ object DesktopPlatform : Platform {
         if (chooser.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) return@withContext null
         chooser.selectedFile?.takeIf { it.isFile }?.let(DesktopApps::programFor)
     }
+
+    private val drops = MutableStateFlow<List<FilePick>>(emptyList())
+
+    override val droppedFiles: StateFlow<List<FilePick>> get() = drops
+
+    override fun takeDroppedFiles(): List<FilePick> = drops.getAndUpdate { emptyList() }
+
+    fun acceptDropped(paths: List<String>) {
+        val picks = paths.mapNotNull { path ->
+            val file = runCatching { if (path.startsWith("file:")) File(URI(path)) else File(path) }.getOrNull()
+                ?.takeIf { it.isFile && it.length() in 1..MAX_DROPPED_BYTES }
+                ?: return@mapNotNull null
+            runCatching { FilePick(file.name, file.readBytes()) }.getOrNull()
+        }
+        if (picks.isNotEmpty()) drops.update { it + picks }
+    }
+
+    private const val MAX_DROPPED_BYTES = 64L * 1024 * 1024
 
     override suspend fun pickFileBytes(): FilePick? = withContext(Dispatchers.IO) {
         val chooser = JFileChooser()

@@ -9,6 +9,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
+import androidx.compose.ui.draganddrop.dragData
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import dev.cluvex.zedsecure.ui.platform.DesktopBack
@@ -488,15 +491,24 @@ fun main(args: Array<String>) {
                         MotionBudget.Paused
                     }
                     CompositionLocalProvider(LocalPlatform provides DesktopPlatform, LocalMotionBudget provides motion) {
-                        MainScaffold(
-                            settings = settings,
-                            configRepository = configRepository,
-                            onToggleConnection = { DesktopVpn.toggle(configRepository) },
-                            onImportZsx = { importLockedConfig() },
-                            onActiveServerChanged = { reconnectIfRunning() },
-                            onUpdateSettings = { transform -> desktopSettings.update(transform) },
-                            onLanguage = { lang -> desktopSettings.update { it.copy(language = lang) } },
-                        )
+                        val dropScope = rememberCoroutineScope()
+                        val dropTarget = remember { fileDropTarget(dropScope) }
+                        androidx.compose.foundation.layout.Box(
+                            androidx.compose.ui.Modifier
+                                .fillMaxSize()
+                                .dragAndDropTarget(shouldStartDragAndDrop = ::carriesFiles, target = dropTarget),
+                            propagateMinConstraints = true,
+                        ) {
+                            MainScaffold(
+                                settings = settings,
+                                configRepository = configRepository,
+                                onToggleConnection = { DesktopVpn.toggle(configRepository) },
+                                onImportZsx = { importLockedConfig() },
+                                onActiveServerChanged = { reconnectIfRunning() },
+                                onUpdateSettings = { transform -> desktopSettings.update(transform) },
+                                onLanguage = { lang -> desktopSettings.update { it.copy(language = lang) } },
+                            )
+                        }
                         val passwordRequest by AdminPassword.request.collectAsState()
                         passwordRequest?.let { request ->
                             LaunchedEffect(request) {
@@ -514,6 +526,22 @@ fun main(args: Array<String>) {
         }
     }
 }
+
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun carriesFiles(event: androidx.compose.ui.draganddrop.DragAndDropEvent): Boolean =
+    event.dragData() is androidx.compose.ui.draganddrop.DragData.FilesList
+
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+private fun fileDropTarget(scope: kotlinx.coroutines.CoroutineScope) =
+    object : androidx.compose.ui.draganddrop.DragAndDropTarget {
+        override fun onDrop(event: androidx.compose.ui.draganddrop.DragAndDropEvent): Boolean {
+            val paths = (event.dragData() as? androidx.compose.ui.draganddrop.DragData.FilesList)
+                ?.readFiles().orEmpty()
+            if (paths.isEmpty()) return false
+            scope.launch(kotlinx.coroutines.Dispatchers.IO) { DesktopPlatform.acceptDropped(paths) }
+            return true
+        }
+    }
 
 internal fun wireDesktopServices(
     configRepository: ConfigRepository,

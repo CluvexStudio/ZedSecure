@@ -89,6 +89,10 @@ interface Platform {
 
     suspend fun pickFileBytes(): FilePick? = null
 
+    val droppedFiles: kotlinx.coroutines.flow.StateFlow<List<FilePick>> get() = noDrops
+
+    fun takeDroppedFiles(): List<FilePick> = emptyList()
+
     suspend fun pickProgram(): String? = null
 
     val dnsScanner: dev.cluvex.zedsecure.scan.ScanBackend? get() = null
@@ -139,6 +143,8 @@ interface AdminAccess {
 }
 
 data class FilePick(val name: String, val bytes: ByteArray)
+
+private val noDrops = kotlinx.coroutines.flow.MutableStateFlow<List<FilePick>>(emptyList())
 
 data class InstalledApp(
     val packageName: String,
