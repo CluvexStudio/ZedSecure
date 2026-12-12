@@ -207,6 +207,7 @@ class SettingsRepository(context: Context) {
             rateNeverAsk = prefs.getBoolean("rate_never_ask", d.rateNeverAsk),
 
             geoFilesSource = prefs.enum("geo_source", d.geoFilesSource),
+            geoSourceMatched = prefs.getBoolean("geo_source_matched", d.geoSourceMatched),
 
             autoUpdateSubscriptions = prefs.getBoolean("auto_sub", d.autoUpdateSubscriptions),
             subscriptionUpdateIntervalHours = prefs.getInt("sub_interval", d.subscriptionUpdateIntervalHours),
@@ -438,6 +439,7 @@ class SettingsRepository(context: Context) {
             putBoolean("rate_never_ask", s.rateNeverAsk)
 
             putString("geo_source", s.geoFilesSource.name)
+            putBoolean("geo_source_matched", s.geoSourceMatched)
 
             putBoolean("auto_sub", s.autoUpdateSubscriptions)
             putInt("sub_interval", s.subscriptionUpdateIntervalHours)

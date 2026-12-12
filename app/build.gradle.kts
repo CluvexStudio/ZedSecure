@@ -76,6 +76,7 @@ android {
     sourceSets.getByName("main").assets.directories.add(
         rootProject.file("shared/build/composeResForAndroid").path,
     )
+    sourceSets.getByName("main").assets.directories.add(file("geo").path)
 
     val buildingBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
     splits {

@@ -143,7 +143,13 @@ object RulesetPresets {
     )
 }
 
-enum class RoutingPresetType { IranWhitelist, ChinaWhitelist, ChinaBlacklist, Global, RussiaWhitelist }
+enum class RoutingPresetType(val country: String? = null) {
+    IranWhitelist("IR"),
+    ChinaWhitelist("CN"),
+    ChinaBlacklist("CN"),
+    Global,
+    RussiaWhitelist("RU"),
+}
 
 object RoutingPresets {
     fun apply(existing: List<RulesetItem>, incoming: List<RulesetItem>): List<RulesetItem> =

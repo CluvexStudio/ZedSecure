@@ -307,6 +307,9 @@ fun RoutingScreen(
                                     text = { Text(type.label()) },
                                     onClick = {
                                         replaceAll(RoutingPresets.rules(type))
+                                        type.country?.let { country ->
+                                            onUpdate { it.copy(geoFilesSource = dev.cluvex.zedsecure.domain.model.GeoFilesSource.forCountry(country)) }
+                                        }
                                         menuOpen = false
                                     },
                                 )
@@ -597,7 +600,7 @@ private fun GeoFilesBanner(geo: dev.cluvex.zedsecure.data.assets.GeoAssets, sett
                         busy = true
                         failed = false
                         scope.launch {
-                            val ok = dev.cluvex.zedsecure.data.assets.GeoAutoFetch.fetchNow(geo, settings)
+                            val ok = dev.cluvex.zedsecure.data.assets.GeoAutoFetch.fetchNow(geo, settings.geoFilesSource)
                             present = geo.allPresent()
                             failed = !ok
                             busy = false

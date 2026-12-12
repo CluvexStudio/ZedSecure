@@ -23,6 +23,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,8 +40,10 @@ import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.data.assets.GeoAsset
 import dev.cluvex.zedsecure.data.assets.GeoAssets
+import dev.cluvex.zedsecure.data.assets.GeoAutoFetch
 import dev.cluvex.zedsecure.domain.model.AppSettings
 import dev.cluvex.zedsecure.domain.model.GeoFilesSource
+import dev.cluvex.zedsecure.ui.format.ltrIsolate
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import kotlinx.coroutines.launch
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
@@ -80,8 +84,18 @@ fun AssetsScreen(
         }
 
         var assets by remember { mutableStateOf(geo.state()) }
-        var busy by remember { mutableStateOf(false) }
+        var importing by remember { mutableStateOf(false) }
         var message by remember { mutableStateOf<String?>(null) }
+        val fetch by GeoAutoFetch.progress.collectAsState()
+        val opened = remember { fetch.turn }
+        val busy = importing || fetch.downloading
+        LaunchedEffect(fetch) {
+            assets = geo.state()
+            message = when {
+                fetch.downloading || fetch.turn == opened -> null
+                else -> getString(if (fetch.ok) Res.string.assets_done else Res.string.assets_failed)
+            }
+        }
 
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -93,10 +107,10 @@ fun AssetsScreen(
                     onImport = {
                         scope.launch {
                             val pick = platform.pickFileBytes() ?: return@launch
-                            busy = true
+                            importing = true
                             val ok = runCatching { geo.importBytes(pick.bytes, asset.name) }.getOrDefault(false)
                             assets = geo.state()
-                            busy = false
+                            importing = false
                             message = getString(if (ok) Res.string.assets_done else Res.string.assets_failed)
                         }
                     },
@@ -138,16 +152,7 @@ fun AssetsScreen(
                 }
             } else {
                 Button(
-                    onClick = {
-                        scope.launch {
-                            busy = true
-                            message = null
-                            val ok = geo.downloadAll(settings.geoFilesSource)
-                            assets = geo.state()
-                            busy = false
-                            message = getString(if (ok) Res.string.assets_done else Res.string.assets_failed)
-                        }
-                    },
+                    onClick = { GeoAutoFetch.request(geo, settings.geoFilesSource) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(Res.string.assets_download))
@@ -200,16 +205,24 @@ private fun AssetCard(asset: GeoAsset, onImport: () -> Unit) {
                     asset.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     if (asset.present) {
-                        stringResource(Res.string.assets_size, formatBytes(asset.sizeBytes), "")
+                        stringResource(Res.string.assets_size, ltrIsolate(formatBytes(asset.sizeBytes)), ltrIsolate(assetDate(asset.updatedAt)))
                     } else {
                         stringResource(Res.string.assets_missing)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                asset.source?.let { source ->
+                    Text(
+                        source.owner,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             OutlinedButton(onClick = onImport) {
                 Text(stringResource(Res.string.assets_import))
@@ -217,3 +230,6 @@ private fun AssetCard(asset: GeoAsset, onImport: () -> Unit) {
         }
     }
 }
+
+private fun assetDate(ms: Long): String =
+    if (ms <= 0L) "" else java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(ms))

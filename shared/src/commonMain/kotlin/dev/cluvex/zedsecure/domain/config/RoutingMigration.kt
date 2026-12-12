@@ -1,6 +1,7 @@
 package dev.cluvex.zedsecure.domain.config
 
 import dev.cluvex.zedsecure.domain.model.AppSettings
+import dev.cluvex.zedsecure.domain.model.GeoFilesSource
 import dev.cluvex.zedsecure.domain.model.RoutingPresetType
 import dev.cluvex.zedsecure.domain.model.RoutingPresets
 import dev.cluvex.zedsecure.domain.model.RulesetItem
@@ -28,6 +29,13 @@ object RoutingMigration {
             routingSeeded = true,
             routingMigrated = if (untouched) true else settings.routingMigrated,
         )
+    }
+
+    fun matchGeoSource(settings: AppSettings, country: String? = null): AppSettings? {
+        if (settings.geoSourceMatched) return null
+        val source = if (settings.geoFilesSource == GeoFilesSource.Runetfreedom) settings.geoFilesSource
+        else GeoFilesSource.forCountry(settings.regionCode.ifBlank { country.orEmpty() })
+        return settings.copy(geoFilesSource = source, geoSourceMatched = true)
     }
 
     fun fromLegacy(settings: AppSettings): List<RulesetItem> = buildList {

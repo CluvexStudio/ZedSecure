@@ -7,14 +7,20 @@ data class GeoAsset(
     val present: Boolean,
     val sizeBytes: Long,
     val updatedAt: Long,
+    val source: GeoFilesSource? = null,
+    val imported: Boolean = false,
 )
 
 interface GeoAssets {
+    val unmetered: Boolean get() = true
+
     fun state(): List<GeoAsset>
 
     fun allPresent(): Boolean
 
-    suspend fun downloadAll(source: GeoFilesSource = GeoFilesSource.Chocolate4U): Boolean
+    suspend fun installBundled(source: GeoFilesSource, names: List<String>): Boolean = false
+
+    suspend fun download(source: GeoFilesSource, names: List<String> = FILES): Boolean
 
     suspend fun importBytes(bytes: ByteArray, name: String): Boolean
 

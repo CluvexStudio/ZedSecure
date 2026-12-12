@@ -72,11 +72,6 @@ class AppContainer(context: Context) {
 
         LogcatTail.register(scope)
 
-        scope.launch {
-            runCatching { GeoAssetsRepository(context).seedBundled(BuildConfig.VERSION_CODE.toLong()) }
-            dev.cluvex.zedsecure.data.assets.GeoAutoFetch.start(scope, GeoAssetsRepository(context)) { settingsRepository.settings.value }
-        }
-
         runCatching {
             val region = runCatching {
                 val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
@@ -89,6 +84,16 @@ class AppContainer(context: Context) {
             dev.cluvex.zedsecure.domain.config.RoutingMigration
                 .seedIfFresh(settingsRepository.settings.value, region)
                 ?.let { seeded -> settingsRepository.update { seeded } }
+            dev.cluvex.zedsecure.domain.config.RoutingMigration
+                .matchGeoSource(settingsRepository.settings.value, region)
+                ?.let { matched -> settingsRepository.update { matched } }
+        }
+
+        scope.launch {
+            runCatching {
+                GeoAssetsRepository(context).seedBundled(context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime)
+            }
+            dev.cluvex.zedsecure.data.assets.GeoAutoFetch.start(scope, GeoAssetsRepository(context), settingsRepository.settings)
         }
 
         scope.launch {

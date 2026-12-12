@@ -437,8 +437,8 @@
     <string name="assets_done">Assets updated</string>
     <string name="assets_failed">Download failed</string>
     <string name="assets_source">Data source</string>
-    <string name="assets_source_hint">Sources differ: only Chocolate4U carries the Iran categories and only runetfreedom the Russian ones. A rule naming a category your files lack stops the core from starting.</string>
-    <string name="assets_bundled_note">Data files ship with the app, so routing works out of the box. Download to get a fresher copy.</string>
+    <string name="assets_source_hint">Chosen for your country: FDeghy for Iran, Loyalsoldier for China, runetfreedom for Russia (about 110 MB). You can pick another one here.</string>
+    <string name="assets_bundled_note">The files refresh on their own every two weeks and never use mobile data for it. Use the button below to get them now.</string>
 
     <string name="option_none">None</string>
     <string name="title_ui_settings">Interface</string>

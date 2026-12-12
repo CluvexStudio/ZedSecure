@@ -25,6 +25,23 @@ fetch() {
   printf '%s\n' "$dir/$asset"
 }
 
+fetch_geo() {
+  local asset=$1 repo tag dir base want
+  read -r repo tag < <(awk '$1 == "geo" { print $2, $3 }' "$ROOT/tools/cores.txt")
+  [ -n "${tag:-}" ] || { echo "geo is not in tools/cores.txt" >&2; exit 1; }
+  dir="$CACHE/$repo/$tag"
+  base="https://github.com/$repo/releases/download/$tag"
+  mkdir -p "$dir"
+  [ -s "$dir/$asset.sha256sum" ] || curl -fsSL --retry 3 -o "$dir/$asset.sha256sum" "$base/$asset.sha256sum"
+  want=$(awk '{ print $1; exit }' "$dir/$asset.sha256sum")
+  [ -n "$want" ] || { echo "$asset has no checksum in $repo $tag" >&2; exit 1; }
+  if [ ! -s "$dir/$asset" ] || [ "$(digest "$dir/$asset")" != "$want" ]; then
+    curl -fsSL --retry 3 -o "$dir/$asset" "$base/$asset"
+    [ "$(digest "$dir/$asset")" = "$want" ] || { echo "$asset from $repo $tag does not match its checksum" >&2; exit 1; }
+  fi
+  printf '%s\n' "$dir/$asset"
+}
+
 unpack() {
   local zip=$1 dest=$2
   rm -rf "$dest"
@@ -59,6 +76,11 @@ case "$TARGET" in
     unpack "$(fetch zeptun zeptun-android-jniLibs.zip)" "$CACHE/zeptun-android"
     cp -r "$CACHE/zeptun-android/jniLibs/." "$jni/"
     find "$jni" -name '*.so' -exec chmod +x {} +
+    mkdir -p "$ROOT/app/geo"
+    for dat in geoip.dat geosite.dat; do
+      cp "$(fetch_geo "$dat")" "$ROOT/app/geo/$dat"
+    done
+    awk '$1 == "geo" { print $2 }' "$ROOT/tools/cores.txt" > "$ROOT/app/geo/geo.source"
     ;;
   linux|linux-x86_64|linux-arm64)
     if [ "$TARGET" = linux-arm64 ]; then a=-arm64; cronet=libcronet-linux-arm64.so; else a=; cronet=libcronet.so; fi

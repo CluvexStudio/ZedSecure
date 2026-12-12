@@ -17,18 +17,22 @@ object DesktopGeoAssets : GeoAssets {
     val dir: File
         get() = File(dataDir(), "assets").apply { mkdirs() }
 
+    private val origins get() = dev.cluvex.zedsecure.data.assets.GeoOrigins(dir)
+
     override fun state(): List<GeoAsset> = GeoAssets.FILES.map { name ->
         val file = File(dir, name)
-        GeoAsset(name, file.isFile && file.length() > 0, if (file.isFile) file.length() else 0L, if (file.isFile) file.lastModified() else 0L)
+        val size = if (file.isFile) file.length() else 0L
+        GeoAsset(name, size > 0, size, if (file.isFile) file.lastModified() else 0L, origins.sourceOf(name), origins.isImported(name))
     }
 
     override fun allPresent(): Boolean = state().all { it.present }
 
-    override suspend fun downloadAll(source: GeoFilesSource): Boolean = withContext(Dispatchers.IO) {
-        GeoAssets.FILES.all { name ->
-            runCatching { download("https://github.com/${source.repo}/releases/latest/download/$name", File(dir, name)) }
-                .onFailure { println("[geo] $name: ${it.message}") }
-                .isSuccess
+    override suspend fun download(source: GeoFilesSource, names: List<String>): Boolean = withContext(Dispatchers.IO) {
+        names.all { name ->
+            runCatching {
+                download("https://github.com/${source.repo}/releases/latest/download/$name", File(dir, name))
+                origins.downloaded(name, source)
+            }.onFailure { println("[geo] $name: ${it.message}") }.isSuccess
         }
     }
 
@@ -38,6 +42,7 @@ object DesktopGeoAssets : GeoAssets {
             val temp = File(dir, "$name.part")
             temp.writeBytes(bytes)
             File(dir, name).delete()
+            origins.imported(name)
             temp.renameTo(File(dir, name))
         }.getOrDefault(false)
     }

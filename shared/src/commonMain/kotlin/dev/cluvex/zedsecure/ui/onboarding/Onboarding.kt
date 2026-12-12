@@ -152,7 +152,12 @@ fun OnboardingFlow(
 
     fun commit() {
         onUpdate {
-            val next = it.copy(regionCode = region)
+            val next = it.copy(
+                regionCode = region,
+                geoFilesSource = if (it.regionCode.equals(region, ignoreCase = true)) it.geoFilesSource
+                else dev.cluvex.zedsecure.domain.model.GeoFilesSource.forCountry(region),
+                geoSourceMatched = true,
+            )
             if (!applyRules) next
             else next.copy(
                 rulesets = RoutingPresets.apply(it.rulesets, RoutingPresets.forRegion(region, options)),

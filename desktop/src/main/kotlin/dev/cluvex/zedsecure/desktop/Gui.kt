@@ -574,9 +574,14 @@ internal fun wireDesktopServices(
         dev.cluvex.zedsecure.domain.config.XrayJsonBuilder.BuildOptions(useSystemCa = desktopSettings.settings.value.useSystemCa)
     }
 
-    dev.cluvex.zedsecure.data.assets.GeoAutoFetch.start(background, dev.cluvex.zedsecure.desktop.core.DesktopGeoAssets) {
-        desktopSettings.settings.value
-    }
+    dev.cluvex.zedsecure.domain.config.RoutingMigration
+        .matchGeoSource(desktopSettings.settings.value, System.getProperty("user.country"))
+        ?.let { matched -> desktopSettings.update { matched } }
+    dev.cluvex.zedsecure.data.assets.GeoAutoFetch.start(
+        background,
+        dev.cluvex.zedsecure.desktop.core.DesktopGeoAssets,
+        desktopSettings.settings,
+    )
     background.launch {
         dev.cluvex.zedsecure.data.assets.GeoAutoFetch.ready.collect { DesktopVpn.reconnect(configRepository) }
     }

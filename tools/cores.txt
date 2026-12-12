@@ -7,4 +7,5 @@ snispoof     CluvexStudio/ZedSecure-Cores   snispoof-r4
 hev          CluvexStudio/ZedSecure-Cores   hev-r5
 openconnect  CluvexStudio/ZedSecure-Cores   openconnect-r4
 zedscan      CluvexStudio/ZedSecure-Cores   zedscan-r2
+geo          FDeghy/Iran-v2ray-rules        202612102003
 zeptun       Noisemux/zeptun                v1.1.3

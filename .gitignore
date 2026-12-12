@@ -47,6 +47,7 @@ ref*.png
 /app/libs/*.aar
 /app/libs/*-sources.jar
 /app/src/main/jniLibs/
+/app/geo/
 
 __pycache__/
 *.pyc

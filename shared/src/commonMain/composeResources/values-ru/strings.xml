@@ -438,8 +438,8 @@
     <string name="assets_done">Файлы данных обновлены</string>
     <string name="assets_failed">Не удалось загрузить</string>
     <string name="assets_source">Источник данных</string>
-    <string name="assets_source_hint">Наборы различаются: иранские категории есть только у Chocolate4U, российские — только у runetfreedom. Если правило ссылается на отсутствующую категорию, ядро не запустится.</string>
-    <string name="assets_bundled_note">Файлы данных входят в приложение, поэтому маршрутизация работает сразу. Загрузите, чтобы обновить их.</string>
+    <string name="assets_source_hint">Источник выбирается по вашей стране: FDeghy для Ирана, Loyalsoldier для Китая, runetfreedom для России (около 110 МБ). Здесь его можно сменить.</string>
+    <string name="assets_bundled_note">Файлы обновляются сами раз в две недели и не расходуют для этого мобильный трафик. Нажмите кнопку ниже, чтобы получить их сейчас.</string>
 
     <string name="option_none">Нет</string>
     <string name="title_ui_settings">Интерфейс</string>

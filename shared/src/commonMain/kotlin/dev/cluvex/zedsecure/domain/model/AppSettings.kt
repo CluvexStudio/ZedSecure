@@ -211,9 +211,20 @@ enum class VpnInterfaceAddress(
 }
 
 enum class GeoFilesSource(val repo: String) {
+    FDeghy("FDeghy/Iran-v2ray-rules"),
     Loyalsoldier("Loyalsoldier/v2ray-rules-dat"),
     Runetfreedom("runetfreedom/russia-v2ray-rules-dat"),
-    Chocolate4U("Chocolate4U/Iran-v2ray-rules"),
+    ;
+
+    val owner: String get() = repo.substringBefore('/')
+
+    companion object {
+        fun forCountry(code: String?): GeoFilesSource = when (code?.trim()?.uppercase()) {
+            "CN" -> Loyalsoldier
+            "RU" -> Runetfreedom
+            else -> FDeghy
+        }
+    }
 }
 
 @Serializable
@@ -439,7 +450,8 @@ data class AppSettings(
     val ratePromptLastShownMs: Long = 0L,
     val rateNeverAsk: Boolean = false,
 
-    val geoFilesSource: GeoFilesSource = GeoFilesSource.Chocolate4U,
+    val geoFilesSource: GeoFilesSource = GeoFilesSource.FDeghy,
+    val geoSourceMatched: Boolean = false,
 
     val autoUpdateSubscriptions: Boolean = false,
     val subscriptionUpdateIntervalHours: Int = 12,
