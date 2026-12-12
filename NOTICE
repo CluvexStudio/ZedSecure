@@ -118,11 +118,13 @@ Tor, obfs4proxy, Snowflake
 --------------------------
 Source: https://gitlab.torproject.org/tpo/core/tor and the anti-censorship projects
 License: BSD-3-Clause
-The Android tor is built from the 0.4.9.13 release with the fake SNI changes from
+The Android tor is built from the 0.4.9.18 release with the fake SNI changes from
 Gedsh's tor branch for InviZible Pro (https://gitlab.torproject.org/Gedsh/tor, prod-0.4.9),
 kept as patches/tor-fake-sni.patch in https://github.com/CluvexStudio/ZedSecure-Cores.
-The desktop builds use the official Tor Expert Bundle, except Linux ARM64, which has none:
-there tor 0.4.9.13 is built unmodified from source, and lyrebird and Conjure from theirs.
+The desktop builds take tor from the official Tor Expert Bundle, except Linux ARM64, where
+tor 0.4.9.18 is built unmodified from source. lyrebird, Snowflake and Conjure are built from
+their sources on every platform, with newer library releases than their go.mod files ask for;
+the tor workflow in ZedSecure-Cores lists them.
 
 OpenSSL, libevent, zlib
 -----------------------
