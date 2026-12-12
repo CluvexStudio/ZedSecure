@@ -2129,16 +2129,7 @@ private fun VpnPage(
 
         if (LocalPlatform.current.choosesTunEngine && LocalPlatform.current.isComputer && LocalPlatform.current.isMac) {
             SettingsGroup {
-                SettingsListRow(
-                    title = stringResource(Res.string.tun_engine_title),
-                    options = listOf(
-                        false to stringResource(Res.string.tun_engine_zeptun_default),
-                        true to stringResource(Res.string.tun_engine_hev),
-                    ),
-                    selected = s.useHevOnMac,
-                    enabled = hevOn,
-                    onSelected = { v -> onUpdate { it.copy(useHevOnMac = v) } },
-                )
+                TunEngineRow(s, hevOn, onUpdate)
                 SettingsInfoRow(
                     stringResource(Res.string.tun_engine_title),
                     stringResource(Res.string.tun_engine_sub_mac),
@@ -2146,16 +2137,7 @@ private fun VpnPage(
             }
         } else if (LocalPlatform.current.choosesTunEngine && LocalPlatform.current.isComputer) {
             SettingsGroup {
-                SettingsListRow(
-                    title = stringResource(Res.string.tun_engine_title),
-                    options = listOf(
-                        false to stringResource(Res.string.tun_engine_hev_default),
-                        true to "zeptun",
-                    ),
-                    selected = s.useZepTun,
-                    enabled = hevOn,
-                    onSelected = { v -> onUpdate { it.copy(useZepTun = v) } },
-                )
+                TunEngineRow(s, hevOn, onUpdate)
                 SettingsInfoRow(
                     stringResource(Res.string.tun_engine_title),
                     stringResource(Res.string.tun_engine_sub_desktop),
@@ -2167,16 +2149,7 @@ private fun VpnPage(
                     stringResource(Res.string.title_pref_use_hev_tunnel),
                     stringResource(Res.string.summary_pref_hev_tunnel_always_on),
                 )
-                SettingsListRow(
-                    title = stringResource(Res.string.tun_engine_title),
-                    options = listOf(
-                        true to stringResource(Res.string.tun_engine_zeptun),
-                        false to stringResource(Res.string.tun_engine_hev),
-                    ),
-                    selected = s.useZepTun,
-                    enabled = hevOn,
-                    onSelected = { v -> onUpdate { it.copy(useZepTun = v) } },
-                )
+                TunEngineRow(s, hevOn, onUpdate)
                 SettingsInfoRow(
                     stringResource(Res.string.tun_engine_title),
                     stringResource(Res.string.tun_engine_sub),
@@ -2961,6 +2934,39 @@ private fun subIntervalLabel(hours: Int): String = when {
 }
 
 @Composable
+private fun TunEngineRow(
+    s: AppSettings,
+    enabled: Boolean,
+    onUpdate: ((AppSettings) -> AppSettings) -> Unit,
+) {
+    val platform = LocalPlatform.current
+    if (!platform.choosesTunEngine) return
+    if (platform.isComputer && platform.isMac) {
+        SettingsListRow(
+            title = stringResource(Res.string.tun_engine_title),
+            options = listOf(
+                false to stringResource(Res.string.tun_engine_zeptun_default),
+                true to stringResource(Res.string.tun_engine_hev),
+            ),
+            selected = s.useHevOnMac,
+            enabled = enabled,
+            onSelected = { v -> onUpdate { it.copy(useHevOnMac = v) } },
+        )
+    } else {
+        SettingsListRow(
+            title = stringResource(Res.string.tun_engine_title),
+            options = listOf(
+                false to stringResource(Res.string.tun_engine_hev_default),
+                true to "zeptun",
+            ),
+            selected = s.useZepTun,
+            enabled = enabled,
+            onSelected = { v -> onUpdate { it.copy(useZepTun = v) } },
+        )
+    }
+}
+
+@Composable
 private fun ModePage(
     s: AppSettings,
     contentPadding: PaddingValues,
@@ -2994,6 +3000,9 @@ private fun ModePage(
                 selected = if (desktop && !tun && s.runMode == RunMode.Vpn) RunMode.SystemProxy else s.runMode,
                 onSelected = { v -> onUpdate { it.copy(runMode = v) } },
             )
+            if (s.runMode == RunMode.Vpn && (tun || !desktop)) {
+                TunEngineRow(s, enabled = true, onUpdate = onUpdate)
+            }
             if (desktop && tun && s.runMode == RunMode.Vpn) {
                 SettingsSwitchRow(
                     title = stringResource(Res.string.mode_tun_system_proxy),

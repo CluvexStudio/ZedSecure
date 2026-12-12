@@ -475,11 +475,10 @@
     <string name="summary_pref_use_hev_tunnel">Conecta el TUN con hev-socks5-tunnel en lugar del núcleo</string>
     <string name="title_pref_hev_tunnel_loglevel">Nivel de registro de Hev TUN</string>
     <string name="tun_engine_title">Motor del túnel</string>
-    <string name="tun_engine_zeptun">zeptun (recomendado)</string>
     <string name="tun_engine_hev">hev-socks5-tunnel</string>
     <string name="tun_engine_zeptun_default">zeptun (predeterminado)</string>
     <string name="tun_engine_sub_mac">zeptun es el motor predeterminado en macOS. Si el modo VPN calienta o ralentiza tu Mac, cambia a hev.</string>
-    <string name="tun_engine_sub">Lo que convierte los paquetes que Android envía al túnel en conexiones a través del proxy. zeptun mantiene conexiones listas de antemano y limita su propia memoria; el motor anterior sigue aquí por si zeptun no funciona bien en algún dispositivo.</string>
+    <string name="tun_engine_sub">Lo que convierte los paquetes que Android envía al túnel en conexiones a través del proxy. hev-socks5-tunnel es el predeterminado. zeptun mantiene conexiones listas, pero su subida puede ser lenta con algunos servidores.</string>
     <string name="tun_engine_hev_default">hev-socks5-tunnel (predeterminado)</string>
     <string name="tun_engine_sub_desktop">hev es el motor predeterminado en Windows. zeptun además usa el firewall de Windows para bloquear el DNS que intenta salir por fuera del túnel; cambia a zeptun si hev no funciona en este equipo.</string>
     <string name="title_pref_hev_tunnel_rw_timeout">Tiempo de espera de lectura/escritura de Hev TUN</string>

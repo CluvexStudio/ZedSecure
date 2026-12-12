@@ -35,7 +35,7 @@ class SettingsRepository(context: Context) {
     val settings: StateFlow<AppSettings> = _settings.asStateFlow()
 
     private fun read(): AppSettings {
-        val d = AppSettings(useZepTun = true, directDns = "localhost")
+        val d = AppSettings(directDns = "localhost")
         if (!prefs.getBoolean(KEY_ROUTING_DEFAULTS_MIGRATED, false)) {
             val edit = prefs.edit()
             if (prefs.getString("direct_dns", null) == LEGACY_DIRECT_DNS) edit.putString("direct_dns", d.directDns)
@@ -44,6 +44,9 @@ class SettingsRepository(context: Context) {
             }
             if (prefs.getString("tor_rendezvous", null) == LEGACY_RENDEZVOUS) edit.putString("tor_rendezvous", d.torSnowflakeRendezvous)
             edit.putBoolean(KEY_ROUTING_DEFAULTS_MIGRATED, true).apply()
+        }
+        if (!prefs.getBoolean(KEY_HEV_DEFAULT, false)) {
+            prefs.edit().putBoolean("use_zeptun", false).putBoolean(KEY_HEV_DEFAULT, true).apply()
         }
         if (!prefs.getBoolean(KEY_BENTO_INTRO, false)) {
             val edit = prefs.edit()
@@ -518,6 +521,7 @@ class SettingsRepository(context: Context) {
         private const val PREFS_NAME = "zed_settings"
         private const val KEY_ROUTING_DEFAULTS_MIGRATED = "routing_defaults_migrated"
         private const val KEY_BENTO_INTRO = "bento_design_intro"
+        private const val KEY_HEV_DEFAULT = "hev_default_tun"
         private const val LEGACY_RENDEZVOUS = "amp"
         private const val LEGACY_DIRECT_DNS = "223.5.5.5"
 
