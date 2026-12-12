@@ -276,9 +276,13 @@ object XrayJsonBuilder {
                 if (!carrier.isNullOrBlank()) put("use", carrier)
                 put("viaXray", true)
             }
-            if (dialerProxy != null) {
+            val sockopt = SingBoxTuning.dialSockopt(parsed, carrier)
+            if (dialerProxy != null || sockopt.isNotEmpty()) {
                 putJsonObject("streamSettings") {
-                    putJsonObject("sockopt") { put("dialerProxy", dialerProxy) }
+                    putJsonObject("sockopt") {
+                        sockopt.forEach { (key, value) -> put(key, value) }
+                        if (dialerProxy != null) put("dialerProxy", dialerProxy)
+                    }
                 }
             }
         }

@@ -44,9 +44,15 @@ object SingBoxJson {
 
     val UDP_TYPES = setOf("tuic", "hysteria", "hysteria2", "wireguard", "tailscale", OPENVPN_TYPE, "openvpn")
 
+    val GROUP_TYPES = setOf("selector", "urltest")
+
     private val KNOWN_TYPES = PROXY_OUTBOUND_TYPES + ENDPOINT_TYPES + NON_SERVER_OUTBOUND_TYPES
 
     private val FULL_CONFIG_KEYS = setOf("inbounds", "route", "dns", "experimental", "services", "ntp", "certificate")
+
+    private val FRAGMENT_ROUTE_KEYS = setOf("default_domain_resolver")
+
+    private val FRAGMENT_DNS_KEYS = setOf("servers")
 
     fun shapeOf(text: String): Shape {
         val trimmed = text.trim()
@@ -55,13 +61,17 @@ object SingBoxJson {
         return when (root) {
             is JsonArray -> {
                 val objects = root.mapNotNull { it as? JsonObject }
-                if (objects.isNotEmpty() && objects.all { isSingBoxOutbound(it) }) Shape.OutboundList else Shape.None
+                if (objects.isNotEmpty() && objects.all { looksLikeEntry(it) } && objects.any { isSingBoxOutbound(it) }) {
+                    Shape.OutboundList
+                } else {
+                    Shape.None
+                }
             }
             is JsonObject -> when {
                 isSingBoxOutbound(root) && root["server"] != null || root.type() in ENDPOINT_TYPES && root["peers"] != null ->
                     Shape.Outbound
                 !isSingBoxConfig(root) -> Shape.None
-                FULL_CONFIG_KEYS.any { root.containsKey(it) } -> Shape.FullConfig
+                isFullConfig(root) -> Shape.FullConfig
                 else -> Shape.Fragment
             }
             else -> Shape.None
@@ -69,6 +79,14 @@ object SingBoxJson {
     }
 
     fun isSingBox(text: String): Boolean = shapeOf(text) != Shape.None
+
+    private fun isFullConfig(root: JsonObject): Boolean {
+        if (FULL_CONFIG_KEYS.any { it != "route" && it != "dns" && root.containsKey(it) }) return true
+        val route = root["route"]
+        if (route != null && (route !is JsonObject || route.keys.any { it !in FRAGMENT_ROUTE_KEYS })) return true
+        val dns = root["dns"]
+        return dns != null && (dns !is JsonObject || dns.keys.any { it !in FRAGMENT_DNS_KEYS })
+    }
 
     private fun isSingBoxConfig(root: JsonObject): Boolean {
         val entries = listOfNotNull(root["outbounds"] as? JsonArray, root["endpoints"] as? JsonArray)
@@ -78,8 +96,10 @@ object SingBoxJson {
             val inbounds = (root["inbounds"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
             return inbounds.isNotEmpty() && inbounds.all { it.containsKey("type") && !it.containsKey("protocol") }
         }
-        return entries.all { isSingBoxOutbound(it) }
+        return entries.all { looksLikeEntry(it) } && entries.any { isSingBoxOutbound(it) }
     }
+
+    private fun looksLikeEntry(o: JsonObject): Boolean = !o.containsKey("protocol") && o.type() != null
 
     private fun isSingBoxOutbound(o: JsonObject): Boolean {
         if (o.containsKey("protocol")) return false
@@ -133,19 +153,24 @@ object SingBoxJson {
             }
             else -> return emptyList()
         }
-        val byTag = (outbounds + endpoints).mapNotNull { o -> o.tag()?.let { it to o } }.toMap()
+        val all = outbounds + endpoints
+        val byTag = all.mapNotNull { o -> o.tag()?.let { it to o } }.toMap()
+        val grouped = outbounds.filter { it.type() in GROUP_TYPES }.flatMap { it.stringList("outbounds") }.toSet()
+        val detourTargets = all.mapNotNull { it.detour() }.toSet()
 
         val servers = mutableListOf<Server>()
         val entries = outbounds.map { it to false } + endpoints.map { it to true }
         entries.forEachIndexed { index, (entry, isEndpoint) ->
             val type = entry.type() ?: return@forEachIndexed
-            if (!isEndpoint && type !in PROXY_OUTBOUND_TYPES) return@forEachIndexed
+            if (!isEndpoint && !isServerOutbound(entry, type)) return@forEachIndexed
 
             val tag = entry.tag() ?: "${type}-$index"
-            if (outbounds.any { it !== entry && it.detour() == entry.tag() && entry.tag() != null }) return@forEachIndexed
-            val chain = dependencyChain(entry, byTag) ?: return@forEachIndexed
+            val ownTag = entry.tag()
+            if (ownTag != null && ownTag in detourTargets && ownTag !in grouped) return@forEachIndexed
+            val chain = dependencies(entry, byTag) ?: return@forEachIndexed
             val chainOutbounds = chain.filter { it.type() !in ENDPOINT_TYPES }
             val chainEndpoints = chain.filter { it.type() in ENDPOINT_TYPES }
+            val (dnsServers, defaultResolver) = carriedDns(root as? JsonObject, chain)
             val fragment = buildJsonObject {
                 if (chainOutbounds.isNotEmpty()) put("outbounds", buildJsonArray {
                     chainOutbounds.forEach { add(if (it === entry) it.withTag(tag) else it) }
@@ -153,6 +178,8 @@ object SingBoxJson {
                 if (chainEndpoints.isNotEmpty()) put("endpoints", buildJsonArray {
                     chainEndpoints.forEach { add(if (it === entry) it.withTag(tag) else it) }
                 })
+                if (dnsServers != null) put("dns", buildJsonObject { put("servers", dnsServers) })
+                if (defaultResolver != null) put("route", buildJsonObject { put("default_domain_resolver", defaultResolver) })
             }
 
             val (address, port) = chain.asSequence().map { serverAddress(it) }.firstOrNull { it.first != null }
@@ -168,17 +195,60 @@ object SingBoxJson {
         return servers
     }
 
-    private fun dependencyChain(entry: JsonObject, byTag: Map<String, JsonObject>): List<JsonObject>? {
-        val chain = mutableListOf(entry)
-        var cursor = entry
-        while (true) {
-            val detour = cursor.detour() ?: break
-            val next = byTag[detour] ?: return null
-            if (chain.any { it === next }) break
-            chain += next
-            cursor = next
+    private fun isServerOutbound(entry: JsonObject, type: String): Boolean = when (type) {
+        in PROXY_OUTBOUND_TYPES -> true
+        in KNOWN_TYPES -> false
+        else -> entry["server"] != null
+    }
+
+    private fun dependencies(entry: JsonObject, byTag: Map<String, JsonObject>): List<JsonObject>? {
+        val chain = mutableListOf<JsonObject>()
+        val pending = ArrayDeque(listOf(entry))
+        while (pending.isNotEmpty()) {
+            val current = pending.removeFirst()
+            if (chain.any { it === current }) continue
+            chain += current
+            val needed = buildList {
+                current.detour()?.let { add(it) }
+                if (current.type() in GROUP_TYPES) addAll(current.stringList("outbounds"))
+            }
+            for (tag in needed) pending += byTag[tag] ?: return null
         }
         return chain
+    }
+
+    private fun carriedDns(root: JsonObject?, chain: List<JsonObject>): Pair<JsonArray?, JsonElement?> {
+        if (root == null) return null to null
+        val defined = ((root["dns"] as? JsonObject)?.get("servers") as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+        val routeDefault = (root["route"] as? JsonObject)?.get("default_domain_resolver")
+        val wanted = chain.mapNotNull { resolverTag(it["domain_resolver"]) }.toMutableList()
+        val carryDefault = routeDefault != null && resolverTag(routeDefault) != null &&
+            chain.any { queriesDns(it) && resolverTag(it["domain_resolver"]) == null }
+        if (carryDefault) resolverTag(routeDefault)?.let { wanted += it }
+        if (wanted.isEmpty() || defined.isEmpty()) return null to null
+        val byTag = defined.mapNotNull { server -> server.tag()?.let { it to server } }.toMap()
+        val included = mutableListOf<JsonObject>()
+        val pending = ArrayDeque(wanted)
+        while (pending.isNotEmpty()) {
+            val server = byTag[pending.removeFirst()] ?: continue
+            if (included.any { it === server }) continue
+            included += server
+            resolverTag(server["domain_resolver"])?.let { pending += it }
+        }
+        if (included.isEmpty()) return null to null
+        return JsonArray(included) to (if (carryDefault) routeDefault else null)
+    }
+
+    private fun resolverTag(element: JsonElement?): String? = when (element) {
+        is JsonPrimitive -> element.contentOrNull?.takeIf { it.isNotBlank() }
+        is JsonObject -> element.string("server")?.takeIf { it.isNotBlank() }
+        else -> null
+    }
+
+    private fun queriesDns(entry: JsonObject): Boolean {
+        val ech = (entry["tls"] as? JsonObject)?.get("ech") as? JsonObject ?: return false
+        if ((ech["enabled"] as? JsonPrimitive)?.contentOrNull != "true") return false
+        return ech["config"] == null && ech["config_path"] == null
     }
 
     fun serverAddress(entry: JsonObject): Pair<String?, Int?> {
