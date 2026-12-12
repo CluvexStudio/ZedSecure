@@ -40,6 +40,8 @@ hev-socks5-tunnel
 -----------------
 Source: https://github.com/heiher/hev-socks5-tunnel
 License: MIT
+The Android library is built from 2.18.0 with patches/hev-flow-guard.patch from
+https://github.com/CluvexStudio/ZedSecure-Cores, which asks the app before it opens a connection.
 
 zeptun
 ------

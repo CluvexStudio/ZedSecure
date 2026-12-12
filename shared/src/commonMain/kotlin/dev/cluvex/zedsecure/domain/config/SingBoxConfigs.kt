@@ -1,9 +1,11 @@
 package dev.cluvex.zedsecure.domain.config
 
+import dev.cluvex.zedsecure.platform.secureRandomToken
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -15,6 +17,8 @@ object SingBoxConfigs {
     const val TUN_TAG = "zed-tun"
 
     const val LOCAL_TAG = "zed-local"
+
+    const val BLOCKED_APP = "zedsecure.blocked"
 
     data class Prepared(
         val json: String,
@@ -188,6 +192,42 @@ object SingBoxConfigs {
             put("server", device.ntpServer)
             put("interval", "30m")
         }
+    }
+
+    fun guardForDevice(json: String): String {
+        val root = SingBoxJson.parse(json) as? JsonObject ?: return json
+        val route = root["route"] as? JsonObject
+        val rules = (route?.get("rules") as? JsonArray).orEmpty()
+        val guard = buildJsonObject {
+            putJsonArray("package_name") { add(BLOCKED_APP) }
+            put("action", "reject")
+        }
+        val guarded = rules.firstOrNull() == guard
+        val experimental = root["experimental"] as? JsonObject
+        val lockedClash = (experimental?.get("clash_api") as? JsonObject)
+            ?.takeIf { !it.string("external_controller").isNullOrBlank() && it.string("secret").isNullOrBlank() }
+            ?.let { JsonObject(it + ("secret" to JsonPrimitive(secureRandomToken(32)))) }
+        val lockedServices = lockedServices(root)
+        if (guarded && lockedClash == null && lockedServices == null) return json
+        val changes = buildMap<String, JsonElement> {
+            if (!guarded) put("route", JsonObject(buildMap<String, JsonElement> {
+                route?.let { putAll(it) }
+                put("rules", JsonArray(listOf<JsonElement>(guard) + rules))
+            }))
+            if (lockedClash != null) put("experimental", JsonObject(experimental + ("clash_api" to lockedClash)))
+            if (lockedServices != null) put("services", lockedServices)
+        }
+        return SingBoxJson.encode(JsonObject(root + changes))
+    }
+
+    private fun lockedServices(root: JsonObject): JsonArray? {
+        val services = root["services"] as? JsonArray ?: return null
+        val locked = services.map { element ->
+            val service = element as? JsonObject
+            if (service == null || service.string("type") != "api" || !service.string("secret").isNullOrBlank()) element
+            else JsonObject(service + ("secret" to JsonPrimitive(secureRandomToken(32))))
+        }
+        return if (locked == services.toList()) null else JsonArray(locked)
     }
 
     private fun localInbound(port: Int) = buildJsonObject {

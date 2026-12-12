@@ -3,6 +3,7 @@ package dev.amirzr.flutter_v2ray_client.v2ray.core
 import android.content.Context
 import android.os.ParcelFileDescriptor
 import dev.cluvex.zedsecure.core.AppLog as Log
+import hev.htproxy.FlowCheck
 import hev.htproxy.TProxyService
 import java.io.File
 
@@ -33,6 +34,8 @@ object HevTunCore {
         logLevel: String = DEFAULT_LOG_LEVEL,
 
         rwTimeout: String = DEFAULT_RW_TIMEOUT,
+
+        flowCheck: FlowCheck? = null,
     ): Boolean {
         if (running) return false
         stopping?.let { previous ->
@@ -54,9 +57,10 @@ object HevTunCore {
                 udpTimeoutSeconds = udpTimeout,
             )
             val file = File(context.filesDir, "hev-tunnel.yaml").apply { writeText(yaml) }
-            TProxyService.TProxyStartService(file.absolutePath, fd)
-            running = true
-            true
+            TProxyService.flowCheck = flowCheck
+            running = TProxyService.TProxyStartService(file.absolutePath, fd)
+            if (!running) Log.e(TAG, "hev refused to start")
+            running
         } catch (e: Exception) {
             Log.e(TAG, "start failed", e)
             false

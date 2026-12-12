@@ -12,6 +12,7 @@ import android.os.ParcelFileDescriptor
 import android.os.Process
 import dev.cluvex.zedsecure.core.AppLog as Log
 import androidx.core.app.NotificationCompat
+import dev.cluvex.zedsecure.domain.config.SingBoxConfigs
 import dev.cluvex.zedsecure.domain.model.AppSettings
 import dev.cluvex.zedsecure.platform.AppInfo
 import java.io.File
@@ -63,6 +64,7 @@ class SingBoxEngine(
     @Volatile private var client: CommandClient? = null
     @Volatile private var tun: ParcelFileDescriptor? = null
     @Volatile private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    @Volatile private var guard: FlowGuard? = null
 
     @Volatile var uplinkTotal: Long = 0; private set
     @Volatile var downlinkTotal: Long = 0; private set
@@ -75,7 +77,7 @@ class SingBoxEngine(
         server = commandServer
         try {
             commandServer.start()
-            commandServer.startOrReloadService(configJson, OverrideOptions())
+            commandServer.startOrReloadService(SingBoxConfigs.guardForDevice(configJson), OverrideOptions())
         } catch (e: Exception) {
             stop()
             throw e
@@ -139,13 +141,23 @@ class SingBoxEngine(
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                 throw UnsupportedOperationException("finding a connection's app needs Android 10")
             }
-            val cm = service.getSystemService(ConnectivityManager::class.java)
-                ?: throw IOException("no connectivity service")
-            val uid = cm.getConnectionOwnerUid(
-                ipProtocol,
-                InetSocketAddress(sourceAddress, sourcePort),
-                InetSocketAddress(destinationAddress, destinationPort),
-            )
+            val gate = guard
+            val uid = runCatching {
+                val cm = service.getSystemService(ConnectivityManager::class.java)
+                    ?: throw IOException("no connectivity service")
+                cm.getConnectionOwnerUid(
+                    ipProtocol,
+                    InetSocketAddress(sourceAddress, sourcePort),
+                    InetSocketAddress(destinationAddress, destinationPort),
+                )
+            }.getOrElse { if (gate == null) throw it else Process.INVALID_UID }
+            if (gate != null && !gate.allowsUid(uid)) {
+                return ConnectionOwner().apply {
+                    userId = uid
+                    userName = SingBoxConfigs.BLOCKED_APP
+                    setAndroidPackageNames(strings(listOf(SingBoxConfigs.BLOCKED_APP)))
+                }
+            }
             if (uid == Process.INVALID_UID) throw IOException("connection owner not found")
             val packages = service.packageManager.getPackagesForUid(uid)?.toList().orEmpty()
             return ConnectionOwner().apply {
@@ -265,10 +277,12 @@ class SingBoxEngine(
             .filter { it != self }
         if (allowed.isNotEmpty()) {
             allowed.forEach { pkg -> runCatching { builder.addAllowedApplication(pkg) } }
+            guard = FlowGuard.allowing(service, allowed)
             return
         }
         val disallowed = (exclude + (if (userExclude) settings.perAppPackages else emptySet()) + self).distinct()
         disallowed.forEach { pkg -> runCatching { builder.addDisallowedApplication(pkg) } }
+        guard = FlowGuard.denying(service, disallowed)
     }
 
     private fun startInterfaceMonitor(listener: InterfaceUpdateListener) {

@@ -118,6 +118,8 @@ class ZedVpnService : VpnService() {
 
     private var useZepTun: Boolean = true
 
+    private var appGuard: FlowGuard? = null
+
     private var localProxyPort: Int = LocalPorts.XRAY_SOCKS
 
     override fun attachBaseContext(base: Context) {
@@ -249,7 +251,11 @@ class ZedVpnService : VpnService() {
         val iface = settings.vpnInterfaceAddress
         hevIpv4 = iface.ipv4Client
         hevIpv6 = if (settings.enableIpv6) iface.ipv6Client else null
-        useZepTun = settings.useZepTun && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        appGuard = if (proxyOnly) null else FlowGuard.forApps(this, settings)
+        useZepTun = settings.useZepTun && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && appGuard == null
+        if (settings.useZepTun && appGuard != null) {
+            LogBus.append("I/tun split tunneling is on, so hev carries the tunnel: zeptun cannot check which app opened a connection")
+        }
         localProxyPort = settings.effectiveLocalProxyPort
         hevLogLevel = settings.hevTunLogLevel.value
         hevRwTimeout = settings.hevTunRwTimeout
@@ -878,6 +884,7 @@ class ZedVpnService : VpnService() {
                 pipeline = pipeline,
                 logLevel = hevLogLevel,
                 rwTimeout = hevRwTimeout,
+                flowCheck = appGuard,
             )
         }
         var onZepTun = false
