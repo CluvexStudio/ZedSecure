@@ -43,19 +43,24 @@ class NetworkInfoRepository(
 
         val vpnAtStart = anyVpnNow()
         val v6 = async(Dispatchers.IO) { lookupV6() }
+        val own4 = async(Dispatchers.IO) { lookupV4() }
 
         val urls = buildList {
             preferredUrl?.takeIf { it.isNotBlank() }?.let { add(it) }
             addAll(GEO_ENDPOINTS)
         }
 
-        val base = preferredLocation(urls)
-            ?: return@coroutineScope NetworkInfo(
+        val found = preferredLocation(urls)
+        if (found == null) {
+            own4.cancel()
+            return@coroutineScope NetworkInfo(
                 ipv6 = v6.await(), error = "unreachable", viaTunnel = tunnelActive,
                 underVpn = vpnAtStart || anyVpnNow(),
             )
+        }
+        val base = answerAboutUs(found, own4, v6)
 
-        val v4 = base.ipv4 ?: lookupV4()
+        val v4 = base.ipv4 ?: own4.await()
         val vpnAtEnd = anyVpnNow()
         base.copy(
             ipv4 = v4,
@@ -104,6 +109,28 @@ class NetworkInfoRepository(
         } finally {
             jobs.forEach { it.cancel() }
         }
+    }
+
+    private suspend fun answerAboutUs(
+        found: NetworkInfo,
+        own4: kotlinx.coroutines.Deferred<String?>,
+        own6: kotlinx.coroutines.Deferred<String?>,
+    ): NetworkInfo {
+        val v4 = kotlinx.coroutines.withTimeoutOrNull(OWN_IP_WAIT_MS) { own4.await() }
+        val v6 = if (found.ipv4 == null && found.ipv6 != null) {
+            kotlinx.coroutines.withTimeoutOrNull(OWN_IP_WAIT_MS) { own6.await() }
+        } else {
+            null
+        }
+        val actual = when {
+            found.ipv4 != null && v4 != null && found.ipv4 != v4 -> v4
+            found.ipv4 == null && found.ipv6 != null && v6 != null && found.ipv6 != v6 -> v6
+            else -> return found
+        }
+        val located = preferredLocation(byAddress(actual))
+        return located?.takeIf { GeoPreference.hasLocation(it) }
+            ?.copy(ipv4 = v4 ?: located.ipv4, ipv6 = located.ipv6 ?: v6)
+            ?: NetworkInfo(ipv4 = v4, ipv6 = v6)
     }
 
     suspend fun fetch(): NetworkInfo = coroutineScope {
@@ -177,6 +204,15 @@ class NetworkInfoRepository(
         private const val COMPLETE_GRACE_MS = 1_200L
 
         private const val PRIORITY_WAIT_MS = 1_500L
+
+        private const val OWN_IP_WAIT_MS = 2_500L
+
+        private fun byAddress(ip: String): List<String> = listOf(
+            "https://ipwho.is/$ip",
+            "https://api.ip.sb/geoip/$ip",
+            "https://ipinfo.io/$ip/json",
+            "https://ipapi.co/$ip/json/",
+        )
 
         private fun isIpv6(value: String): Boolean = value.contains(':')
 

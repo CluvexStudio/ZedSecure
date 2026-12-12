@@ -378,8 +378,9 @@ private fun ServerCard(
     ) {
         Text(stringResource(Res.string.bento_current_server).uppercase(), style = BentoType.caption(), color = tone.content.copy(alpha = 0.8f))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val country = (if (live && showInfo) info.countryCode else null) ?: active?.country
-            if (country != null || active == null) {
+            val locating = live && showInfo
+            val country = if (locating) info.countryCode else active?.country
+            if (country != null || active == null || locating) {
                 BentoFlag(
                     countryCode = country,
                     size = 50.dp,

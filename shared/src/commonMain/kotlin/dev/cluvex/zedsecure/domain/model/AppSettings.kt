@@ -303,7 +303,9 @@ data class AppSettings(
     val speedFabAtEnd: Boolean = true,
     val speedFabY: Float = 0.45f,
 
+    @kotlinx.serialization.SerialName("checkedOriginCode")
     val verifiedOriginCode: String = "",
+    @kotlinx.serialization.SerialName("checkedOriginLabel")
     val verifiedOriginLabel: String = "",
 
     val runMode: RunMode = RunMode.Vpn,

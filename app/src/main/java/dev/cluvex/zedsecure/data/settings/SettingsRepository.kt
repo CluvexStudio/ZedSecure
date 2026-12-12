@@ -107,8 +107,8 @@ class SettingsRepository(context: Context) {
             reduceMotion = prefs.getBoolean("reduce_motion", d.reduceMotion),
             speedFabAtEnd = prefs.getBoolean("speed_fab_at_end", d.speedFabAtEnd),
             speedFabY = prefs.getFloat("speed_fab_y", d.speedFabY),
-            verifiedOriginCode = prefs.str("verified_origin_code", d.verifiedOriginCode),
-            verifiedOriginLabel = prefs.str("verified_origin_label", d.verifiedOriginLabel),
+            verifiedOriginCode = prefs.str("checked_origin_code", d.verifiedOriginCode),
+            verifiedOriginLabel = prefs.str("checked_origin_label", d.verifiedOriginLabel),
 
             runMode = prefs.enum("run_mode", d.runMode),
 
@@ -337,8 +337,8 @@ class SettingsRepository(context: Context) {
             putBoolean("reduce_motion", s.reduceMotion)
             putBoolean("speed_fab_at_end", s.speedFabAtEnd)
             putFloat("speed_fab_y", s.speedFabY)
-            putString("verified_origin_code", s.verifiedOriginCode)
-            putString("verified_origin_label", s.verifiedOriginLabel)
+            putString("checked_origin_code", s.verifiedOriginCode)
+            putString("checked_origin_label", s.verifiedOriginLabel)
 
             remove("real_origin_code")
             remove("real_origin_label")
