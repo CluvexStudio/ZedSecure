@@ -657,20 +657,42 @@ object DesktopVpn {
         if (useTun && !TunMode.supported()) {
             LogBus.append("W/Desktop VPN mode is not available on ${Os.current} yet; using the system proxy")
         }
+        val programs = settingsProvider().let { s ->
+            if (s.perAppProxyEnabled) dev.cluvex.zedsecure.desktop.core.PerAppTun.programsFor(s.perAppPackages) else emptyList()
+        }
+        if (programs.isNotEmpty() && !(useTun && dev.cluvex.zedsecure.desktop.core.PerAppTun.supported())) {
+            LogBus.append("W/Desktop per-app routing needs VPN mode on Linux or Windows; every app that uses the system proxy goes through it")
+        }
         if (useTun && TunMode.supported()) {
             LogBus.append("I/Desktop TUN bypass: ${bypassIps.joinToString().ifEmpty { "(none)" }}")
             excludeCgroup?.let { LogBus.append("I/Desktop the engine runs outside the tunnel from its own cgroup") }
             val settings = settingsProvider()
-            val engine = TunMode.Factory.create(
-                work, socksPort, bypassIps, udpOverTcp, settings.vpnDns, AdminPassword::ask,
-                allowApps = listOf("xray.exe", "zeddns.exe").map { File(work, it) }.filter { it.isFile },
-                zeptunOnWindows = settings.useZepTun,
-                hevOnMac = settings.useHevOnMac,
-                excludeCgroup = excludeCgroup,
-            )
+            val perApp = programs.isNotEmpty() && dev.cluvex.zedsecure.desktop.core.PerAppTun.supported()
+            val engine = if (perApp) {
+                val include = !settings.perAppBypassMode
+                LogBus.append(
+                    "I/Desktop per-app: ${programs.size} program(s) " +
+                        if (include) "use the tunnel, everything else goes direct" else "go direct, everything else uses the tunnel",
+                )
+                dev.cluvex.zedsecure.desktop.core.PerAppTun(
+                    socksPort, work, programs, include, bypassIps, udpOverTcp, settings.vpnDns, AdminPassword::ask,
+                    excludeCgroup = excludeCgroup,
+                    physicalInterface = PhysicalInterface.detect(),
+                )
+            } else {
+                TunMode.Factory.create(
+                    work, socksPort, bypassIps, udpOverTcp, settings.vpnDns, AdminPassword::ask,
+                    allowApps = listOf("xray.exe", "zeddns.exe").map { File(work, it) }.filter { it.isFile },
+                    zeptunOnWindows = settings.useZepTun,
+                    hevOnMac = settings.useHevOnMac,
+                    excludeCgroup = excludeCgroup,
+                )
+            }
             if (engine != null && engine.start()) {
                 tun = engine
-                if (settings.tunSystemProxy && SystemProxy.set("127.0.0.1", socksPort)) {
+                if (perApp && settings.tunSystemProxy) {
+                    LogBus.append("I/Desktop per-app routing is on, so the system proxy is left alone")
+                } else if (settings.tunSystemProxy && SystemProxy.set("127.0.0.1", socksPort)) {
                     usedSystemProxy = true
                     LogBus.append("I/Desktop the system proxy also points at 127.0.0.1:$socksPort while the tunnel is up")
                 }

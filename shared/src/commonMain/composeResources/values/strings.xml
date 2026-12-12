@@ -425,6 +425,8 @@
     <string name="per_app_export_ok">App list copied to clipboard</string>
     <string name="per_app_unsupported">Per-app routing is an Android feature. On desktop the tunnel carries the whole system, so there is no per-app list to choose from.</string>
     <string name="per_app_reconnect_hint">Reconnect for changes to take effect.</string>
+    <string name="per_app_add_program">Add program</string>
+    <string name="per_app_computer_hint">On a computer this works in VPN mode.</string>
 
     <string name="assets_title">Asset files</string>
     <string name="assets_subtitle">geoip.dat and geosite.dat used by routing</string>

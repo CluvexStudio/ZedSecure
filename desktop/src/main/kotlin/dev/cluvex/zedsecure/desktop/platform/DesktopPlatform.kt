@@ -161,6 +161,21 @@ object DesktopPlatform : Platform {
         }
     }
 
+    override val supportsPerAppProxy: Boolean get() = dev.cluvex.zedsecure.desktop.core.PerAppTun.supported()
+
+    override fun installedApps(): List<dev.cluvex.zedsecure.ui.platform.InstalledApp> = DesktopApps.list()
+
+    override fun appIcon(packageName: String): ByteArray? = DesktopApps.icon(packageName)
+
+    override suspend fun pickProgram(): String? = withContext(Dispatchers.IO) {
+        val chooser = JFileChooser()
+        if (Os.current == Os.WINDOWS) {
+            chooser.fileFilter = javax.swing.filechooser.FileNameExtensionFilter("Programs (*.exe)", "exe")
+        }
+        if (chooser.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) return@withContext null
+        chooser.selectedFile?.takeIf { it.isFile }?.let(DesktopApps::programFor)
+    }
+
     override suspend fun pickFileBytes(): FilePick? = withContext(Dispatchers.IO) {
         val chooser = JFileChooser()
         if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {

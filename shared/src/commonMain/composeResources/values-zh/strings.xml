@@ -426,6 +426,8 @@
     <string name="per_app_export_ok">应用列表已复制到剪贴板</string>
     <string name="per_app_unsupported">分应用路由是 Android 的功能。桌面端隧道覆盖整个系统，因此没有可选的应用列表。</string>
     <string name="per_app_reconnect_hint">重新连接后更改才会生效。</string>
+    <string name="per_app_add_program">添加程序</string>
+    <string name="per_app_computer_hint">在电脑上，此功能在 VPN 模式下生效。</string>
 
     <string name="assets_title">资源文件</string>
     <string name="assets_subtitle">路由使用的 geoip.dat 和 geosite.dat</string>

@@ -378,6 +378,8 @@
     <string name="per_app_export_ok">فهرست برنامه‌ها در کلیپ‌بورد کپی شد</string>
     <string name="per_app_unsupported">مسیریابی جداگانه برای هر برنامه یک قابلیت اندروید است. روی دسکتاپ تونل کل سیستم را می‌برد، پس فهرستی برای انتخاب وجود ندارد.</string>
     <string name="per_app_reconnect_hint">برای اعمال تغییرات دوباره وصل شوید.</string>
+    <string name="per_app_add_program">افزودن برنامه</string>
+    <string name="per_app_computer_hint">روی کامپیوتر این بخش در حالت VPN کار می‌کند.</string>
 
     <string name="assets_title">فایل‌های داده</string>
     <string name="assets_subtitle">فایل‌های geoip.dat و geosite.dat برای مسیریابی</string>

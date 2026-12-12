@@ -60,6 +60,8 @@ object WindowsHelper {
                 "TUN_DOWN" -> { stopTun(); "OK" }
                 "HEV_UP" -> hevUp(File(rest))
                 "HEV_DOWN" -> { stopHev(); "OK" }
+                "APPS_UP" -> hevUp(File(rest), perApp = true)
+                "APPS_DOWN" -> { stopHev(); "OK" }
                 "OC_UP" -> ocUp(File(rest))
                 "OC_DOWN" -> { stopOc(); "OK" }
                 "LAN_ALLOW" -> allowLan(rest)
@@ -76,13 +78,22 @@ object WindowsHelper {
             stopHev()
         }
 
-        private fun hevUp(dir: File): String {
+        private fun hevUp(dir: File, perApp: Boolean = false): String {
             stopHev()
             clearNrpt()
-            val exe = File(dir, "hev-socks5-tunnel.exe")
-            val config = File(dir, "hev.yml")
+            val name = if (perApp) "the per-app engine" else "hev"
             val plan = runCatching { java.util.Properties().apply { File(dir, "tun.properties").inputStream().use { load(it) } } }.getOrNull()
-            if (!exe.isFile || !config.isFile || plan == null) return "ERR hev is missing from ${dir.path}"
+            val command = if (perApp) {
+                val exe = runCatching { File(File(dir, "engine.path").readText().trim()) }.getOrNull()
+                val config = File(dir, "engine.json")
+                if (exe == null || !exe.isFile || !exe.name.equals("xray.exe", ignoreCase = true) || !config.isFile) null
+                else listOf(exe.path, "singbox", "-c", config.path, "-D", File(dir, "engine").apply { mkdirs() }.path)
+            } else {
+                val exe = File(dir, "hev-socks5-tunnel.exe")
+                val config = File(dir, "hev.yml")
+                if (!exe.isFile || !config.isFile) null else listOf(exe.path, config.path)
+            }
+            if (command == null || plan == null) return "ERR $name is missing from ${dir.path}"
             fun list(key: String) = plan.getProperty(key).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
             val address = plan.getProperty("address").orEmpty()
             val dns = list("dns").filter(::isIpv4)
@@ -90,7 +101,7 @@ object WindowsHelper {
             val routes6 = list("routes6")
             val ways = list("bypass").filter(::isIpv4).mapNotNull { ip -> WinApi.bestRoute(ip)?.let { ip to it } }
             val log = File(dir, "hev.log")
-            val p = ProcessBuilder(exe.path, config.path)
+            val p = ProcessBuilder(command)
                 .directory(dir)
                 .redirectOutput(File(dir, "hev.out"))
                 .redirectError(log)
@@ -107,7 +118,7 @@ object WindowsHelper {
             if (adapter == null) {
                 val why = (tail(log) + " " + tail(File(dir, "hev.out"))).trim()
                 stopHev()
-                return "ERR hev did not bring the tunnel up. $why".trim()
+                return "ERR $name did not bring the tunnel up. $why".trim()
             }
             val index = adapter.index.toString()
             runCommand("netsh", "interface", "ipv4", "set", "interface", "interface=$index", "metric=1")

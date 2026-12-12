@@ -51,7 +51,7 @@ object LinuxBroker {
         started
     }
 
-    private fun start(workDir: File, ask: ((retry: Boolean) -> AdminAnswer?)?): Boolean {
+    private fun start(workDir: File, ask: ((retry: Boolean) -> AdminAnswer?)?, skipRemembered: Boolean = false): Boolean {
         val hev = HevBinary.extract(workDir) ?: run {
             println("[$LABEL] hev is not bundled with this build")
             return false
@@ -71,9 +71,10 @@ object LinuxBroker {
             return false
         }
         val detach = if (onPath("setsid")) listOf("setsid", "-w") else emptyList()
-        val helper = listOf("/bin/sh", script.absolutePath, stagedHev.absolutePath)
+        val helper = listOf("/bin/sh", script.absolutePath, stagedHev.absolutePath) +
+            listOfNotNull(XrayBinary.extract(workDir)?.absolutePath)
 
-        if (rememberedMatches(stagedHev) && onPath("sudo")) {
+        if (!skipRemembered && rememberedMatches(stagedHev) && onPath("sudo")) {
             if (launch(detach + listOf("sudo", "-n", "$HOME_DIR/broker"), null, SUDO_WAIT_SEC) == Outcome.Ready) {
                 method = Method.Remembered
                 return true
@@ -138,6 +139,47 @@ object LinuxBroker {
             .joinToString(" ")
         return answer(request(line, TUN_WAIT_SEC), "the tunnel did not come up")
     }
+
+    fun appsUp(
+        socksPort: Int,
+        udpOverTcp: Boolean,
+        dns: String?,
+        include: Boolean,
+        programs: List<String>,
+        bypass: List<String>,
+    ): Result<Unit> {
+        val list = programs.map { it.trim() }.filter(::isProgramPath).distinct().take(MAX_PROGRAMS)
+        if (list.isEmpty()) return Result.failure(IllegalStateException("no program to route"))
+        answer(request("APP_CLEAR", STOP_WAIT_SEC), "the root helper did not take the program list")
+            .onFailure { return Result.failure(it) }
+        for (path in list) {
+            answer(request("APP_ADD $path", STOP_WAIT_SEC), "the root helper did not take $path")
+                .onFailure { return Result.failure(it) }
+        }
+        val addresses = bypass.map { it.trim().removePrefix("[").removeSuffix("]") }.filter(::isAddress).distinct()
+        val dnsArg = dns?.trim()?.takeIf(::isAddress) ?: "-"
+        val line = (
+            listOf("APPS_UP", socksPort.toString(), if (udpOverTcp) "tcp" else "udp", dnsArg, if (include) "in" else "out") +
+                addresses
+            ).joinToString(" ")
+        return answer(request(line, TUN_WAIT_SEC), "the tunnel did not come up")
+    }
+
+    fun ensureEngine(workDir: File, ask: ((retry: Boolean) -> AdminAnswer?)?): Boolean = synchronized(startLock) {
+        val needsRefresh = rememberedEngineMissing() && (method == Method.Remembered || !isAlive)
+        if (!needsRefresh) return@synchronized ensure(workDir, ask)
+        println("[$LABEL] the remembered administrator access predates per-app routing; asking once to add it")
+        close()
+        val started = start(workDir, ask, skipRemembered = true)
+        if (!started) {
+            discard()
+            return@synchronized false
+        }
+        remember().onFailure { println("[$LABEL] could not add per-app routing to the remembered access: ${it.message}") }
+        true
+    }
+
+    private fun rememberedEngineMissing(): Boolean = isRemembered && !File(HOME_DIR, "xray").isFile
 
     fun tunDown() {
         if (isAlive) request("TUN_DOWN", STOP_WAIT_SEC)
@@ -206,7 +248,7 @@ object LinuxBroker {
         }
         reply = reply ?: s.replies.poll()
         if (reply == null) println("[$LABEL] no answer to ${line.substringBefore(' ')}")
-        if (line.startsWith("TUN_UP")) tunActive = reply == "OK"
+        if (line.startsWith("TUN_UP") || line.startsWith("APPS_UP")) tunActive = reply == "OK"
         if (line.startsWith("TUN_DOWN")) tunActive = false
         reply
     }
@@ -333,6 +375,11 @@ object LinuxBroker {
     private const val JOB_STOP_WAIT_SEC = 25L
     private val POLL_NANOS = TimeUnit.MILLISECONDS.toNanos(500)
 
+    private const val MAX_PROGRAMS = 256
+
+    internal fun isProgramPath(value: String): Boolean =
+        value.startsWith("/") && value.length <= 1024 && value.none { it == '"' || it == '\\' || it.isISOControl() }
+
     internal fun isAddress(value: String): Boolean {
         val v4 = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""").matchEntire(value)
         if (v4 != null) return v4.groupValues.drop(1).all { it.toInt() <= 255 }
@@ -369,6 +416,15 @@ object LinuxBroker {
         |  cp "${'$'}1" "${'$'}RUN/hev" 2>/dev/null && chmod 700 "${'$'}RUN/hev" || { echo "ERR hev could not be staged"; rm -rf "${'$'}RUN"; exit 1; }
         |  HEV="${'$'}RUN/hev"
         |fi
+        |XRAY=
+        |XRAY_SRC=
+        |XRAY_DIR=
+        |ENGINE=hev
+        |if [ "${'$'}MODE" = persistent ]; then
+        |  [ -f "${'$'}HOME_DIR/xray" ] && XRAY="${'$'}HOME_DIR/xray"
+        |else
+        |  XRAY_SRC=${'$'}{2:-}
+        |fi
         |HEV_PID=
         |WATCH_PID=
         |JOB_PID=
@@ -393,6 +449,52 @@ object LinuxBroker {
         |  ip "${'$'}f" route add "${'$'}p" "${'$'}@" 2>/dev/null || return 1
         |  ROUTES="${'$'}ROUTES
         |${'$'}f ${'$'}p ${'$'}*"
+        |}
+        |stage_xray() {
+        |  [ -n "${'$'}XRAY" ] && return 0
+        |  [ -n "${'$'}XRAY_SRC" ] && [ -f "${'$'}XRAY_SRC" ] || return 1
+        |  XRAY_DIR=${'$'}(mktemp -d /var/tmp/zedsecure-engine.XXXXXX 2>/dev/null) || { XRAY_DIR=; return 1; }
+        |  if cp "${'$'}XRAY_SRC" "${'$'}XRAY_DIR/xray" 2>/dev/null && chmod 700 "${'$'}XRAY_DIR/xray"; then
+        |    XRAY="${'$'}XRAY_DIR/xray"
+        |    return 0
+        |  fi
+        |  rm -rf "${'$'}XRAY_DIR"
+        |  XRAY_DIR=
+        |  return 1
+        |}
+        |app_clear() {
+        |  : > "${'$'}RUN/apps"
+        |  say "OK"
+        |}
+        |app_add() {
+        |  a=${'$'}1
+        |  case ${'$'}a in /*) ;; *) say "ERR bad program path"; return ;; esac
+        |  case ${'$'}a in *'"'*|*'\'*) say "ERR bad program path"; return ;; esac
+        |  if printf '%s' "${'$'}a" | LC_ALL=C grep -q '[[:cntrl:]]'; then say "ERR bad program path"; return; fi
+        |  [ ${'$'}{#a} -le 1024 ] || { say "ERR bad program path"; return; }
+        |  n=${'$'}(wc -l < "${'$'}RUN/apps" 2>/dev/null || echo 0)
+        |  [ "${'$'}n" -lt 256 ] || { say "ERR too many programs"; return; }
+        |  printf '%s\n' "${'$'}a" >> "${'$'}RUN/apps"
+        |  say "OK"
+        |}
+        |app_list() {
+        |  first=1
+        |  while IFS= read -r a; do
+        |    [ "${'$'}2" = name ] && a=${'$'}{a##*/}
+        |    [ -n "${'$'}a" ] || continue
+        |    if [ -n "${'$'}first" ]; then first=; else printf ','; fi
+        |    printf '"%s"' "${'$'}a"
+        |  done < "${'$'}1"
+        |}
+        |engine_config() {
+        |  if [ "${'$'}2" = in ]; then pick=proxy; rest=direct; else pick=direct; rest=proxy; fi
+        |  addr='"172.19.0.1/30"'
+        |  [ -n "${'$'}V6" ] && addr="${'$'}addr,\"fdfe:dcba:9876::1/126\""
+        |  printf '{"log":{"level":"warn","timestamp":true},'
+        |  printf '"inbounds":[{"type":"tun","tag":"tun-in","interface_name":"%s","address":[%s],"auto_route":false,"stack":"mixed"}],' "${'$'}TUN" "${'$'}addr"
+        |  printf '"outbounds":[{"type":"socks","tag":"proxy","server":"127.0.0.1","server_port":%s,"version":"5"},{"type":"direct","tag":"direct"}],' "${'$'}1"
+        |  if [ -n "${'$'}3" ]; then printf '"route":{"find_process":true,"default_interface":"%s",' "${'$'}3"; else printf '"route":{"find_process":true,"auto_detect_interface":true,'; fi
+        |  printf '"rules":[{"port":53,"outbound":"proxy"},{"process_path":[%s],"outbound":"%s"},{"process_name":[%s],"outbound":"%s"}],"final":"%s"}}\n' "${'$'}(app_list "${'$'}RUN/apps" path)" "${'$'}pick" "${'$'}(app_list "${'$'}RUN/apps" name)" "${'$'}pick" "${'$'}rest"
         |}
         |tun_down() {
         |  if [ -n "${'$'}WATCH_PID" ]; then kill "${'$'}WATCH_PID" 2>/dev/null; wait "${'$'}WATCH_PID" 2>/dev/null; fi
@@ -425,6 +527,14 @@ object LinuxBroker {
         |  udp=${'$'}2
         |  dns=${'$'}3
         |  shift 3
+        |  mode=
+        |  if [ "${'$'}ENGINE" = apps ]; then
+        |    mode=${'$'}{1:-}
+        |    case ${'$'}mode in in|out) ;; *) say "ERR bad per-app mode"; return ;; esac
+        |    shift
+        |    [ -s "${'$'}RUN/apps" ] || { say "ERR no program to route"; return; }
+        |    stage_xray || { say "ERR the per-app engine is not available"; return; }
+        |  fi
         |  is_port "${'$'}port" || { say "ERR bad port"; return; }
         |  case ${'$'}udp in udp|tcp) ;; *) say "ERR bad UDP mode"; return ;; esac
         |  [ "${'$'}dns" = - ] || is_ip4 "${'$'}dns" || is_ip6 "${'$'}dns" || { say "ERR bad DNS address"; return; }
@@ -436,23 +546,35 @@ object LinuxBroker {
         |    way=${'$'}(path_to "${'$'}f" "${'$'}ip")
         |    [ -n "${'$'}way" ] && add_route "${'$'}f" "${'$'}ip/${'$'}len" ${'$'}way
         |  done
-        |  {
-        |    echo "tunnel:"
-        |    echo "  name: ${'$'}TUN"
-        |    echo "  mtu: 1500"
-        |    echo "  ipv4: 172.19.0.1"
-        |    [ -n "${'$'}V6" ] && echo "  ipv6: 'fdfe:dcba:9876::1'"
-        |    echo "socks5:"
-        |    echo "  address: 127.0.0.1"
-        |    echo "  port: ${'$'}port"
-        |    echo "  udp: '${'$'}udp'"
-        |    echo "misc:"
-        |    echo "  log-level: warn"
-        |  } > "${'$'}RUN/hev.yml"
-        |  ( "${'$'}HEV" "${'$'}RUN/hev.yml" > "${'$'}RUN/hev.log" 2>&1 &
-        |    echo ${'$'}! > "${'$'}RUN/hev.pid"
-        |    wait ${'$'}!
-        |    say "DOWN tun" ) &
+        |  if [ "${'$'}ENGINE" = apps ]; then
+        |    out=${'$'}(path_to -4 1.1.1.1)
+        |    out=${'$'}{out##* }
+        |    case ${'$'}out in ''|*[!A-Za-z0-9._-]*) out= ;; esac
+        |    engine_config "${'$'}port" "${'$'}mode" "${'$'}out" > "${'$'}RUN/engine.json"
+        |    mkdir -p "${'$'}RUN/engine"
+        |    ( "${'$'}XRAY" singbox -c "${'$'}RUN/engine.json" -D "${'$'}RUN/engine" > "${'$'}RUN/hev.log" 2>&1 &
+        |      echo ${'$'}! > "${'$'}RUN/hev.pid"
+        |      wait ${'$'}!
+        |      say "DOWN tun" ) &
+        |  else
+        |    {
+        |      echo "tunnel:"
+        |      echo "  name: ${'$'}TUN"
+        |      echo "  mtu: 1500"
+        |      echo "  ipv4: 172.19.0.1"
+        |      [ -n "${'$'}V6" ] && echo "  ipv6: 'fdfe:dcba:9876::1'"
+        |      echo "socks5:"
+        |      echo "  address: 127.0.0.1"
+        |      echo "  port: ${'$'}port"
+        |      echo "  udp: '${'$'}udp'"
+        |      echo "misc:"
+        |      echo "  log-level: warn"
+        |    } > "${'$'}RUN/hev.yml"
+        |    ( "${'$'}HEV" "${'$'}RUN/hev.yml" > "${'$'}RUN/hev.log" 2>&1 &
+        |      echo ${'$'}! > "${'$'}RUN/hev.pid"
+        |      wait ${'$'}!
+        |      say "DOWN tun" ) &
+        |  fi
         |  WATCH_PID=${'$'}!
         |  i=0
         |  while [ ! -s "${'$'}RUN/hev.pid" ] && [ ${'$'}i -lt 50 ]; do sleep 0.05; i=${'$'}((i + 1)); done
@@ -462,7 +584,7 @@ object LinuxBroker {
         |    if [ -z "${'$'}HEV_PID" ] || ! kill -0 "${'$'}HEV_PID" 2>/dev/null || [ ${'$'}i -ge 80 ]; then
         |      why=${'$'}(tail -n 3 "${'$'}RUN/hev.log" 2>/dev/null | tr '\n' ' ')
         |      tun_down
-        |      say "ERR hev did not bring ${'$'}TUN up. ${'$'}why"
+        |      if [ "${'$'}ENGINE" = apps ]; then say "ERR the per-app engine did not bring ${'$'}TUN up. ${'$'}why"; else say "ERR hev did not bring ${'$'}TUN up. ${'$'}why"; fi
         |      return
         |    fi
         |    sleep 0.1
@@ -593,6 +715,11 @@ object LinuxBroker {
         |  command -v visudo >/dev/null 2>&1 && [ -d /etc/sudoers.d ] || { say "ERR this system has no sudo drop-in directory"; return; }
         |  mkdir -p "${'$'}HOME_DIR" && chown root:root "${'$'}HOME_DIR" && chmod 755 "${'$'}HOME_DIR" || { say "ERR could not create ${'$'}HOME_DIR"; return; }
         |  cp "${'$'}HEV" "${'$'}HOME_DIR/hev.new" && chmod 755 "${'$'}HOME_DIR/hev.new" && mv -f "${'$'}HOME_DIR/hev.new" "${'$'}HOME_DIR/hev" || { say "ERR could not install hev"; return; }
+        |  src=${'$'}XRAY_SRC
+        |  [ -n "${'$'}XRAY_DIR" ] && src=${'$'}XRAY
+        |  if [ -n "${'$'}src" ] && [ -f "${'$'}src" ]; then
+        |    cp "${'$'}src" "${'$'}HOME_DIR/xray.new" && chmod 755 "${'$'}HOME_DIR/xray.new" && mv -f "${'$'}HOME_DIR/xray.new" "${'$'}HOME_DIR/xray" || { say "ERR could not install the per-app engine"; return; }
+        |  fi
         |  sed 's/^MODE=session${'$'}/MODE=persistent/' "${'$'}0" > "${'$'}HOME_DIR/broker.new" && chmod 755 "${'$'}HOME_DIR/broker.new" && mv -f "${'$'}HOME_DIR/broker.new" "${'$'}HOME_DIR/broker" || { say "ERR could not install the helper"; return; }
         |  printf '%s ALL=(root) NOPASSWD: %s ""\n' "${'$'}user" "${'$'}HOME_DIR/broker" > "${'$'}RUN/sudoers"
         |  if ! visudo -cf "${'$'}RUN/sudoers" >/dev/null 2>&1; then rm -rf "${'$'}HOME_DIR"; say "ERR sudo rejected the rule"; return; fi
@@ -615,6 +742,7 @@ object LinuxBroker {
         |  excl_down
         |  job_down
         |  eng_down
+        |  [ -n "${'$'}XRAY_DIR" ] && rm -rf "${'$'}XRAY_DIR"
         |  rm -rf "${'$'}RUN"
         |}
         |trap cleanup EXIT
@@ -628,7 +756,10 @@ object LinuxBroker {
         |  cmd=${'$'}{1:-}
         |  [ ${'$'}# -gt 0 ] && shift
         |  case ${'$'}cmd in
-        |    TUN_UP) tun_up "${'$'}@" ;;
+        |    TUN_UP) ENGINE=hev; tun_up "${'$'}@" ;;
+        |    APPS_UP) ENGINE=apps; tun_up "${'$'}@" ;;
+        |    APP_CLEAR) app_clear ;;
+        |    APP_ADD) app_add "${'$'}{line#APP_ADD }" ;;
         |    TUN_DOWN) tun_down; say "OK" ;;
         |    EXCLUDE) excl_up "${'$'}@" ;;
         |    EXCLUDE_OFF) excl_down; say "OK" ;;

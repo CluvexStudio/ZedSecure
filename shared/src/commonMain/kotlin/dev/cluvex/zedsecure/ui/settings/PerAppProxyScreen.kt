@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,6 +53,7 @@ import dev.cluvex.zedsecure.ui.components.PickerField
 import dev.cluvex.zedsecure.ui.platform.InstalledApp
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -102,10 +104,10 @@ fun PerAppProxyScreen(
         }
     }
 
-    val apps by produceState<List<InstalledApp>?>(initialValue = null, showSystem) {
-        value = withContext(Dispatchers.IO) {
-            platform.installedApps().filter { showSystem || !it.isSystem }
-        }
+    val scope = rememberCoroutineScope()
+
+    val apps by produceState<List<InstalledApp>?>(initialValue = null) {
+        value = withContext(Dispatchers.IO) { platform.installedApps() }
     }
 
     val mode = when {
@@ -114,8 +116,13 @@ fun PerAppProxyScreen(
         else -> PerAppMode.Include
     }
 
-    val visible = remember(apps, query, settings.perAppPackages) {
-        val list = apps.orEmpty()
+    val visible = remember(apps, query, settings.perAppPackages, showSystem) {
+        val all = apps.orEmpty()
+        val known = all.mapTo(HashSet()) { it.packageName }
+        val extra = settings.perAppPackages.filter { it !in known }.map { id ->
+            InstalledApp(packageName = id, label = id.substringAfterLast('/').substringAfterLast('\\'), isSystem = false)
+        }
+        val list = all.filter { showSystem || !it.isSystem } + extra
         val filtered = if (query.isBlank()) list else list.filter {
             it.label.contains(query, ignoreCase = true) ||
                 it.packageName.contains(query, ignoreCase = true)
@@ -219,7 +226,7 @@ fun PerAppProxyScreen(
                                 val parsed = platform.readClipboard().orEmpty()
                                     .split('\n', ',')
                                     .map { it.trim() }
-                                    .filter { it.isNotEmpty() && it.none(Char::isWhitespace) }
+                                    .filter { it.isNotEmpty() && (platform.isComputer || it.none(Char::isWhitespace)) }
                                 if (parsed.isEmpty()) platform.toast(importFailMsg)
                                 else {
                                     setSelection(parsed.toSet())
@@ -235,6 +242,17 @@ fun PerAppProxyScreen(
                             },
                             label = { Text(stringResource(Res.string.per_app_export)) },
                         )
+                        if (platform.isComputer) {
+                            AssistChip(
+                                onClick = {
+                                    scope.launch {
+                                        val picked = platform.pickProgram() ?: return@launch
+                                        onUpdate { it.copy(perAppPackages = it.perAppPackages + picked) }
+                                    }
+                                },
+                                label = { Text(stringResource(Res.string.per_app_add_program)) },
+                            )
+                        }
                     }
 
                     Text(
@@ -242,6 +260,13 @@ fun PerAppProxyScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (platform.isComputer) {
+                        Text(
+                            stringResource(Res.string.per_app_computer_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Spacer(Modifier.height(6.dp))
                 }
                 items(visible, key = { it.packageName }) { app ->

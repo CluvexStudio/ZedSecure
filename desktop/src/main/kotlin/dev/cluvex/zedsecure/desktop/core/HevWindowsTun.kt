@@ -31,13 +31,7 @@ class HevWindowsTun(
         appendLine("  log-level: $logLevel")
     }
 
-    internal fun plan(withIpv6: Boolean = ipv6): String = buildString {
-        appendLine("address=$ADDRESS")
-        appendLine("routes=${routes.filter { ':' !in it }.joinToString(",")}")
-        appendLine("routes6=${if (withIpv6) routes.filter { ':' in it }.joinToString(",") else ""}")
-        appendLine("dns=${dnsAddresses(dnsServers).joinToString(",")}")
-        appendLine("bypass=${bypassIps.map { it.trim() }.filter { IPV4.matches(it) }.distinct().joinToString(",")}")
-    }
+    internal fun plan(withIpv6: Boolean = ipv6): String = plan(bypassIps, dnsServers, withIpv6, routes)
 
     override fun start(): Boolean {
         val dir = runCatching { Files.createTempDirectory(workDir.also { it.mkdirs() }.toPath(), "hev-").toFile() }
@@ -101,6 +95,14 @@ class HevWindowsTun(
         const val MTU = 1500
         val ROUTES = listOf("0.0.0.0/1", "128.0.0.0/1", "0.0.0.0/0", "::/1", "8000::/1", "::/0")
         private val IPV4 = Regex("""^\d{1,3}(\.\d{1,3}){3}$""")
+
+        internal fun plan(bypassIps: List<String>, dnsServers: String, withIpv6: Boolean, routes: List<String> = ROUTES): String = buildString {
+            appendLine("address=$ADDRESS")
+            appendLine("routes=${routes.filter { ':' !in it }.joinToString(",")}")
+            appendLine("routes6=${if (withIpv6) routes.filter { ':' in it }.joinToString(",") else ""}")
+            appendLine("dns=${dnsAddresses(dnsServers).joinToString(",")}")
+            appendLine("bypass=${bypassIps.map { it.trim() }.filter { IPV4.matches(it) }.distinct().joinToString(",")}")
+        }
 
         internal fun refusedIpv6(error: String?): Boolean = error?.contains("tunnel ipv6", ignoreCase = true) == true
 

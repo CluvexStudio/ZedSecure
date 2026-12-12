@@ -119,6 +119,12 @@ object WindowsElevation {
         if (isAlive) request("HEV_DOWN", 40)
     }
 
+    fun appsUp(dir: File): Result<Unit> = answer(request("APPS_UP ${dir.absolutePath}", 60), "the per-app engine did not answer")
+
+    fun appsDown() {
+        if (isAlive) request("APPS_DOWN", 40)
+    }
+
     fun ocUp(dir: File): Result<Unit> = answer(request("OC_UP ${dir.absolutePath}", 120), "OpenConnect did not answer")
 
     fun ocDown() {

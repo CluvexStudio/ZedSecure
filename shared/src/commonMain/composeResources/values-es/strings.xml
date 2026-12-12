@@ -401,6 +401,8 @@
     <string name="per_app_export_ok">Lista de apps copiada al portapapeles</string>
     <string name="per_app_unsupported">El enrutamiento por app es una función de Android. En el escritorio, el túnel abarca todo el sistema, así que no hay una lista de apps para elegir.</string>
     <string name="per_app_reconnect_hint">Vuelve a conectar para aplicar los cambios.</string>
+    <string name="per_app_add_program">Añadir programa</string>
+    <string name="per_app_computer_hint">En un ordenador esto funciona en modo VPN.</string>
     <string name="assets_title">Archivos de datos</string>
     <string name="assets_subtitle">geoip.dat y geosite.dat que usa el enrutamiento</string>
     <string name="assets_download">Descargar la última versión</string>

@@ -89,6 +89,8 @@ interface Platform {
 
     suspend fun pickFileBytes(): FilePick? = null
 
+    suspend fun pickProgram(): String? = null
+
     val dnsScanner: dev.cluvex.zedsecure.scan.ScanBackend? get() = null
 
     val rootScanner: dev.cluvex.zedsecure.scan.ScanBackend? get() = null
