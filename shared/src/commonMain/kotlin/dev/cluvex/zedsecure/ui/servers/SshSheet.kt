@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
+import dev.cluvex.zedsecure.core.SshHostKeys
 import dev.cluvex.zedsecure.domain.config.SshProfile
 import dev.cluvex.zedsecure.ui.components.PickerField
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
@@ -49,6 +50,7 @@ fun SshSheet(
     var password by remember { mutableStateOf(initial?.password ?: "") }
     var privateKey by remember { mutableStateOf(initial?.privateKey ?: "") }
     var passphrase by remember { mutableStateOf(initial?.keyPassphrase ?: "") }
+    var serverKey by remember { mutableStateOf(initial?.hostKey ?: "") }
 
     val isKey = authType == SshProfile.AUTH_KEY
 
@@ -83,8 +85,10 @@ fun SshSheet(
             } else {
                 F(password, Res.string.manual_password) { password = it }
             }
+            SshServerKey(SshHostKeys.placeOf(host, port.toIntOrNull() ?: 22), serverKey) { serverKey = it }
 
             Button(
+                enabled = SshHostKeys.isFingerprint(serverKey),
                 onClick = {
                     onSave(
                         name.trim(),
@@ -96,6 +100,7 @@ fun SshSheet(
                             password = password,
                             privateKey = privateKey.trim(),
                             keyPassphrase = passphrase,
+                            hostKey = SshHostKeys.pinsOf(serverKey).joinToString(","),
                         ),
                     )
                 },

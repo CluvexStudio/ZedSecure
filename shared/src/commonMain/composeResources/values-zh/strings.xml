@@ -1185,6 +1185,10 @@
     <string name="fault_reality_hint">公钥、Short ID 或 SNI 与服务器不匹配。请从来源重新导入配置。</string>
     <string name="fault_auth">认证失败</string>
     <string name="fault_auth_hint">服务器拒绝了你的凭据。请检查用户名、密码或密钥。</string>
+    <string name="fault_server_key">服务器密钥已更改</string>
+    <string name="fault_server_key_hint">如果您没有重装此服务器，可能有人在拦截连接。要信任新密钥，请编辑此服务器。</string>
+    <string name="fault_server_key_mismatch">服务器密钥不符</string>
+    <string name="fault_server_key_mismatch_hint">服务器的密钥与为其设置的指纹不符。可能有人在拦截连接。</string>
     <string name="fault_transport">传输方式不匹配</string>
     <string name="fault_transport_hint">服务器有响应，但不是此配置期望的传输方式。path、host 头或服务名可能有误。</string>
     <string name="fault_unknown">连接失败</string>
@@ -2027,4 +2031,16 @@
     <string name="about_source_app">ZedSecure 应用</string>
     <string name="about_license">许可证</string>
     <string name="vault_list_title">锁定的配置（%1$d）</string>
+    <string name="ssh_server_key">服务器密钥指纹（可选）</string>
+    <string name="ssh_server_key_hint">留空则在首次连接时保存服务器密钥。</string>
+    <string name="ssh_server_key_invalid">这不是 SHA-256 密钥指纹。</string>
+    <string name="ssh_server_key_saved">已保存的服务器密钥</string>
+    <string name="ssh_server_key_new">服务器现在出示的密钥</string>
+    <string name="ssh_server_key_forget">忘记</string>
+    <string name="ssh_server_key_trust">信任</string>
+    <string name="ssh_saved_keys">已保存的服务器密钥</string>
+    <string name="ssh_saved_keys_none">首次连接时会保存服务器密钥</string>
+    <string name="ssh_saved_keys_count">已保存密钥的服务器：%1$d</string>
+    <string name="ssh_saved_keys_forget_title">忘记所有已保存的密钥？</string>
+    <string name="ssh_saved_keys_forget_body">下次连接时会重新保存每个服务器的密钥。</string>
 </resources>

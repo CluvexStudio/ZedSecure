@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.domain.config
 
+import dev.cluvex.zedsecure.core.SshHostKeys
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -50,6 +51,9 @@ object SshLink {
         val passphrase = query.pick("pkp", "passphrase", "key_passphrase", "private_key_passphrase")
             ?.let { ConfigParser.percentDecode(it) }
             .orEmpty()
+        val hostKey = query.pick("hostkey", "host_key", "host-key", "fingerprint")
+            ?.let { SshHostKeys.pinsOf(ConfigParser.percentDecode(it)).joinToString(",") }
+            .orEmpty()
 
         return (remark.ifBlank { "$username@$host" }) to SshProfile(
             host = host,
@@ -59,6 +63,7 @@ object SshLink {
             password = password,
             privateKey = privateKey,
             keyPassphrase = passphrase,
+            hostKey = hostKey,
         )
     }
 
@@ -73,8 +78,9 @@ object SshLink {
         } else {
             profile.host
         }
+        val hostKey = if (profile.hostKey.isBlank()) "" else "?hostkey=" + encodeFragment(profile.hostKey)
         val fragment = if (name.isBlank()) "" else "#" + encodeFragment(name)
-        return "$PREFIX$userInfo@$host:${profile.port}$fragment"
+        return "$PREFIX$userInfo@$host:${profile.port}$hostKey$fragment"
     }
 
     private fun ownFields(value: String): List<String>? {

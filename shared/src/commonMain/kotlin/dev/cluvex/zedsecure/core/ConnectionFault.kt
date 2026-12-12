@@ -30,13 +30,22 @@ data class ConnectionFault(
 
         Auth,
 
+        ServerKeyChanged,
+
+        ServerKeyMismatch,
+
         Transport,
 
         Unknown,
     }
 
     companion object {
+        const val SERVER_KEY_CHANGED = "the server's SSH key changed"
+        const val SERVER_KEY_MISMATCH = "the server's SSH key does not match its fingerprint"
+
         private val RULES: List<Pair<Cause, List<String>>> = listOf(
+            Cause.ServerKeyChanged to listOf(SERVER_KEY_CHANGED.lowercase()),
+            Cause.ServerKeyMismatch to listOf(SERVER_KEY_MISMATCH.lowercase()),
             Cause.PortBusy to listOf("address already in use", "failed to listen", "eaddrinuse",
                 "only one usage of each socket address"),
             Cause.Config to listOf("config error", "failed to parse json config", "failed to parse config",

@@ -1185,6 +1185,10 @@
     <string name="fault_reality_hint">Публичный ключ, Short ID или SNI не совпадают с сервером. Импортируйте конфиг заново из источника.</string>
     <string name="fault_auth">Ошибка аутентификации</string>
     <string name="fault_auth_hint">Сервер отклонил учётные данные. Проверьте имя пользователя, пароль или ключ.</string>
+    <string name="fault_server_key">Ключ сервера изменился</string>
+    <string name="fault_server_key_hint">Если вы не переустанавливали этот сервер, кто-то может перехватывать соединение. Чтобы доверять новому ключу, откройте сервер для редактирования.</string>
+    <string name="fault_server_key_mismatch">Неверный ключ сервера</string>
+    <string name="fault_server_key_mismatch_hint">Ключ сервера не совпадает с указанным отпечатком. Возможно, кто-то перехватывает соединение.</string>
     <string name="fault_transport">Несовпадение транспорта</string>
     <string name="fault_transport_hint">Сервер ответил, но не тем транспортом, который ожидает конфиг. Вероятно, неверен path, заголовок host или имя сервиса.</string>
     <string name="fault_unknown">Не удалось подключиться</string>
@@ -2027,4 +2031,16 @@
     <string name="about_source_app">Приложение ZedSecure</string>
     <string name="about_license">Лицензия</string>
     <string name="vault_list_title">Заблокированные конфигурации (%1$d)</string>
+    <string name="ssh_server_key">Отпечаток ключа сервера (необязательно)</string>
+    <string name="ssh_server_key_hint">Оставьте пустым, чтобы сохранить ключ сервера при первом подключении.</string>
+    <string name="ssh_server_key_invalid">Это не отпечаток ключа SHA-256.</string>
+    <string name="ssh_server_key_saved">Сохранённый ключ сервера</string>
+    <string name="ssh_server_key_new">Теперь сервер показывает этот ключ</string>
+    <string name="ssh_server_key_forget">Забыть</string>
+    <string name="ssh_server_key_trust">Доверять</string>
+    <string name="ssh_saved_keys">Сохранённые ключи серверов</string>
+    <string name="ssh_saved_keys_none">Ключ сервера сохраняется при первом подключении</string>
+    <string name="ssh_saved_keys_count">Серверов с сохранённым ключом: %1$d</string>
+    <string name="ssh_saved_keys_forget_title">Забыть все сохранённые ключи?</string>
+    <string name="ssh_saved_keys_forget_body">Ключ каждого сервера сохранится снова при следующем подключении.</string>
 </resources>

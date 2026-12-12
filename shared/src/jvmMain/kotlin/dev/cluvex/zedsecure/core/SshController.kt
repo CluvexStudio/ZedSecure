@@ -1,8 +1,11 @@
 package dev.cluvex.zedsecure.core
 
 import com.jcraft.jsch.ChannelDirectTCPIP
+import com.jcraft.jsch.HostKey
+import com.jcraft.jsch.HostKeyRepository
 import com.jcraft.jsch.JSch
 import com.jcraft.jsch.Session
+import com.jcraft.jsch.UserInfo
 import dev.cluvex.zedsecure.domain.config.SshProfile
 import java.io.EOFException
 import java.io.InputStream
@@ -27,7 +30,13 @@ class SshController(
     private val proxySocksPort: Int = 0,
     private val proxySocksUser: String = "",
     private val proxySocksPass: String = "",
+
+    through: String = "",
 ) {
+    private val place = SshHostKeys.placeOf(profile.host, profile.port, through)
+    private val pinned = profile.hostKey.isNotBlank()
+    private val pins = SshHostKeys.pinsOf(profile.hostKey)
+
     private var session: Session? = null
     private var server: ServerSocket? = null
     private val running = AtomicBoolean(false)
@@ -41,28 +50,7 @@ class SshController(
         return try {
             JSch.setConfig("CheckKexes", "")
             JSch.setConfig("kex", KEX_ORDER)
-            val jsch = JSch()
-            if (profile.authType == SshProfile.AUTH_KEY && profile.privateKey.isNotBlank()) {
-                jsch.addIdentity(
-                    "zed", profile.privateKey.toByteArray(), null,
-                    profile.keyPassphrase.takeIf { it.isNotBlank() }?.toByteArray(),
-                )
-            }
-            val s = jsch.getSession(profile.username, profile.host, profile.port)
-            if (proxySocksHost != null && proxySocksPort > 0) {
-                val proxy = com.jcraft.jsch.ProxySOCKS5(proxySocksHost, proxySocksPort)
-                if (proxySocksUser.isNotBlank()) proxy.setUserPasswd(proxySocksUser, proxySocksPass)
-                s.setProxy(proxy)
-            }
-            s.setConfig(sessionProps())
-            if (profile.authType == SshProfile.AUTH_KEY) {
-                s.setConfig("PreferredAuthentications", "publickey")
-            } else {
-                s.setPassword(profile.password)
-                s.setConfig("PreferredAuthentications", "password,keyboard-interactive")
-            }
-            s.connect(CONNECT_TIMEOUT_MS)
-            session = s
+            session = connect()
 
             var bound: ServerSocket? = null
             var boundPort = -1
@@ -92,6 +80,100 @@ class SshController(
             stop()
             -1
         }
+    }
+
+    private fun connect(): Session {
+        val refusedTypes = LinkedHashSet<String>()
+        var offered = ""
+        while (true) {
+            val guard = ServerKeyGuard()
+            try {
+                return open(guard, refusedTypes)
+            } catch (e: Exception) {
+                val refused = guard.refused
+                if (refused == null && refusedTypes.isEmpty()) throw e
+                if (refused != null) offered = "${refused.type} ${refused.fingerprint}"
+                if (refused != null && pinned && refusedTypes.add(refused.type)) continue
+                val problem = if (pinned) ConnectionFault.SERVER_KEY_MISMATCH else ConnectionFault.SERVER_KEY_CHANGED
+                throw IllegalStateException("$problem: $place shows $offered", e)
+            }
+        }
+    }
+
+    private fun open(guard: ServerKeyGuard, refusedTypes: Set<String>): Session {
+        val jsch = JSch()
+        if (profile.authType == SshProfile.AUTH_KEY && profile.privateKey.isNotBlank()) {
+            jsch.addIdentity(
+                "zed", profile.privateKey.toByteArray(), null,
+                profile.keyPassphrase.takeIf { it.isNotBlank() }?.toByteArray(),
+            )
+        }
+        val s = jsch.getSession(profile.username, profile.host, profile.port)
+        s.hostKeyRepository = guard
+        if (proxySocksHost != null && proxySocksPort > 0) {
+            val proxy = com.jcraft.jsch.ProxySOCKS5(proxySocksHost, proxySocksPort)
+            if (proxySocksUser.isNotBlank()) proxy.setUserPasswd(proxySocksUser, proxySocksPass)
+            s.setProxy(proxy)
+        }
+        s.setConfig(sessionProps())
+        if (refusedTypes.isNotEmpty()) s.setConfig("server_host_key", keyAlgorithmsExcept(refusedTypes))
+        if (profile.authType == SshProfile.AUTH_KEY) {
+            s.setConfig("PreferredAuthentications", "publickey")
+        } else {
+            s.setPassword(profile.password)
+            s.setConfig("PreferredAuthentications", "password,keyboard-interactive")
+        }
+        s.connect(CONNECT_TIMEOUT_MS)
+        return s
+    }
+
+    private fun keyAlgorithmsExcept(types: Set<String>): String {
+        val left = JSch.getConfig("server_host_key").split(',').map { it.trim() }.filter { algorithm ->
+            algorithm.isNotEmpty() && (if (algorithm.startsWith("rsa-sha2-")) "ssh-rsa" else algorithm) !in types
+        }
+        check(left.isNotEmpty()) { "the server has no other key to check" }
+        return left.joinToString(",")
+    }
+
+    private inner class ServerKeyGuard : HostKeyRepository {
+        @Volatile var refused: SshHostKeys.Key? = null
+            private set
+
+        override fun check(host: String?, key: ByteArray): Int {
+            val offered = SshHostKeys.keyOf(key)
+            val known = SshHostKeys.trusted.value[place].orEmpty()
+            val accepted = when {
+                pinned -> offered.fingerprint in pins
+                known.isEmpty() -> {
+                    SshHostKeys.trust(place, offered)
+                    LogBus.append("I/$TAG saved the key of $place on the first connection: ${offered.type} ${offered.fingerprint}")
+                    true
+                }
+                else -> known.any { it.fingerprint == offered.fingerprint }
+            }
+            if (accepted) return HostKeyRepository.OK
+            refused = offered
+            if (!pinned) SshHostKeys.refuse(place, offered)
+            return HostKeyRepository.CHANGED
+        }
+
+        override fun getHostKey(host: String?, type: String?): Array<HostKey> {
+            if (pinned) return emptyArray()
+            return SshHostKeys.trusted.value[place].orEmpty()
+                .filter { type == null || it.type == type }
+                .mapNotNull { key -> KEY_TYPES[key.type]?.let { HostKey(host ?: place, it, ByteArray(0)) } }
+                .toTypedArray()
+        }
+
+        override fun getHostKey(): Array<HostKey> = getHostKey(null, null)
+
+        override fun getKnownHostsRepositoryID(): String = "ZedSecure"
+
+        override fun add(hostkey: HostKey?, ui: UserInfo?) = Unit
+
+        override fun remove(host: String?, type: String?) = Unit
+
+        override fun remove(host: String?, type: String?, key: ByteArray?) = Unit
     }
 
     fun stop() {
@@ -197,7 +279,8 @@ class SshController(
     }
 
     private fun sessionProps(): Properties = Properties().apply {
-        put("StrictHostKeyChecking", "no")
+        put("StrictHostKeyChecking", "yes")
+        put("prefer_known_host_key_types", "yes")
         if (cipher != "auto" && cipher.isNotBlank()) {
             put("cipher.s2c", cipher); put("cipher.c2s", cipher)
         } else {
@@ -266,5 +349,13 @@ class SshController(
             "curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384," +
                 "ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512," +
                 "diffie-hellman-group18-sha512,diffie-hellman-group14-sha256"
+        val KEY_TYPES = mapOf(
+            "ssh-rsa" to HostKey.SSHRSA,
+            "ecdsa-sha2-nistp256" to HostKey.ECDSA256,
+            "ecdsa-sha2-nistp384" to HostKey.ECDSA384,
+            "ecdsa-sha2-nistp521" to HostKey.ECDSA521,
+            "ssh-ed25519" to HostKey.ED25519,
+            "ssh-ed448" to HostKey.ED448,
+        )
     }
 }

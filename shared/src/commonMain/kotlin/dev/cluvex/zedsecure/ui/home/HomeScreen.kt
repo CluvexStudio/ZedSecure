@@ -974,6 +974,8 @@ internal fun faultTitle(c: dev.cluvex.zedsecure.core.ConnectionFault.Cause) = wh
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Certificate -> Res.string.fault_certificate
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Reality -> Res.string.fault_reality
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Auth -> Res.string.fault_auth
+    dev.cluvex.zedsecure.core.ConnectionFault.Cause.ServerKeyChanged -> Res.string.fault_server_key
+    dev.cluvex.zedsecure.core.ConnectionFault.Cause.ServerKeyMismatch -> Res.string.fault_server_key_mismatch
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Transport -> Res.string.fault_transport
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Unknown -> Res.string.fault_unknown
 }
@@ -991,6 +993,8 @@ internal fun faultHint(c: dev.cluvex.zedsecure.core.ConnectionFault.Cause) = whe
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Certificate -> Res.string.fault_certificate_hint
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Reality -> Res.string.fault_reality_hint
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Auth -> Res.string.fault_auth_hint
+    dev.cluvex.zedsecure.core.ConnectionFault.Cause.ServerKeyChanged -> Res.string.fault_server_key_hint
+    dev.cluvex.zedsecure.core.ConnectionFault.Cause.ServerKeyMismatch -> Res.string.fault_server_key_mismatch_hint
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Transport -> Res.string.fault_transport_hint
     dev.cluvex.zedsecure.core.ConnectionFault.Cause.Unknown -> Res.string.fault_unknown
 }

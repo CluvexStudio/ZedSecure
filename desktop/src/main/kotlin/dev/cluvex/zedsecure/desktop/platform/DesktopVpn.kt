@@ -126,15 +126,21 @@ object DesktopVpn {
                     host = dnsProfile.sshHost, port = dnsProfile.sshPort, username = dnsProfile.sshUsername,
                     authType = dnsProfile.sshAuthType, password = dnsProfile.sshPassword,
                     privateKey = dnsProfile.sshPrivateKey, keyPassphrase = dnsProfile.sshKeyPassphrase,
+                    hostKey = dnsProfile.sshHostKey,
                 )
                 val controller = SshController(
                     profile = sshProfile, cipher = "auto", compression = false, listenPort = SSH_PORT,
                     proxySocksHost = "127.0.0.1", proxySocksPort = port,
                     proxySocksUser = dnsProfile.socksUser, proxySocksPass = dnsProfile.socksPass,
+                    through = dnsProfile.domain,
                 )
                 ssh = controller
                 val sshPort = controller.start()
-                if (sshPort < 0) { dns.stop(); ssh = null; VpnManager.onError("SSH-over-DNS failed to connect"); return@thread }
+                if (sshPort < 0) {
+                    dns.stop(); ssh = null
+                    VpnManager.onError(because("SSH-over-DNS failed to connect", controller.lastError))
+                    return@thread
+                }
                 sshPort
             } else port
 
@@ -365,8 +371,9 @@ object DesktopVpn {
                 -1
             }
             if (carrierPort <= 0) {
+                val reason = outerSsh?.lastError
                 teardown()
-                VpnManager.onError("${outer.name} did not start, so the chain has nothing to run through")
+                VpnManager.onError(because("${outer.name} did not start, so the chain has nothing to run through", reason))
                 return@thread
             }
             LogBus.append("I/Desktop chain: ${outer.name} carries on 127.0.0.1:$carrierPort")
@@ -441,7 +448,7 @@ object DesktopVpn {
             )
             ssh = controller
             val port = controller.start()
-            if (port < 0) return "SSH failed to connect"
+            if (port < 0) return because("SSH failed to connect", controller.lastError)
             return if (connectThrough(port, CHAIN, carrierBypass)) null else "the core did not start"
         }
         val settings = settingsProvider()
@@ -589,7 +596,7 @@ object DesktopVpn {
             )
             ssh = controller
             val sshPort = controller.start()
-            if (sshPort < 0) { VpnManager.onError("SSH failed to connect"); return@thread }
+            if (sshPort < 0) { VpnManager.onError(because("SSH failed to connect", controller.lastError)); return@thread }
 
             if (!connectThrough(sshPort, "SSH", resolveHosts(listOf(sshProfile.host)))) {
                 controller.stop(); ssh = null
@@ -598,6 +605,9 @@ object DesktopVpn {
             VpnManager.onConnected(name)
         }
     }
+
+    private fun because(message: String, reason: String?): String =
+        listOfNotNull(message, reason?.trim()?.takeIf { it.isNotEmpty() }).joinToString(": ")
 
     private fun proxyPort(taken: Set<Int> = emptySet()): Int {
         val preferred = settingsProvider().effectiveLocalProxyPort

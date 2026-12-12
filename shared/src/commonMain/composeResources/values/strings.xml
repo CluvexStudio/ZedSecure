@@ -1184,6 +1184,10 @@
     <string name="fault_reality_hint">The public key, short ID or SNI does not match the server. Import the config again from its source.</string>
     <string name="fault_auth">Authentication failed</string>
     <string name="fault_auth_hint">The server rejected the credentials. Check the username, password or key.</string>
+    <string name="fault_server_key">Server key changed</string>
+    <string name="fault_server_key_hint">If you did not reinstall this server, someone may be intercepting the connection. To trust the new key, edit this server.</string>
+    <string name="fault_server_key_mismatch">Wrong server key</string>
+    <string name="fault_server_key_mismatch_hint">The server's key does not match the fingerprint set for it. Someone may be intercepting the connection.</string>
     <string name="fault_transport">Transport mismatch</string>
     <string name="fault_transport_hint">The server answered, but not with the transport this config expects. The path, host header or service name is likely wrong.</string>
     <string name="fault_unknown">Connection failed</string>
@@ -2026,4 +2030,16 @@
     <string name="about_source_app">ZedSecure app</string>
     <string name="about_license">Licence</string>
     <string name="vault_list_title">Locked configs (%1$d)</string>
+    <string name="ssh_server_key">Server key fingerprint (optional)</string>
+    <string name="ssh_server_key_hint">Leave empty to save the server's key on the first connection.</string>
+    <string name="ssh_server_key_invalid">This is not a SHA-256 key fingerprint.</string>
+    <string name="ssh_server_key_saved">Saved server key</string>
+    <string name="ssh_server_key_new">The server now shows this key</string>
+    <string name="ssh_server_key_forget">Forget</string>
+    <string name="ssh_server_key_trust">Trust</string>
+    <string name="ssh_saved_keys">Saved server keys</string>
+    <string name="ssh_saved_keys_none">A server's key is saved on the first connection</string>
+    <string name="ssh_saved_keys_count">Servers with a saved key: %1$d</string>
+    <string name="ssh_saved_keys_forget_title">Forget all saved keys?</string>
+    <string name="ssh_saved_keys_forget_body">Each server's key is saved again on the next connection.</string>
 </resources>

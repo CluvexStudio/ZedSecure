@@ -53,6 +53,7 @@ data class DnsTunnelProfile(
     val sshAuthType: String = AUTH_PASSWORD,
     val sshPrivateKey: String = "",
     val sshKeyPassphrase: String = "",
+    val sshHostKey: String = "",
 
     val forwardDnsThroughSsh: Boolean = false,
 ) {

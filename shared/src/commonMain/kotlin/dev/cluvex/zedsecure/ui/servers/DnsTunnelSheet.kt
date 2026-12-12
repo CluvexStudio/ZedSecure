@@ -90,6 +90,7 @@ fun DnsTunnelSheet(
     var sshPass by remember { mutableStateOf(initial?.sshPassword ?: "") }
     var sshKey by remember { mutableStateOf(initial?.sshPrivateKey ?: "") }
     var sshKeyPass by remember { mutableStateOf(initial?.sshKeyPassphrase ?: "") }
+    var sshServerKey by remember { mutableStateOf(initial?.sshHostKey ?: "") }
     var forwardDns by remember { mutableStateOf(initial?.forwardDnsThroughSsh ?: false) }
 
     fun current(): DnsTunnelProfile = DnsTunnelProfile(
@@ -123,6 +124,7 @@ fun DnsTunnelSheet(
         sshPassword = sshPass,
         sshPrivateKey = sshKey.trim(),
         sshKeyPassphrase = sshKeyPass,
+        sshHostKey = dev.cluvex.zedsecure.core.SshHostKeys.pinsOf(sshServerKey).joinToString(","),
         forwardDnsThroughSsh = forwardDns,
     )
 
@@ -321,11 +323,16 @@ fun DnsTunnelSheet(
                     } else {
                         Field(sshPass, Res.string.manual_password) { sshPass = it }
                     }
+                    SshServerKey(
+                        dev.cluvex.zedsecure.core.SshHostKeys.placeOf(sshHost, sshPort.toIntOrNull() ?: 22, through = domain),
+                        sshServerKey,
+                    ) { sshServerKey = it }
                     SwitchRow(Res.string.dns_ssh_forward, forwardDns) { forwardDns = it }
                 }
             }
 
             Button(
+                enabled = dev.cluvex.zedsecure.core.SshHostKeys.isFingerprint(sshServerKey),
                 onClick = {
                     onSave(
                         name.trim(),

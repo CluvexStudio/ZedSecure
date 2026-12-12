@@ -543,6 +543,7 @@ class ZedVpnService : VpnService() {
                 password = dnsProfile.sshPassword,
                 privateKey = dnsProfile.sshPrivateKey,
                 keyPassphrase = dnsProfile.sshKeyPassphrase,
+                hostKey = dnsProfile.sshHostKey,
             )
             val sshController = SshController(
                 profile = sshProfile,
@@ -554,6 +555,7 @@ class ZedVpnService : VpnService() {
                 proxySocksPort = port,
                 proxySocksUser = dnsProfile.socksUser,
                 proxySocksPass = dnsProfile.socksPass,
+                through = dnsProfile.domain,
             )
             ssh = sshController
             val sshPort = sshController.start()

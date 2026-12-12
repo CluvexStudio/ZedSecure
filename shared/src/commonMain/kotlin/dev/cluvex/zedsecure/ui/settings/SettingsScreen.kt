@@ -1472,6 +1472,7 @@ private fun SshPage(
                 onUpdate { it.copy(sshMaxChannels = v.coerceIn(1, 64)) }
             }
         }
+        SshSavedKeys()
     }
 }
 

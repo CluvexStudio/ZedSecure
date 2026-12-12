@@ -13,6 +13,8 @@ data class SshProfile(
 
     val privateKey: String = "",
     val keyPassphrase: String = "",
+
+    val hostKey: String = "",
 ) {
     companion object {
         const val AUTH_PASSWORD = "password"

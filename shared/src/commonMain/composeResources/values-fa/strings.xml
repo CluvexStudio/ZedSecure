@@ -1177,6 +1177,10 @@
     <string name="fault_reality_hint">کلید عمومی، Short ID یا SNI با سرور جور نیست. کانفیگ را دوباره از منبعش وارد کنید.</string>
     <string name="fault_auth">احراز هویت ناموفق بود</string>
     <string name="fault_auth_hint">سرور اطلاعات ورود را نپذیرفت. نام کاربری، رمز یا کلید را بررسی کنید.</string>
+    <string name="fault_server_key">کلید سرور عوض شده است</string>
+    <string name="fault_server_key_hint">اگر این سرور را دوباره نصب نکرده‌اید، شاید کسی اتصال را شنود می‌کند. برای پذیرفتن کلید جدید، این سرور را ویرایش کنید.</string>
+    <string name="fault_server_key_mismatch">کلید سرور درست نیست</string>
+    <string name="fault_server_key_mismatch_hint">کلید سرور با اثر انگشتی که برایش ثبت شده یکی نیست. شاید کسی اتصال را شنود می‌کند.</string>
     <string name="fault_transport">ترنسپورت ناجور است</string>
     <string name="fault_transport_hint">سرور پاسخ داد، ولی نه با ترنسپورتی که این کانفیگ انتظار دارد. احتمالاً path، هدر host یا نام سرویس اشتباه است.</string>
     <string name="fault_unknown">اتصال ناموفق بود</string>
@@ -2019,4 +2023,16 @@
     <string name="about_source_app">خود اپ ZedSecure</string>
     <string name="about_license">مجوز</string>
     <string name="vault_list_title">کانفیگ‌های قفل‌دار (%1$d)</string>
+    <string name="ssh_server_key">اثر انگشت کلید سرور (اختیاری)</string>
+    <string name="ssh_server_key_hint">اگر خالی بماند، کلید سرور در اولین اتصال ذخیره می‌شود.</string>
+    <string name="ssh_server_key_invalid">این اثر انگشت SHA-256 نیست.</string>
+    <string name="ssh_server_key_saved">کلید ذخیره‌شدهٔ سرور</string>
+    <string name="ssh_server_key_new">سرور حالا این کلید را نشان می‌دهد</string>
+    <string name="ssh_server_key_forget">فراموش کن</string>
+    <string name="ssh_server_key_trust">اعتماد کن</string>
+    <string name="ssh_saved_keys">کلیدهای ذخیره‌شدهٔ سرورها</string>
+    <string name="ssh_saved_keys_none">کلید هر سرور در اولین اتصال ذخیره می‌شود</string>
+    <string name="ssh_saved_keys_count">تعداد سرورهای دارای کلید: %1$d</string>
+    <string name="ssh_saved_keys_forget_title">همهٔ کلیدهای ذخیره‌شده فراموش شوند؟</string>
+    <string name="ssh_saved_keys_forget_body">کلید هر سرور در اتصال بعدی دوباره ذخیره می‌شود.</string>
 </resources>

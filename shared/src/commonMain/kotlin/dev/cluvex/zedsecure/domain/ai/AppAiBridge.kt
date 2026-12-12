@@ -182,6 +182,7 @@ class AppAiBridge(
                             username = s("username"),
                             password = s("password"),
                             privateKey = s("privateKey"),
+                            hostKey = dev.cluvex.zedsecure.core.SshHostKeys.pinsOf(s("hostKey")).joinToString(","),
                             authType = if (s("privateKey").isNotBlank()) {
                                 SshProfile.AUTH_KEY
                             } else {
@@ -324,7 +325,7 @@ class AppAiBridge(
         const val PROTOCOLS = """{
 "createDirectly":{
  "tor":{"fields":{},"note":"no fields; bridges are configured in Settings"},
- "ssh":{"fields":{"host":"required","port":"default 22","username":"required","password":"or privateKey","privateKey":"PEM, optional"}}
+ "ssh":{"fields":{"host":"required","port":"default 22","username":"required","password":"or privateKey","privateKey":"PEM, optional","hostKey":"SHA256: fingerprint of the server key, optional"}}
 },
 "viaImportConfig":{
  "vless":"vless://uuid@host:port?...#name",
