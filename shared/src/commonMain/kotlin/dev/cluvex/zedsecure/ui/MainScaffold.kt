@@ -95,6 +95,7 @@ fun MainScaffold(
     }
     val bento = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Bento
     val glass = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Glass
+    val noir = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Noir
     val tabs = androidx.compose.runtime.remember(settings.navTabs, platform.supportsPerAppProxy) {
         val available = dev.cluvex.zedsecure.domain.model.NavTab.entries
             .filter { it != dev.cluvex.zedsecure.domain.model.NavTab.Apps || platform.supportsPerAppProxy }
@@ -135,6 +136,21 @@ fun MainScaffold(
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
             ): androidx.compose.ui.geometry.Offset {
                 if (autoHide) {
+                    if (consumed.y < -4f) dockShown = false else if (consumed.y > 4f || available.y > 24f) dockShown = true
+                }
+                return androidx.compose.ui.geometry.Offset.Zero
+            }
+        }
+    }
+    val noirAutoHide = settings.noir.dockAutoHide
+    val noirScroll = androidx.compose.runtime.remember(noirAutoHide) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+            ): androidx.compose.ui.geometry.Offset {
+                if (noirAutoHide) {
                     if (consumed.y < -4f) dockShown = false else if (consumed.y > 4f || available.y > 24f) dockShown = true
                 }
                 return androidx.compose.ui.geometry.Offset.Zero
@@ -230,6 +246,11 @@ fun MainScaffold(
     }
 
     val glassChrome = if (glass) dev.cluvex.zedsecure.ui.glass.rememberGlassChrome() else null
+    val noirBackdrop = if (noir && settings.noir.blur && com.kyant.backdrop.isRenderEffectSupported()) {
+        com.kyant.backdrop.backdrops.rememberLayerBackdrop()
+    } else {
+        null
+    }
     Box(Modifier.fillMaxSize()) {
     if (glassChrome != null) {
         dev.cluvex.zedsecure.ui.glass.GlassWallpaperLayer(glassChrome.wall)
@@ -238,7 +259,7 @@ fun MainScaffold(
         containerColor = if (glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
-            if (!dock && !glass) {
+            if (!dock && !glass && !noir) {
                 dev.cluvex.zedsecure.ui.navigation.ZedNavBar(
                     style = barStyle,
                     tabs = tabs,
@@ -249,13 +270,17 @@ fun MainScaffold(
         },
     ) { scaffoldPadding ->
       val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
-      val innerPadding = if (dock || glass) {
+      val innerPadding = if (dock || glass || noir) {
           PaddingValues(
               start = scaffoldPadding.calculateStartPadding(layoutDirection),
               top = scaffoldPadding.calculateTopPadding(),
               end = scaffoldPadding.calculateEndPadding(layoutDirection),
               bottom = scaffoldPadding.calculateBottomPadding() + if (glass) {
                   dev.cluvex.zedsecure.ui.glass.GlassTabBarHeight + dev.cluvex.zedsecure.ui.glass.GlassTabBarMargin + 10.dp
+              } else if (noir) {
+                  dev.cluvex.zedsecure.ui.noir.NoirDockMetrics.reserve(
+                      settings.noir.statusPill && current != TopDestination.Home && activeProfile != null,
+                  )
               } else {
                   dev.cluvex.zedsecure.ui.bento.BentoDockHeight + dev.cluvex.zedsecure.ui.bento.BentoDockMargin + 8.dp
               },
@@ -272,6 +297,9 @@ fun MainScaffold(
                       glassChrome != null -> Modifier
                           .nestedScroll(glassScroll)
                           .layerBackdrop(glassChrome.page)
+                      noir -> Modifier
+                          .nestedScroll(noirScroll)
+                          .then(if (noirBackdrop != null) Modifier.layerBackdrop(noirBackdrop) else Modifier)
                       else -> Modifier
                   },
               ),
@@ -338,6 +366,7 @@ fun MainScaffold(
                     personalization = settings.toPersonalization(),
                     connectStyle = settings.connectButtonStyle,
                     design = settings.appDesign,
+                    originCode = settings.verifiedOriginCode,
                     showLocation = settings.detectServerLocation,
                     contentPadding = innerPadding,
                     onToggleConnection = onToggleConnection,
@@ -522,7 +551,7 @@ fun MainScaffold(
         val vpnStatus by dev.cluvex.zedsecure.core.VpnManager.status.collectAsStateWithLifecycle()
         val detailsOpen by homeVm.expanded.collectAsStateWithLifecycle()
         HomeFabCluster(
-            visible = current == TopDestination.Home && !bento && !glass &&
+            visible = current == TopDestination.Home && !bento && !glass && !noir &&
                 !(detailsOpen && settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Pixel),
             showSpeedTest = vpnStatus.state == dev.cluvex.zedsecure.domain.model.ConnectionState.Connected &&
                 activeProfile?.isDnsBasedTunnel != true,
@@ -575,6 +604,33 @@ fun MainScaffold(
             },
             modifier = Modifier.align(Alignment.BottomCenter),
             tilt = dev.cluvex.zedsecure.ui.glass.rememberGlassTilt(settings.glass.motionHighlights),
+        )
+    }
+
+    if (noir) {
+        dev.cluvex.zedsecure.ui.noir.NoirDockChrome(
+            tabs = tabs,
+            current = current,
+            onSelect = { current = it },
+            dockVisible = dockShown || !settings.noir.dockAutoHide,
+            backdrop = noirBackdrop,
+            ui = connectionVm.ui,
+            info = homeVm.info,
+            serverName = activeProfile?.let { p ->
+                if (p.isAutoSelect) {
+                    stringResource(
+                        Res.string.auto_title_for,
+                        dev.cluvex.zedsecure.ui.servers.autoSelectGroupLabel(p),
+                    )
+                } else {
+                    p.name
+                }
+            },
+            serverCountry = activeProfile?.takeIf { settings.detectServerLocation }?.let {
+                dev.cluvex.zedsecure.domain.config.ProfileCountry.of(it)
+            },
+            onOpenHome = { current = TopDestination.Home },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 

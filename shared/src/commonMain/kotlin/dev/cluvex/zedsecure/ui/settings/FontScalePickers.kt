@@ -120,13 +120,22 @@ fun ScaleRow(value: Float, onChange: (Float) -> Unit) {
                 Text(stringResource(Res.string.scale_title), style = MaterialTheme.typography.bodyLargeEmphasized, modifier = Modifier.weight(1f))
                 Text("$percent%", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             }
-            Slider(
-                value = draft.coerceIn(0.7f, 1.6f),
-                onValueChange = { draft = (it * 20).roundToInt() / 20f },
-                onValueChangeFinished = { onChange(UiScale.clamp(draft)) },
-                valueRange = 0.7f..1.6f,
-                steps = 17,
-            )
+            if (dev.cluvex.zedsecure.ui.noir.Noir.active) {
+                dev.cluvex.zedsecure.ui.noir.NoirSlider(
+                    value = draft.coerceIn(0.7f, 1.6f),
+                    onValueChange = { draft = (it * 20).roundToInt() / 20f },
+                    valueRange = 0.7f..1.6f,
+                    onValueChangeFinished = { onChange(UiScale.clamp(draft)) },
+                )
+            } else {
+                Slider(
+                    value = draft.coerceIn(0.7f, 1.6f),
+                    onValueChange = { draft = (it * 20).roundToInt() / 20f },
+                    onValueChangeFinished = { onChange(UiScale.clamp(draft)) },
+                    valueRange = 0.7f..1.6f,
+                    steps = 17,
+                )
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ScalePresets.forEach { preset ->
                     val on = kotlin.math.abs(value - preset) < 0.001f

@@ -72,6 +72,17 @@ fun SubscriptionsSheet(
     repository: ConfigRepository,
     onDismiss: () -> Unit,
 ) {
+    if (dev.cluvex.zedsecure.ui.noir.Noir.active) {
+        dev.cluvex.zedsecure.ui.noir.NoirSheet(onDismiss = onDismiss, title = stringResource(Res.string.subs_title)) {
+            SubscriptionsPanel(
+                repository = repository,
+                onImported = onDismiss,
+                showTitle = false,
+                modifier = Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp),
+            )
+        }
+        return
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
 
@@ -99,6 +110,7 @@ fun SubscriptionsPanel(
 ) {
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
+    val noir = dev.cluvex.zedsecure.ui.noir.Noir.active
     val subs by repository.subscriptions.collectAsStateWithLifecycle()
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
@@ -162,7 +174,16 @@ fun SubscriptionsPanel(
             modifier = Modifier.fillMaxWidth(),
         )
         UserAgentPicker(userAgent) { userAgent = it }
-        Button(
+        if (noir) {
+            dev.cluvex.zedsecure.ui.noir.NoirButton(
+                text = stringResource(Res.string.subs_add_and_fetch),
+                onClick = { add() },
+                kind = dev.cluvex.zedsecure.ui.noir.NoirButtonKind.Accent,
+                enabled = url.isNotBlank(),
+                height = 50.dp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else Button(
             onClick = { add() },
             enabled = url.isNotBlank(),
             shape = RoundedCornerShape(16.dp),
@@ -184,7 +205,18 @@ fun SubscriptionsPanel(
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
-            Button(
+            if (noir) {
+                dev.cluvex.zedsecure.ui.noir.NoirButton(
+                    text = stringResource(Res.string.action_add),
+                    onClick = {
+                        repository.addGroup(groupName)
+                        groupName = ""
+                    },
+                    kind = dev.cluvex.zedsecure.ui.noir.NoirButtonKind.Secondary,
+                    enabled = groupName.isNotBlank(),
+                    height = 50.dp,
+                )
+            } else Button(
                 onClick = {
                     repository.addGroup(groupName)
                     groupName = ""
@@ -205,10 +237,15 @@ fun SubscriptionsPanel(
                 items(order, key = { it.id }) { sub ->
                     ReorderableItem(reorderState, key = sub.id) { dragging ->
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
+                            shape = if (noir) dev.cluvex.zedsecure.ui.noir.NoirShapes.row() else RoundedCornerShape(18.dp),
                             color = if (dragging) MaterialTheme.colorScheme.surfaceContainerHighest
                             else MaterialTheme.colorScheme.surfaceContainerHigh,
                             shadowElevation = if (dragging) 6.dp else 0.dp,
+                            border = if (noir) {
+                                androidx.compose.foundation.BorderStroke(1.dp, dev.cluvex.zedsecure.ui.noir.Noir.colors.line)
+                            } else {
+                                null
+                            },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                           Column {
@@ -248,13 +285,19 @@ fun SubscriptionsPanel(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
-                                Switch(
+                                if (noir) {
+                                    dev.cluvex.zedsecure.ui.noir.NoirSwitch(
+                                        checked = sub.enabled,
+                                        onCheckedChange = { repository.setSubscriptionEnabled(sub.id, it) },
+                                    )
+                                } else Switch(
                                     checked = sub.enabled,
                                     onCheckedChange = { repository.setSubscriptionEnabled(sub.id, it) },
                                 )
                                 if (busyId == sub.id) {
                                     Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                        CircularProgressIndicator(Modifier.size(20.dp))
+                                        if (noir) dev.cluvex.zedsecure.ui.noir.NoirSpinner(size = 20.dp)
+                                        else CircularProgressIndicator(Modifier.size(20.dp))
                                     }
                                 } else {
                                     IconButton(onClick = {

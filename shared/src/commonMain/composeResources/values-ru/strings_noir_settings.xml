@@ -1,0 +1,120 @@
+<resources>
+    <string name="noir_settings_design_name">Noir</string>
+    <string name="noir_settings_search">Поиск настроек</string>
+    <string name="noir_settings_no_results">Ничего не найдено по запросу «%1$s»</string>
+    <string name="noir_settings_customize_title">Настроить Noir</string>
+    <string name="noir_settings_customize_sub">Цвет, форма, анимация, главный экран и другое</string>
+    <string name="noir_settings_on">Вкл.</string>
+    <string name="noir_settings_off">Выкл.</string>
+    <string name="noir_settings_show">Показать</string>
+    <string name="noir_settings_hide">Скрыть</string>
+
+    <string name="noir_customize_title">Настройка</string>
+    <string name="noir_customize_sub">Все части оформления Noir</string>
+    <string name="noir_customize_search">Поиск параметров</string>
+    <string name="noir_customize_colour">Цвет</string>
+    <string name="noir_customize_shape">Форма</string>
+    <string name="noir_customize_home">Главная</string>
+    <string name="noir_customize_motion">Анимация</string>
+    <string name="noir_customize_dock">Док</string>
+    <string name="noir_customize_rows">Строки серверов</string>
+    <string name="noir_customize_type">Шрифт</string>
+    <string name="noir_customize_feel">Отклик</string>
+
+    <string name="noir_customize_accent">Акцент</string>
+    <string name="noir_customize_accent_lime">Лайм</string>
+    <string name="noir_customize_accent_chalk">Мел</string>
+    <string name="noir_customize_accent_ice">Лёд</string>
+    <string name="noir_customize_accent_ember">Жар</string>
+    <string name="noir_customize_accent_rose">Роза</string>
+    <string name="noir_customize_accent_violet">Фиалка</string>
+    <string name="noir_customize_accent_mint">Мята</string>
+    <string name="noir_customize_accent_gold">Золото</string>
+    <string name="noir_customize_accent_custom">Свой</string>
+    <string name="noir_customize_custom_colour">Свой акцент</string>
+    <string name="noir_customize_ground">Фон</string>
+    <string name="noir_customize_ground_carbon">Карбон</string>
+    <string name="noir_customize_ground_black">Чёрный</string>
+    <string name="noir_customize_ground_ink">Чернила</string>
+    <string name="noir_customize_glow">Свечение</string>
+    <string name="noir_customize_glow_sub">Мягкий свет за главным экраном</string>
+    <string name="noir_customize_glow_strength">Сила свечения</string>
+    <string name="noir_customize_flag_glow">Цвета флага</string>
+    <string name="noir_customize_flag_glow_sub">Окрашивать свечение в цвета флага страны выхода</string>
+
+    <string name="noir_customize_corners">Скругление углов</string>
+
+    <string name="noir_customize_hero">Главный блок</string>
+    <string name="noir_customize_hero_flag">Флаг</string>
+    <string name="noir_customize_hero_globe">Глобус</string>
+    <string name="noir_customize_hero_tunnel">Тоннель</string>
+    <string name="noir_customize_hero_glow">Свечение</string>
+    <string name="noir_customize_hero_minimal">Минимум</string>
+    <string name="noir_customize_stars">Звёзды</string>
+    <string name="noir_customize_stars_sub">Движущиеся звёзды за туннелем и глобусом</string>
+    <string name="noir_customize_flash">Вспышка при подключении</string>
+    <string name="noir_customize_flash_sub">Короткая вспышка, когда тоннель подключается</string>
+    <string name="noir_customize_board">Табло выхода</string>
+    <string name="noir_customize_board_flap">Перекидное</string>
+    <string name="noir_customize_board_plain">Простое</string>
+    <string name="noir_customize_connect">Кнопка подключения</string>
+    <string name="noir_customize_connect_pill">Капсула</string>
+    <string name="noir_customize_connect_ring">Кольцо</string>
+    <string name="noir_customize_connect_slide">Слайдер</string>
+    <string name="noir_customize_blocks">Блоки главной</string>
+    <string name="noir_customize_blocks_sub">Показывайте, скрывайте и меняйте порядок карточек под главным блоком</string>
+    <string name="noir_customize_block_board_sub">Страна и город выхода</string>
+    <string name="noir_customize_block_speed">Скорость</string>
+    <string name="noir_customize_block_speed_sub">Загрузка и отдача в реальном времени</string>
+    <string name="noir_customize_block_quick">Быстрое подключение</string>
+    <string name="noir_customize_block_quick_sub">Самые быстрые проверенные серверы</string>
+    <string name="noir_customize_block_plan">Тариф</string>
+    <string name="noir_customize_block_plan_sub">Остаток трафика и дней подписки</string>
+
+    <string name="noir_customize_speed">Скорость анимации</string>
+    <string name="noir_customize_reduced_note">В разделе «Интерфейс» включено «Уменьшить анимацию», поэтому анимации выключены.</string>
+    <string name="noir_customize_press">Пружинное нажатие</string>
+    <string name="noir_customize_press_sub">Карточки слегка сжимаются при нажатии</string>
+    <string name="noir_customize_press_demo">Нажмите сюда</string>
+    <string name="noir_customize_tilt">Наклон</string>
+    <string name="noir_customize_tilt_sub">Карточки наклоняются к пальцу</string>
+    <string name="noir_customize_tilt_demo">Проведите пальцем</string>
+    <string name="noir_customize_rolling">Прокрутка цифр</string>
+    <string name="noir_customize_rolling_sub">Цифры прокручиваются при изменении</string>
+    <string name="noir_customize_blur">Размытие</string>
+    <string name="noir_customize_blur_sub">Матовое стекло под панелью</string>
+    <string name="noir_customize_blur_strength">Сила размытия</string>
+
+    <string name="noir_customize_dock_labels">Подписи</string>
+    <string name="noir_customize_dock_labels_sub">Названия под значками</string>
+    <string name="noir_customize_dock_autohide">Скрывать при прокрутке</string>
+    <string name="noir_customize_dock_autohide_sub">Уезжает, пока вы листаете вниз</string>
+    <string name="noir_customize_status_pill">Индикатор статуса</string>
+    <string name="noir_customize_status_pill_sub">Статус подключения над доком</string>
+
+    <string name="noir_customize_row_flag">Флаг</string>
+    <string name="noir_customize_row_flag_sub">Показывает флаг страны каждого сервера в списке. Нужно также включить «Показывать страны серверов».</string>
+    <string name="noir_customize_row_signal">Шкала сигнала</string>
+    <string name="noir_customize_row_ping">Пинг</string>
+    <string name="noir_customize_row_protocol">Протокол</string>
+    <string name="noir_customize_density">Плотность</string>
+    <string name="noir_customize_density_compact">Плотно</string>
+    <string name="noir_customize_density_normal">Обычно</string>
+    <string name="noir_customize_density_roomy">Просторно</string>
+    <string name="noir_customize_sample_server">Пример сервера</string>
+
+    <string name="noir_customize_font">Шрифт</string>
+    <string name="noir_customize_font_expanded">Широкий</string>
+    <string name="noir_customize_font_system">Системный</string>
+    <string name="noir_customize_numbers">Цифры</string>
+    <string name="noir_customize_numbers_mono">Моноширинные</string>
+    <string name="noir_customize_numbers_same">Как текст</string>
+    <string name="noir_customize_font_note">Персидский и русский текст сохраняют свой шрифт. Этот выбор меняет латиницу.</string>
+
+    <string name="noir_customize_haptics">Виброотклик</string>
+    <string name="noir_customize_haptics_sub">Лёгкая вибрация при нажатиях и переключениях</string>
+
+    <string name="noir_customize_reset">Сбросить Noir</string>
+    <string name="noir_customize_reset_sub">Все параметры Noir вернутся к исходным. Другие оформления не изменятся.</string>
+    <string name="noir_customize_reset_confirm">Сбросить Noir?</string>
+</resources>

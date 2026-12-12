@@ -1,0 +1,14 @@
+<resources>
+    <string name="noir_servers_badge_live">已连接</string>
+    <string name="noir_servers_badge_selected">已选择</string>
+    <string name="noir_servers_use">使用此服务器</string>
+    <string name="noir_servers_switch">切换到此服务器</string>
+    <string name="noir_servers_in_use">使用中</string>
+    <string name="noir_servers_show_details">显示详情</string>
+    <string name="noir_servers_hide_details">隐藏详情</string>
+    <string name="noir_servers_qr">二维码</string>
+    <string name="noir_servers_move">移动</string>
+    <string name="noir_servers_no_match">没有匹配的服务器</string>
+    <string name="noir_servers_no_match_body">试试名称、地址或协议，例如 VLESS。</string>
+    <string name="noir_servers_manage">管理</string>
+</resources>

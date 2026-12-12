@@ -49,6 +49,9 @@ import dev.cluvex.zedsecure.shared.resources.logs_sites_empty
 import dev.cluvex.zedsecure.ui.glass.Glass
 import dev.cluvex.zedsecure.ui.glass.GlassShapes
 import dev.cluvex.zedsecure.ui.glass.glassModule
+import dev.cluvex.zedsecure.ui.noir.Noir
+import dev.cluvex.zedsecure.ui.noir.NoirShapes
+import dev.cluvex.zedsecure.ui.noir.NoirType
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import dev.cluvex.zedsecure.ui.platform.mouseDragScrollVertical
 import org.jetbrains.compose.resources.stringResource
@@ -180,3 +183,103 @@ fun SitesBody(sites: List<ConnSite>, anySites: Boolean, glass: Boolean, modifier
     }
 }
 
+@Composable
+fun NoirSitesBody(sites: List<ConnSite>, anySites: Boolean, modifier: Modifier) {
+    val c = Noir.colors
+    val platform = LocalPlatform.current
+    val copiedText = stringResource(Res.string.copied)
+    val shape = NoirShapes.row()
+    Box(
+        modifier
+            .fillMaxSize()
+            .clip(shape)
+            .background(c.raised)
+            .border(1.dp, c.line, shape),
+    ) {
+        if (sites.isEmpty()) {
+            Text(
+                stringResource(if (anySites) Res.string.logs_no_match else Res.string.logs_sites_empty),
+                style = NoirType.body(14.sp),
+                color = c.text2,
+                modifier = Modifier.padding(16.dp),
+            )
+            return@Box
+        }
+        val listState = rememberLazyListState()
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().mouseDragScrollVertical(listState).padding(horizontal = 6.dp, vertical = 6.dp),
+        ) {
+            items(sites, key = { it.host }) { site ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                        .clip(NoirShapes.small())
+                        .clickable(role = Role.Button) {
+                            platform.copyToClipboard(site.host)
+                            platform.toast(copiedText)
+                        }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    val tone = noirRouteTone(site.route)
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(tone))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Text(
+                                site.host,
+                                style = NoirType.body(15.sp, FontWeight.SemiBold),
+                                color = c.text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Text(
+                                LogBus.clock(site.last).substring(0, 8) + "  " + connSiteMeta(site),
+                                style = NoirType.mono(11.sp),
+                                color = c.text3,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    NoirRoutePill(NoirType.caps(connRouteLabel(site.route)), tone)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun noirRouteTone(route: ConnRoute): Color {
+    val c = Noir.colors
+    return when (route) {
+        ConnRoute.Proxy -> c.accent
+        ConnRoute.Direct -> c.text2
+        ConnRoute.Block -> c.bad
+        ConnRoute.Dns -> ConnDnsBlue
+    }
+}
+
+@Composable
+internal fun NoirRoutePill(text: String, tone: Color, modifier: Modifier = Modifier) {
+    val c = Noir.colors
+    Box(
+        modifier
+            .height(24.dp)
+            .clip(NoirShapes.pill)
+            .background(c.raised2)
+            .padding(horizontal = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            style = NoirType.eyebrow(10.sp),
+            color = tone,
+            maxLines = 1,
+        )
+    }
+}

@@ -1,0 +1,120 @@
+<resources>
+    <string name="noir_settings_design_name">Noir</string>
+    <string name="noir_settings_search">搜索设置</string>
+    <string name="noir_settings_no_results">没有与“%1$s”匹配的结果</string>
+    <string name="noir_settings_customize_title">自定义 Noir</string>
+    <string name="noir_settings_customize_sub">颜色、形状、动效、主页等</string>
+    <string name="noir_settings_on">开</string>
+    <string name="noir_settings_off">关</string>
+    <string name="noir_settings_show">显示</string>
+    <string name="noir_settings_hide">隐藏</string>
+
+    <string name="noir_customize_title">自定义</string>
+    <string name="noir_customize_sub">Noir 设计的每个部分</string>
+    <string name="noir_customize_search">搜索选项</string>
+    <string name="noir_customize_colour">颜色</string>
+    <string name="noir_customize_shape">形状</string>
+    <string name="noir_customize_home">主页</string>
+    <string name="noir_customize_motion">动效</string>
+    <string name="noir_customize_dock">程序坞</string>
+    <string name="noir_customize_rows">服务器列表行</string>
+    <string name="noir_customize_type">字体</string>
+    <string name="noir_customize_feel">触感</string>
+
+    <string name="noir_customize_accent">强调色</string>
+    <string name="noir_customize_accent_lime">青柠</string>
+    <string name="noir_customize_accent_chalk">粉笔白</string>
+    <string name="noir_customize_accent_ice">冰蓝</string>
+    <string name="noir_customize_accent_ember">余烬橙</string>
+    <string name="noir_customize_accent_rose">玫瑰粉</string>
+    <string name="noir_customize_accent_violet">紫罗兰</string>
+    <string name="noir_customize_accent_mint">薄荷绿</string>
+    <string name="noir_customize_accent_gold">金色</string>
+    <string name="noir_customize_accent_custom">自定义</string>
+    <string name="noir_customize_custom_colour">自定义强调色</string>
+    <string name="noir_customize_ground">背景</string>
+    <string name="noir_customize_ground_carbon">碳黑</string>
+    <string name="noir_customize_ground_black">纯黑</string>
+    <string name="noir_customize_ground_ink">墨蓝</string>
+    <string name="noir_customize_glow">光晕</string>
+    <string name="noir_customize_glow_sub">主页背后的柔和光线</string>
+    <string name="noir_customize_glow_strength">光晕强度</string>
+    <string name="noir_customize_flag_glow">国旗颜色</string>
+    <string name="noir_customize_flag_glow_sub">用出口国家的国旗颜色给光晕着色</string>
+
+    <string name="noir_customize_corners">圆角</string>
+
+    <string name="noir_customize_hero">主视觉</string>
+    <string name="noir_customize_hero_flag">旗帜</string>
+    <string name="noir_customize_hero_globe">地球</string>
+    <string name="noir_customize_hero_tunnel">隧道</string>
+    <string name="noir_customize_hero_glow">光晕</string>
+    <string name="noir_customize_hero_minimal">极简</string>
+    <string name="noir_customize_stars">星点</string>
+    <string name="noir_customize_stars_sub">隧道和地球背后的流动星星</string>
+    <string name="noir_customize_flash">连接闪光</string>
+    <string name="noir_customize_flash_sub">隧道连接时短暂闪光</string>
+    <string name="noir_customize_board">出口信息板</string>
+    <string name="noir_customize_board_flap">翻牌</string>
+    <string name="noir_customize_board_plain">普通</string>
+    <string name="noir_customize_connect">连接控件</string>
+    <string name="noir_customize_connect_pill">胶囊</string>
+    <string name="noir_customize_connect_ring">圆环</string>
+    <string name="noir_customize_connect_slide">滑动</string>
+    <string name="noir_customize_blocks">主页模块</string>
+    <string name="noir_customize_blocks_sub">显示、隐藏主视觉下方的卡片并调整顺序</string>
+    <string name="noir_customize_block_board_sub">出口的国家和城市</string>
+    <string name="noir_customize_block_speed">速度</string>
+    <string name="noir_customize_block_speed_sub">实时下载和上传</string>
+    <string name="noir_customize_block_quick">快速连接</string>
+    <string name="noir_customize_block_quick_sub">测速最快的服务器</string>
+    <string name="noir_customize_block_plan">套餐</string>
+    <string name="noir_customize_block_plan_sub">订阅剩余的流量和天数</string>
+
+    <string name="noir_customize_speed">动画速度</string>
+    <string name="noir_customize_reduced_note">界面中已开启“减弱动效”，所以动画保持关闭。</string>
+    <string name="noir_customize_press">弹性按压</string>
+    <string name="noir_customize_press_sub">按下时卡片会轻微收缩</string>
+    <string name="noir_customize_press_demo">按这里</string>
+    <string name="noir_customize_tilt">倾斜</string>
+    <string name="noir_customize_tilt_sub">卡片随手指倾斜</string>
+    <string name="noir_customize_tilt_demo">在这里拖动</string>
+    <string name="noir_customize_rolling">滚动数字</string>
+    <string name="noir_customize_rolling_sub">数字变化时滚动</string>
+    <string name="noir_customize_blur">模糊</string>
+    <string name="noir_customize_blur_sub">底栏后方的磨砂玻璃效果</string>
+    <string name="noir_customize_blur_strength">模糊强度</string>
+
+    <string name="noir_customize_dock_labels">标签</string>
+    <string name="noir_customize_dock_labels_sub">在图标下方显示名称</string>
+    <string name="noir_customize_dock_autohide">滚动时隐藏</string>
+    <string name="noir_customize_dock_autohide_sub">向下滚动时滑开</string>
+    <string name="noir_customize_status_pill">状态胶囊</string>
+    <string name="noir_customize_status_pill_sub">在程序坞上方显示连接状态</string>
+
+    <string name="noir_customize_row_flag">国旗</string>
+    <string name="noir_customize_row_flag_sub">在列表中显示每台服务器的国旗。还需要开启“显示服务器位置”。</string>
+    <string name="noir_customize_row_signal">信号格</string>
+    <string name="noir_customize_row_ping">延迟</string>
+    <string name="noir_customize_row_protocol">协议</string>
+    <string name="noir_customize_density">密度</string>
+    <string name="noir_customize_density_compact">紧凑</string>
+    <string name="noir_customize_density_normal">标准</string>
+    <string name="noir_customize_density_roomy">宽松</string>
+    <string name="noir_customize_sample_server">示例服务器</string>
+
+    <string name="noir_customize_font">字体</string>
+    <string name="noir_customize_font_expanded">宽体</string>
+    <string name="noir_customize_font_system">系统</string>
+    <string name="noir_customize_numbers">数字</string>
+    <string name="noir_customize_numbers_mono">等宽</string>
+    <string name="noir_customize_numbers_same">与正文相同</string>
+    <string name="noir_customize_font_note">波斯语和俄语文字保留各自的字体，此选项只影响拉丁字母。</string>
+
+    <string name="noir_customize_haptics">触感反馈</string>
+    <string name="noir_customize_haptics_sub">点按和切换时轻微振动</string>
+
+    <string name="noir_customize_reset">重置 Noir</string>
+    <string name="noir_customize_reset_sub">所有 Noir 选项都会恢复默认，其他设计不受影响。</string>
+    <string name="noir_customize_reset_confirm">重置 Noir？</string>
+</resources>

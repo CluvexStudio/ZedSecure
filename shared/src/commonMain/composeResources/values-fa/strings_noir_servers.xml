@@ -1,0 +1,14 @@
+<resources>
+    <string name="noir_servers_badge_live">متصل</string>
+    <string name="noir_servers_badge_selected">انتخاب‌شده</string>
+    <string name="noir_servers_use">استفاده از این سرور</string>
+    <string name="noir_servers_switch">تغییر به این سرور</string>
+    <string name="noir_servers_in_use">در حال استفاده</string>
+    <string name="noir_servers_show_details">نمایش جزئیات</string>
+    <string name="noir_servers_hide_details">بستن جزئیات</string>
+    <string name="noir_servers_qr">کد QR</string>
+    <string name="noir_servers_move">انتقال</string>
+    <string name="noir_servers_no_match">سروری پیدا نشد</string>
+    <string name="noir_servers_no_match_body">نام، آدرس یا پروتکلی مثل VLESS را امتحان کنید.</string>
+    <string name="noir_servers_manage">مدیریت</string>
+</resources>

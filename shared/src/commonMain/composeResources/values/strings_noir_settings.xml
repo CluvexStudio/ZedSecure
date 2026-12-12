@@ -1,0 +1,120 @@
+<resources>
+    <string name="noir_settings_design_name">Noir</string>
+    <string name="noir_settings_search">Search settings</string>
+    <string name="noir_settings_no_results">Nothing matches “%1$s”</string>
+    <string name="noir_settings_customize_title">Customize Noir</string>
+    <string name="noir_settings_customize_sub">Colour, shape, motion, home and more</string>
+    <string name="noir_settings_on">On</string>
+    <string name="noir_settings_off">Off</string>
+    <string name="noir_settings_show">Show</string>
+    <string name="noir_settings_hide">Hide</string>
+
+    <string name="noir_customize_title">Customize</string>
+    <string name="noir_customize_sub">Every part of the Noir design</string>
+    <string name="noir_customize_search">Search options</string>
+    <string name="noir_customize_colour">Colour</string>
+    <string name="noir_customize_shape">Shape</string>
+    <string name="noir_customize_home">Home</string>
+    <string name="noir_customize_motion">Motion</string>
+    <string name="noir_customize_dock">Dock</string>
+    <string name="noir_customize_rows">Server rows</string>
+    <string name="noir_customize_type">Type</string>
+    <string name="noir_customize_feel">Feel</string>
+
+    <string name="noir_customize_accent">Accent</string>
+    <string name="noir_customize_accent_lime">Lime</string>
+    <string name="noir_customize_accent_chalk">Chalk</string>
+    <string name="noir_customize_accent_ice">Ice</string>
+    <string name="noir_customize_accent_ember">Ember</string>
+    <string name="noir_customize_accent_rose">Rose</string>
+    <string name="noir_customize_accent_violet">Violet</string>
+    <string name="noir_customize_accent_mint">Mint</string>
+    <string name="noir_customize_accent_gold">Gold</string>
+    <string name="noir_customize_accent_custom">Custom</string>
+    <string name="noir_customize_custom_colour">Custom accent</string>
+    <string name="noir_customize_ground">Background</string>
+    <string name="noir_customize_ground_carbon">Carbon</string>
+    <string name="noir_customize_ground_black">Black</string>
+    <string name="noir_customize_ground_ink">Ink</string>
+    <string name="noir_customize_glow">Glow</string>
+    <string name="noir_customize_glow_sub">Soft light behind the home screen</string>
+    <string name="noir_customize_glow_strength">Glow strength</string>
+    <string name="noir_customize_flag_glow">Flag colours</string>
+    <string name="noir_customize_flag_glow_sub">Tint the glow with the exit country’s flag</string>
+
+    <string name="noir_customize_corners">Corner rounding</string>
+
+    <string name="noir_customize_hero">Hero</string>
+    <string name="noir_customize_hero_flag">Flag</string>
+    <string name="noir_customize_hero_globe">Globe</string>
+    <string name="noir_customize_hero_tunnel">Tunnel</string>
+    <string name="noir_customize_hero_glow">Glow</string>
+    <string name="noir_customize_hero_minimal">Minimal</string>
+    <string name="noir_customize_stars">Stars</string>
+    <string name="noir_customize_stars_sub">Moving stars behind the tunnel and the globe</string>
+    <string name="noir_customize_flash">Arrival flash</string>
+    <string name="noir_customize_flash_sub">A short flash when the tunnel connects</string>
+    <string name="noir_customize_board">Exit board</string>
+    <string name="noir_customize_board_flap">Split-flap</string>
+    <string name="noir_customize_board_plain">Plain</string>
+    <string name="noir_customize_connect">Connect control</string>
+    <string name="noir_customize_connect_pill">Pill</string>
+    <string name="noir_customize_connect_ring">Ring</string>
+    <string name="noir_customize_connect_slide">Slide</string>
+    <string name="noir_customize_blocks">Home blocks</string>
+    <string name="noir_customize_blocks_sub">Show, hide and reorder the cards under the hero</string>
+    <string name="noir_customize_block_board_sub">Country and city of the exit</string>
+    <string name="noir_customize_block_speed">Speed</string>
+    <string name="noir_customize_block_speed_sub">Live download and upload</string>
+    <string name="noir_customize_block_quick">Quick connect</string>
+    <string name="noir_customize_block_quick_sub">Your fastest tested servers</string>
+    <string name="noir_customize_block_plan">Plan</string>
+    <string name="noir_customize_block_plan_sub">Data and days left on the subscription</string>
+
+    <string name="noir_customize_speed">Animation speed</string>
+    <string name="noir_customize_reduced_note">Reduce motion is on in Interface, so animations stay off.</string>
+    <string name="noir_customize_press">Spring press</string>
+    <string name="noir_customize_press_sub">Cards give a little when pressed</string>
+    <string name="noir_customize_press_demo">Press here</string>
+    <string name="noir_customize_tilt">Tilt</string>
+    <string name="noir_customize_tilt_sub">Cards lean toward your finger</string>
+    <string name="noir_customize_tilt_demo">Drag across</string>
+    <string name="noir_customize_rolling">Rolling numbers</string>
+    <string name="noir_customize_rolling_sub">Digits roll when they change</string>
+    <string name="noir_customize_blur">Blur</string>
+    <string name="noir_customize_blur_sub">Frosted glass behind the dock</string>
+    <string name="noir_customize_blur_strength">Blur strength</string>
+
+    <string name="noir_customize_dock_labels">Labels</string>
+    <string name="noir_customize_dock_labels_sub">Names under the icons</string>
+    <string name="noir_customize_dock_autohide">Hide while scrolling</string>
+    <string name="noir_customize_dock_autohide_sub">Slides away while you scroll down</string>
+    <string name="noir_customize_status_pill">Status pill</string>
+    <string name="noir_customize_status_pill_sub">Connection status above the dock</string>
+
+    <string name="noir_customize_row_flag">Flag</string>
+    <string name="noir_customize_row_flag_sub">Shows each server's country flag in the list. “Show server locations” must be on too.</string>
+    <string name="noir_customize_row_signal">Signal bars</string>
+    <string name="noir_customize_row_ping">Ping</string>
+    <string name="noir_customize_row_protocol">Protocol</string>
+    <string name="noir_customize_density">Density</string>
+    <string name="noir_customize_density_compact">Compact</string>
+    <string name="noir_customize_density_normal">Normal</string>
+    <string name="noir_customize_density_roomy">Roomy</string>
+    <string name="noir_customize_sample_server">Sample server</string>
+
+    <string name="noir_customize_font">Font</string>
+    <string name="noir_customize_font_expanded">Expanded</string>
+    <string name="noir_customize_font_system">System</string>
+    <string name="noir_customize_numbers">Numbers</string>
+    <string name="noir_customize_numbers_mono">Monospace</string>
+    <string name="noir_customize_numbers_same">Same as text</string>
+    <string name="noir_customize_font_note">Persian and Russian text keep their own font. This choice changes Latin letters.</string>
+
+    <string name="noir_customize_haptics">Haptics</string>
+    <string name="noir_customize_haptics_sub">Small vibrations on taps and toggles</string>
+
+    <string name="noir_customize_reset">Reset Noir</string>
+    <string name="noir_customize_reset_sub">Every Noir option goes back to its default. Other designs stay as they are.</string>
+    <string name="noir_customize_reset_confirm">Reset Noir?</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="noir_home_quick">اتصال سریع</string>
+    <string name="noir_home_all_servers">همهٔ سرورها</string>
+    <string name="noir_home_session_total">%1$s در این اتصال</string>
+    <string name="noir_home_tap_disconnect">برای قطع اتصال بزنید</string>
+    <string name="noir_home_info_failed">اطلاعات خروجی پیدا نشد</string>
+    <string name="noir_home_route">مسیر</string>
+    <string name="noir_home_this_device">این دستگاه</string>
+    <string name="noir_home_your_network">شبکهٔ شما</string>
+</resources>

@@ -4,13 +4,16 @@ package dev.cluvex.zedsecure.ui.settings
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +23,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -37,18 +42,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.domain.model.AppDesign
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
+import dev.cluvex.zedsecure.ui.noir.Noir
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsDesignPreview
+import dev.cluvex.zedsecure.ui.noir.NoirType
+import dev.cluvex.zedsecure.ui.noir.noirPress
+import dev.cluvex.zedsecure.ui.noir.rememberNoirHaptics
 import dev.cluvex.zedsecure.ui.theme.ZedGradients
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
+    if (Noir.active) {
+        NoirDesignPicker(selected, onSelect)
+        return
+    }
     if (dev.cluvex.zedsecure.ui.glass.Glass.active) {
         GlassDesignPicker(selected, onSelect)
         return
@@ -69,34 +87,47 @@ fun AppDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Row(
-                Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                DesignCard(
-                    name = stringResource(Res.string.glass_design_name),
-                    selected = selected == AppDesign.Glass,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onSelect(AppDesign.Glass) },
-                ) { dev.cluvex.zedsecure.ui.glass.GlassDesignPreview() }
-                DesignCard(
-                    name = stringResource(Res.string.home_design_bento),
-                    selected = selected == AppDesign.Bento,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onSelect(AppDesign.Bento) },
-                ) { BentoPreviewCard() }
-                DesignCard(
-                    name = stringResource(Res.string.home_design_pixel),
-                    selected = selected == AppDesign.Pixel,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onSelect(AppDesign.Pixel) },
-                ) { PixelPreview() }
-                DesignCard(
-                    name = stringResource(Res.string.home_design_old),
-                    selected = selected == AppDesign.Old,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onSelect(AppDesign.Old) },
-                ) { OldPreview() }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val cardWidth = maxOf(72.dp, (maxWidth - 56.dp) / 5)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .selectableGroup()
+                        .padding(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DesignCard(
+                        name = stringResource(Res.string.glass_design_name),
+                        selected = selected == AppDesign.Glass,
+                        modifier = Modifier.width(cardWidth),
+                        onClick = { onSelect(AppDesign.Glass) },
+                    ) { dev.cluvex.zedsecure.ui.glass.GlassDesignPreview() }
+                    DesignCard(
+                        name = stringResource(Res.string.home_design_bento),
+                        selected = selected == AppDesign.Bento,
+                        modifier = Modifier.width(cardWidth),
+                        onClick = { onSelect(AppDesign.Bento) },
+                    ) { BentoPreviewCard() }
+                    DesignCard(
+                        name = stringResource(Res.string.home_design_pixel),
+                        selected = selected == AppDesign.Pixel,
+                        modifier = Modifier.width(cardWidth),
+                        onClick = { onSelect(AppDesign.Pixel) },
+                    ) { PixelPreview() }
+                    DesignCard(
+                        name = stringResource(Res.string.home_design_old),
+                        selected = selected == AppDesign.Old,
+                        modifier = Modifier.width(cardWidth),
+                        onClick = { onSelect(AppDesign.Old) },
+                    ) { OldPreview() }
+                    DesignCard(
+                        name = stringResource(Res.string.noir_settings_design_name),
+                        selected = selected == AppDesign.Noir,
+                        modifier = Modifier.width(cardWidth),
+                        onClick = { onSelect(AppDesign.Noir) },
+                    ) { NoirSettingsDesignPreview() }
+                }
             }
         }
     }
@@ -231,49 +262,137 @@ private fun OldPreview() {
 @Composable
 private fun GlassDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
     val c = dev.cluvex.zedsecure.ui.glass.Glass.colors
-    Row(
-        Modifier.fillMaxWidth().selectableGroup().padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val items = listOf(
-            Triple(AppDesign.Glass, Res.string.glass_design_name, 0),
-            Triple(AppDesign.Bento, Res.string.home_design_bento, 1),
-            Triple(AppDesign.Pixel, Res.string.home_design_pixel, 2),
-            Triple(AppDesign.Old, Res.string.home_design_old, 3),
-        )
-        items.forEach { (design, label, kind) ->
-            val on = selected == design
-            val shape = RoundedCornerShape(13.dp)
-            Column(
-                Modifier
-                    .weight(1f)
-                    .selectable(on, remember { MutableInteractionSource() }, null, true, Role.RadioButton) { onSelect(design) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                Box(
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cardWidth = maxOf(72.dp, (maxWidth - 56.dp) / 5)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .selectableGroup()
+                .padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val items = listOf(
+                Triple(AppDesign.Glass, Res.string.glass_design_name, 0),
+                Triple(AppDesign.Bento, Res.string.home_design_bento, 1),
+                Triple(AppDesign.Pixel, Res.string.home_design_pixel, 2),
+                Triple(AppDesign.Old, Res.string.home_design_old, 3),
+                Triple(AppDesign.Noir, Res.string.noir_settings_design_name, 4),
+            )
+            items.forEach { (design, label, kind) ->
+                val on = selected == design
+                val shape = RoundedCornerShape(13.dp)
+                Column(
                     Modifier
-                        .fillMaxWidth()
-                        .height(120.dp)
-                        .border(if (on) 2.dp else 0.5.dp, if (on) c.tint else c.separator, shape)
-                        .padding(if (on) 2.dp else 0.5.dp)
-                        .clip(shape),
+                        .width(cardWidth)
+                        .selectable(on, remember { MutableInteractionSource() }, null, true, Role.RadioButton) { onSelect(design) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
-                    when (kind) {
-                        0 -> dev.cluvex.zedsecure.ui.glass.GlassDesignPreview()
-                        1 -> BentoPreviewCard()
-                        2 -> PixelPreview()
-                        else -> OldPreview()
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(120.dp)
+                            .border(if (on) 2.dp else 0.5.dp, if (on) c.tint else c.separator, shape)
+                            .padding(if (on) 2.dp else 0.5.dp)
+                            .clip(shape),
+                    ) {
+                        when (kind) {
+                            0 -> dev.cluvex.zedsecure.ui.glass.GlassDesignPreview()
+                            1 -> BentoPreviewCard()
+                            2 -> PixelPreview()
+                            4 -> NoirSettingsDesignPreview()
+                            else -> OldPreview()
+                        }
                     }
+                    Text(
+                        stringResource(label),
+                        style = dev.cluvex.zedsecure.ui.glass.GlassType.caption().copy(fontWeight = FontWeight.Medium),
+                        color = c.label,
+                        maxLines = 1,
+                    )
+                    dev.cluvex.zedsecure.ui.glass.GlassRadio(on)
                 }
-                Text(
-                    stringResource(label),
-                    style = dev.cluvex.zedsecure.ui.glass.GlassType.caption().copy(fontWeight = FontWeight.Medium),
-                    color = c.label,
-                    maxLines = 1,
-                )
-                dev.cluvex.zedsecure.ui.glass.GlassRadio(on)
             }
         }
+    }
+}
+
+@Composable
+private fun NoirDesignPicker(selected: AppDesign, onSelect: (AppDesign) -> Unit) {
+    val items = listOf(
+        AppDesign.Noir to Res.string.noir_settings_design_name,
+        AppDesign.Glass to Res.string.glass_design_name,
+        AppDesign.Bento to Res.string.home_design_bento,
+        AppDesign.Pixel to Res.string.home_design_pixel,
+        AppDesign.Old to Res.string.home_design_old,
+    )
+    SettingsSegment {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .selectableGroup()
+                .padding(horizontal = 14.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items.forEach { (design, label) ->
+                NoirDesignCard(stringResource(label), selected == design, { onSelect(design) }) {
+                    when (design) {
+                        AppDesign.Noir -> NoirSettingsDesignPreview()
+                        AppDesign.Glass -> dev.cluvex.zedsecure.ui.glass.GlassDesignPreview()
+                        AppDesign.Bento -> BentoPreviewCard()
+                        AppDesign.Pixel -> PixelPreview()
+                        AppDesign.Old -> OldPreview()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoirDesignCard(name: String, selected: Boolean, onClick: () -> Unit, preview: @Composable () -> Unit) {
+    val c = Noir.colors
+    val haptics = rememberNoirHaptics()
+    val interaction = remember { MutableInteractionSource() }
+    val ring by animateFloatAsState(if (selected) 1f else 0f, Noir.motion.bouncy(), label = "noir-design-ring")
+    val r = ring.coerceIn(0f, 1f)
+    val outer = Noir.corner * 0.62f
+    val gap = (r * 4f).dp
+    Column(
+        Modifier
+            .width(92.dp)
+            .noirPress(interaction)
+            .selectable(selected, interaction, null, true, Role.RadioButton) {
+                if (!selected) haptics.tick()
+                onClick()
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(164.dp)
+                .graphicsLayer {
+                    val scale = 0.97f + 0.03f * ring
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .border((1f + r).dp, lerp(c.line2, c.accent, r), RoundedCornerShape(outer))
+                .padding(gap)
+                .clip(RoundedCornerShape((outer - gap).coerceAtLeast(0.dp)))
+                .background(c.ground),
+        ) {
+            preview()
+        }
+        Text(
+            name,
+            style = NoirType.label(13.sp, if (selected) FontWeight.Bold else FontWeight.Medium),
+            color = lerp(c.text2, c.text, r),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

@@ -1,0 +1,14 @@
+<resources>
+    <string name="noir_servers_badge_live">Подключён</string>
+    <string name="noir_servers_badge_selected">Выбран</string>
+    <string name="noir_servers_use">Выбрать этот сервер</string>
+    <string name="noir_servers_switch">Переключиться на этот сервер</string>
+    <string name="noir_servers_in_use">Используется</string>
+    <string name="noir_servers_show_details">Показать подробности</string>
+    <string name="noir_servers_hide_details">Скрыть подробности</string>
+    <string name="noir_servers_qr">QR-код</string>
+    <string name="noir_servers_move">Переместить</string>
+    <string name="noir_servers_no_match">Серверы не найдены</string>
+    <string name="noir_servers_no_match_body">Попробуйте имя, адрес или протокол, например VLESS.</string>
+    <string name="noir_servers_manage">Управление</string>
+</resources>

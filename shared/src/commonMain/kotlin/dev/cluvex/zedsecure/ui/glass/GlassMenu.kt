@@ -56,6 +56,10 @@ fun ZedMenuItem(
     destructive: Boolean = false,
     checked: Boolean = false,
 ) {
+    if (dev.cluvex.zedsecure.ui.noir.Noir.active) {
+        dev.cluvex.zedsecure.ui.noir.NoirMenuItem(text, glassIcon, onClick, enabled, destructive, checked)
+        return
+    }
     if (Glass.active) {
         val c = Glass.colors
         val color = if (destructive) c.red else c.label
@@ -93,6 +97,10 @@ fun ZedMenuItem(
 
 @Composable
 fun ZedMenuDivider() {
+    if (dev.cluvex.zedsecure.ui.noir.Noir.active) {
+        dev.cluvex.zedsecure.ui.noir.NoirHairline(Modifier.padding(vertical = 4.dp))
+        return
+    }
     if (Glass.active) {
         Box(
             Modifier
@@ -201,8 +209,16 @@ fun GlassSheetGroup(title: String?, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun zedMenuContainer(): Color = if (Glass.active) Glass.colors.menu else androidx.compose.material3.MenuDefaults.containerColor
+fun zedMenuContainer(): Color = when {
+    dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.Noir.colors.menu
+    Glass.active -> Glass.colors.menu
+    else -> androidx.compose.material3.MenuDefaults.containerColor
+}
 
 @Composable
 fun zedMenuShape(fallback: androidx.compose.ui.graphics.Shape): androidx.compose.ui.graphics.Shape =
-    if (Glass.active) RoundedCornerShape(24.dp) else fallback
+    when {
+        dev.cluvex.zedsecure.ui.noir.Noir.active -> RoundedCornerShape(dev.cluvex.zedsecure.ui.noir.Noir.corner * 0.8f)
+        Glass.active -> RoundedCornerShape(24.dp)
+        else -> fallback
+    }

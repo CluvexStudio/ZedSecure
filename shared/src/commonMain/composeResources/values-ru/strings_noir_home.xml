@@ -1,0 +1,10 @@
+<resources>
+    <string name="noir_home_quick">Быстрое подключение</string>
+    <string name="noir_home_all_servers">Все серверы</string>
+    <string name="noir_home_session_total">%1$s за сеанс</string>
+    <string name="noir_home_tap_disconnect">Нажмите, чтобы отключиться</string>
+    <string name="noir_home_info_failed">Не удалось определить выход</string>
+    <string name="noir_home_route">Маршрут</string>
+    <string name="noir_home_this_device">Это устройство</string>
+    <string name="noir_home_your_network">Ваша сеть</string>
+</resources>

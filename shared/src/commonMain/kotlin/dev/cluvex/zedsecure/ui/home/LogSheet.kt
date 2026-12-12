@@ -3,6 +3,7 @@
 package dev.cluvex.zedsecure.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -94,6 +96,15 @@ import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import dev.cluvex.zedsecure.ui.platform.draggableHorizontalScroll
 import dev.cluvex.zedsecure.ui.platform.mouseDragScrollVertical
 import dev.cluvex.zedsecure.ui.platform.rememberAppSheetState
+import dev.cluvex.zedsecure.domain.model.NoirFont
+import dev.cluvex.zedsecure.ui.noir.Noir
+import dev.cluvex.zedsecure.ui.noir.NoirChip
+import dev.cluvex.zedsecure.ui.noir.NoirIconButton
+import dev.cluvex.zedsecure.ui.noir.NoirSearchField
+import dev.cluvex.zedsecure.ui.noir.NoirShapes
+import dev.cluvex.zedsecure.ui.noir.NoirSheet
+import dev.cluvex.zedsecure.ui.noir.NoirType
+import dev.cluvex.zedsecure.ui.theme.geistMonoFamily
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -146,6 +157,12 @@ private fun sourceColor(source: LogSource, dark: Boolean): Color = when (source)
 
 @Composable
 fun LogSheet(onDismiss: () -> Unit, startOnSites: Boolean = false) {
+    if (Noir.active) {
+        NoirSheet(onDismiss = onDismiss, sheetState = rememberAppSheetState(), scrollable = false) {
+            LogPanel(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp), fill = false, startOnSites = startOnSites)
+        }
+        return
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberAppSheetState()) {
         LogPanel(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 20.dp), fill = false, startOnSites = startOnSites)
     }
@@ -197,6 +214,35 @@ fun LogPanel(modifier: Modifier, fill: Boolean, showTitle: Boolean = true, start
     }
     val exportText = { if (sitesMode) connExport(shownSites) else shown.joinToString("\n") { LogBus.render(it) } }
     val clearShown = { if (sitesMode) ConnectionFeed.clear() else LogBus.clear() }
+
+    if (Noir.active) {
+        NoirLogBody(
+            modifier = modifier,
+            fill = fill,
+            showTitle = showTitle,
+            total = entries.size,
+            shown = shown,
+            sources = sources,
+            counts = counts,
+            selected = selected,
+            query = query,
+            onQuery = { query = it },
+            onPick = { picked = it },
+            listState = listState,
+            atBottom = atBottom,
+            onJump = { scope.launch { listState.scrollToItem(shown.lastIndex) } },
+            onCopy = {
+                platform.copyToClipboard(exportText())
+                platform.toast(logsCopied)
+            },
+            onShare = { platform.shareText(exportText()) },
+            onClear = clearShown,
+            sitesMode = sitesMode,
+            sites = shownSites,
+            siteCount = sites.size,
+        )
+        return
+    }
 
     Column(modifier) {
         Row(
@@ -412,5 +458,209 @@ private fun LogRow(entry: LogEntry, showSource: Boolean, dark: Boolean, glass: B
             Spacer(Modifier.width(4.dp))
         }
         Text(entry.text, style = mono, color = colour)
+    }
+}
+
+@Composable
+private fun NoirLogBody(
+    modifier: Modifier,
+    fill: Boolean,
+    showTitle: Boolean,
+    total: Int,
+    shown: List<LogEntry>,
+    sources: List<LogSource>,
+    counts: Map<LogSource, Int>,
+    selected: LogSource?,
+    query: String,
+    onQuery: (String) -> Unit,
+    onPick: (String) -> Unit,
+    listState: LazyListState,
+    atBottom: Boolean,
+    onJump: () -> Unit,
+    onCopy: () -> Unit,
+    onShare: () -> Unit,
+    onClear: () -> Unit,
+    sitesMode: Boolean,
+    sites: List<ConnSite>,
+    siteCount: Int,
+) {
+    val c = Noir.colors
+    Column(modifier) {
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (showTitle) {
+                Text(
+                    stringResource(Res.string.logs_title),
+                    style = NoirType.title(24.sp),
+                    color = c.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            NoirIconButton(
+                icon = GlassIcons.Copy,
+                label = stringResource(Res.string.logs_copy),
+                onClick = onCopy,
+                size = 40.dp,
+                iconSize = 18.dp,
+            )
+            NoirIconButton(
+                icon = GlassIcons.Share,
+                label = stringResource(Res.string.logs_share),
+                onClick = onShare,
+                size = 40.dp,
+                iconSize = 18.dp,
+            )
+            NoirIconButton(
+                icon = GlassIcons.Trash,
+                label = stringResource(Res.string.logs_clear),
+                onClick = onClear,
+                size = 40.dp,
+                iconSize = 18.dp,
+                tint = c.bad,
+            )
+        }
+        NoirSearchField(
+            value = query,
+            onValueChange = onQuery,
+            placeholder = stringResource(if (sitesMode) Res.string.logs_sites_search else Res.string.logs_search),
+            clearLabel = stringResource(Res.string.action_cancel),
+        )
+        Row(
+            Modifier.fillMaxWidth().draggableHorizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            NoirChip(
+                label = stringResource(Res.string.logs_source_all),
+                selected = selected == null && !sitesMode,
+                onClick = { onPick("") },
+                count = total,
+            )
+            NoirChip(
+                label = stringResource(Res.string.logs_sites),
+                selected = sitesMode,
+                onClick = { onPick(SITES_TAB) },
+                count = siteCount,
+            )
+            sources.forEach { src ->
+                NoirChip(
+                    label = sourceName(src),
+                    selected = selected == src,
+                    onClick = { onPick(src.name) },
+                    count = counts[src] ?: 0,
+                )
+            }
+        }
+        if (sitesMode) {
+            NoirSitesBody(
+                sites = sites,
+                anySites = siteCount > 0,
+                modifier = if (fill) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(440.dp),
+            )
+            return@Column
+        }
+        Box(if (fill) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(440.dp)) {
+            val shape = NoirShapes.row()
+            androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clip(shape)
+                        .background(c.raised)
+                        .border(1.dp, c.line, shape),
+                ) {
+                    if (shown.isEmpty()) {
+                        Text(
+                            stringResource(if (total == 0) Res.string.logs_empty else Res.string.logs_no_match),
+                            style = NoirType.body(14.sp),
+                            color = c.text2,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    } else {
+                        val mono = noirLogStyle()
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .mouseDragScrollVertical(listState)
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
+                            itemsIndexed(shown, key = { i, e -> "$i:${e.time}:${e.text.hashCode()}" }) { _, entry ->
+                                NoirLogRow(entry, showSource = selected == null, mono = mono)
+                            }
+                        }
+                    }
+                }
+            }
+            if (!atBottom && shown.isNotEmpty()) {
+                Row(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(12.dp)
+                        .clip(NoirShapes.pill)
+                        .background(c.chalk)
+                        .clickable(role = Role.Button, onClick = onJump)
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(GlassIcons.Down, contentDescription = null, tint = c.onChalk, modifier = Modifier.size(14.dp))
+                    Text(stringResource(Res.string.logs_jump_latest), style = NoirType.label(13.sp), color = c.onChalk)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun noirLogStyle(): TextStyle {
+    val family = if (Noir.prefs.font == NoirFont.System) FontFamily.Monospace else geistMonoFamily()
+    return TextStyle(fontFamily = family, fontSize = 11.5.sp, lineHeight = 16.sp)
+}
+
+@Composable
+private fun NoirLogRow(entry: LogEntry, showSource: Boolean, mono: TextStyle) {
+    val c = Noir.colors
+    val mark = when (entry.level) {
+        'E', 'F' -> c.bad
+        'W' -> c.warn
+        else -> Color.Transparent
+    }
+    val tone = when (entry.level) {
+        'E', 'F' -> c.bad
+        'W' -> c.warn
+        'D', 'V' -> c.text3
+        else -> c.text
+    }
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
+        Box(
+            Modifier
+                .padding(top = 3.dp)
+                .width(2.dp)
+                .height(10.dp)
+                .clip(NoirShapes.pill)
+                .background(mark),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(LogBus.clock(entry.time).substring(0, 8), style = mono, color = c.text3, maxLines = 1)
+        Spacer(Modifier.width(8.dp))
+        if (showSource) {
+            Text(
+                sourceName(entry.source),
+                style = mono.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
+                color = sourceColor(entry.source, dark = true),
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.width(62.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(entry.text, style = mono, color = tone)
     }
 }

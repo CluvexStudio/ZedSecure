@@ -292,6 +292,17 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Dark -> true
             }
             val langTag = settings.language.tag ?: resources.configuration.locales[0].language
+            val noirBars = settings.appDesign == dev.cluvex.zedsecure.domain.model.AppDesign.Noir
+            val systemDark = isSystemInDarkTheme()
+            var noirBarsApplied by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(noirBars, systemDark) {
+                if (noirBars || noirBarsApplied) {
+                    val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                    bars.isAppearanceLightStatusBars = !noirBars && !systemDark
+                    bars.isAppearanceLightNavigationBars = !noirBars && !systemDark
+                    noirBarsApplied = noirBars
+                }
+            }
             ZedSecureTheme(
                 darkTheme = dark,
                 dynamicColor = settings.dynamicColor,
@@ -302,6 +313,8 @@ class MainActivity : ComponentActivity() {
                 design = settings.appDesign,
                 bento = settings.bento,
                 glass = settings.glass,
+                noir = settings.noir,
+                reduceMotion = settings.reduceMotion,
                 animateColors = !settings.reduceMotion,
                 languageTag = langTag,
                 fontScale = settings.uiFontScale.scale,

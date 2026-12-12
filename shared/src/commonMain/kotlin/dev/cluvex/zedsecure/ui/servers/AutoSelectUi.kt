@@ -58,6 +58,30 @@ import dev.cluvex.zedsecure.ui.theme.readableOn
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.sp
+import dev.cluvex.zedsecure.ui.format.ltrIsolate
+import dev.cluvex.zedsecure.ui.glass.GlassIcons
+import dev.cluvex.zedsecure.ui.noir.Noir
+import dev.cluvex.zedsecure.ui.noir.NoirButton
+import dev.cluvex.zedsecure.ui.noir.NoirButtonKind
+import dev.cluvex.zedsecure.ui.noir.NoirCard
+import dev.cluvex.zedsecure.ui.noir.NoirDot
+import dev.cluvex.zedsecure.ui.noir.NoirEyebrow
+import dev.cluvex.zedsecure.ui.noir.NoirHairline
+import dev.cluvex.zedsecure.ui.noir.NoirIconButton
+import dev.cluvex.zedsecure.ui.noir.NoirServersAutoCard
+import dev.cluvex.zedsecure.ui.noir.NoirShapes
+import dev.cluvex.zedsecure.ui.noir.NoirSheet
+import dev.cluvex.zedsecure.ui.noir.NoirType
+import dev.cluvex.zedsecure.ui.noir.noirPingColor
 
 @Composable
 fun autoSelectGroupLabel(profile: VpnProfile): String {
@@ -103,6 +127,21 @@ fun AutoSelectCard(
         else -> MaterialTheme.colorScheme.onSurface
     }
     val phase = live?.status?.phase
+    if (Noir.active) {
+        NoirServersAutoCard(
+            title = stringResource(Res.string.auto_title_for, groupLabel),
+            line = live?.let { autoSelectLiveLine(it, memberName) }
+                ?: phase?.let { phaseLabel(it) }
+                ?: stringResource(Res.string.auto_card_idle, memberCount.toString()),
+            tone = noirPhaseTone(phase),
+            active = active,
+            live = live != null && phase == AutoSelect.Phase.Ok,
+            onSelect = onSelect,
+            onDetails = onDetails,
+            modifier = modifier,
+        )
+        return
+    }
     if (dev.cluvex.zedsecure.ui.glass.Glass.active) {
         val c = dev.cluvex.zedsecure.ui.glass.Glass.colors
         val line = live?.let { autoSelectLiveLine(it, memberName) }
@@ -230,6 +269,10 @@ fun AutoSelectSheet(
     val byId = members.associateBy { it.id }
     val memberName: (String) -> String? = { id -> byId[id]?.name }
     val status = live?.status
+    if (Noir.active) {
+        NoirAutoSelectSheet(groupLabel, members, live, memberName, onDismiss)
+        return
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
@@ -576,4 +619,287 @@ private fun ago(atMs: Long): String {
         seconds < 3600 -> stringResource(Res.string.auto_ago_minutes, ((seconds + 30) / 60).toString())
         else -> stringResource(Res.string.auto_ago_hours, (seconds / 3600).toString())
     }
+}
+
+@Composable
+private fun noirPhaseTone(p: AutoSelect.Phase?): Color {
+    val c = Noir.colors
+    return when (p) {
+        AutoSelect.Phase.Ok -> c.good
+        AutoSelect.Phase.Degraded -> c.warn
+        AutoSelect.Phase.Down -> c.bad
+        else -> c.accent
+    }
+}
+
+@Composable
+private fun NoirAutoSelectSheet(
+    groupLabel: String,
+    members: List<VpnProfile>,
+    live: AutoSelect.Session?,
+    memberName: (String) -> String?,
+    onDismiss: () -> Unit,
+) {
+    val c = Noir.colors
+    val status = live?.status
+    val tone = noirPhaseTone(status?.phase)
+    NoirSheet(onDismiss = onDismiss, title = stringResource(Res.string.auto_title_for, groupLabel)) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                Modifier.padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                NoirDot(color = tone, pulsing = status?.phase == AutoSelect.Phase.Ok)
+                Text(
+                    status?.let { phaseLabel(it.phase) } ?: stringResource(Res.string.auto_not_connected),
+                    style = NoirType.body(15.sp),
+                    color = c.text2,
+                )
+            }
+            if (live != null && status != null) {
+                val selectedName = live.selectedProfileId?.let(memberName)
+                if (selectedName != null) {
+                    NoirCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = c.raised2,
+                        outline = tone.copy(alpha = 0.45f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        NoirEyebrow(stringResource(Res.string.auto_now_on), color = tone)
+                        Text(
+                            selectedName,
+                            style = NoirType.title(24.sp),
+                            color = c.text,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        status.member(status.selected)?.let { m ->
+                            val facts = memberFacts(m)
+                            if (facts.isNotEmpty()) Text(facts, style = NoirType.mono(13.sp), color = c.text2)
+                        }
+                        if (!status.pinned.isNullOrBlank() && AutoSelect.supportsPinning) {
+                            Spacer(Modifier.height(6.dp))
+                            NoirButton(
+                                text = stringResource(Res.string.auto_unpin),
+                                onClick = { AutoSelect.pin(""); Unit },
+                                kind = NoirButtonKind.Secondary,
+                                height = 44.dp,
+                            )
+                        }
+                    }
+                }
+                val events = status.events.asReversed().take(6)
+                if (events.isNotEmpty()) {
+                    NoirEyebrow(
+                        stringResource(Res.string.auto_history),
+                        Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp),
+                    )
+                    NoirCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    ) {
+                        events.forEachIndexed { i, e ->
+                            if (i > 0) NoirHairline()
+                            NoirAutoEventRow(e) { tag -> live.memberProfiles[tag]?.let(memberName) ?: tag }
+                        }
+                    }
+                }
+            }
+            NoirEyebrow(
+                stringResource(Res.string.auto_members),
+                Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp),
+            )
+            NoirCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+                if (live != null && status != null) {
+                    val rows = live.memberProfiles.entries.sortedWith(
+                        compareBy<Map.Entry<String, String>>(
+                            { status.member(it.key)?.health?.ordinal?.let(::healthRank) ?: 9 },
+                            { status.member(it.key)?.delayMs?.takeIf { d -> d > 0 } ?: Long.MAX_VALUE },
+                        ),
+                    )
+                    rows.forEachIndexed { i, (tag, profileId) ->
+                        if (i > 0) NoirHairline(Modifier.padding(start = 16.dp))
+                        NoirAutoLiveRow(
+                            name = memberName(profileId) ?: tag,
+                            member = status.member(tag),
+                            selected = tag == status.selected,
+                            pinned = tag == status.pinned,
+                            onPin = if (AutoSelect.supportsPinning) {
+                                { AutoSelect.pin(tag); Unit }
+                            } else null,
+                        )
+                    }
+                } else {
+                    members.sortedBy { (it.lastPingMs ?: -1).let { p -> if (p > 0) p else Int.MAX_VALUE } }
+                        .forEachIndexed { i, p ->
+                            if (i > 0) NoirHairline(Modifier.padding(start = 16.dp))
+                            NoirAutoStoredRow(p)
+                        }
+                }
+            }
+            NoirCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(Res.string.auto_how_title), style = NoirType.headline(16.sp), color = c.text)
+                Text(stringResource(Res.string.auto_how_body), style = NoirType.body(14.sp), color = c.text2)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoirAutoEventRow(e: AutoSelect.Event, nameOf: (String) -> String) {
+    val c = Noir.colors
+    val to = nameOf(e.to)
+    val from = e.from.takeIf { it.isNotBlank() }?.let(nameOf).orEmpty()
+    val text = when (e.kind) {
+        AutoSelect.Reason.Startup -> stringResource(Res.string.auto_reason_startup, to)
+        AutoSelect.Reason.Failover -> stringResource(Res.string.auto_reason_failover, to, from)
+        AutoSelect.Reason.Faster -> stringResource(Res.string.auto_reason_faster, to, from)
+        AutoSelect.Reason.Pinned -> stringResource(Res.string.auto_reason_pinned, to)
+        AutoSelect.Reason.Recovered -> stringResource(Res.string.auto_reason_recovered, to)
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            Modifier
+                .size(7.dp)
+                .clip(CircleShape)
+                .background(if (e.kind == AutoSelect.Reason.Failover) c.bad else c.accent),
+        )
+        Text(text, style = NoirType.body(14.sp), color = c.text, modifier = Modifier.weight(1f))
+        Text(ago(e.atMs), style = NoirType.caption(12.sp), color = c.text3, maxLines = 1)
+    }
+}
+
+@Composable
+private fun NoirAutoLiveRow(
+    name: String,
+    member: AutoSelect.Member?,
+    selected: Boolean,
+    pinned: Boolean,
+    onPin: (() -> Unit)?,
+) {
+    val c = Noir.colors
+    val m = Noir.motion
+    val health = member?.health ?: AutoSelect.Health.Unknown
+    val error = member?.lastError?.takeIf {
+        it.isNotBlank() && (health == AutoSelect.Health.Dead || health == AutoSelect.Health.Suspect)
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(if (selected) c.raised2 else Color.Transparent)
+            .padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (selected) NoirDot(color = c.accent, pulsing = true, size = 7.dp)
+            Text(
+                name,
+                style = NoirType.label(15.sp, if (selected) FontWeight.Bold else FontWeight.Medium),
+                color = c.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (onPin != null && !pinned) {
+                NoirIconButton(
+                    icon = GlassIcons.Pin,
+                    label = stringResource(Res.string.auto_pin),
+                    onClick = onPin,
+                    size = 36.dp,
+                    iconSize = 16.dp,
+                    tint = c.text2,
+                    container = Color.Transparent,
+                    outline = null,
+                )
+            }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            NoirAutoHealthTag(health)
+            if (pinned) NoirAutoTag(stringResource(Res.string.auto_pinned), c.accent)
+            member?.let { mm ->
+                val facts = memberFacts(mm)
+                if (facts.isNotEmpty()) Text(facts, style = NoirType.mono(12.sp), color = c.text2, maxLines = 1)
+            }
+        }
+        AnimatedVisibility(
+            visible = error != null,
+            enter = expandVertically(m.spring(0.86f, 500f, IntSize.VisibilityThreshold)) + fadeIn(m.tween(180)),
+            exit = shrinkVertically(m.spring(0.9f, 600f, IntSize.VisibilityThreshold)) + fadeOut(m.tween(120)),
+        ) {
+            Text(
+                error.orEmpty(),
+                style = NoirType.mono(11.sp),
+                color = c.bad,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun NoirAutoStoredRow(p: VpnProfile) {
+    val c = Noir.colors
+    val ping = p.lastPingMs
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            p.name,
+            style = NoirType.label(15.sp, FontWeight.Medium),
+            color = c.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        when {
+            ping == null -> Text("—", style = NoirType.mono(13.sp), color = c.text3)
+            ping <= 0 -> Text(
+                stringResource(Res.string.glass_timeout),
+                style = NoirType.caption(12.sp, FontWeight.SemiBold),
+                color = c.bad,
+            )
+            else -> Text(ltrIsolate("$ping ms"), style = NoirType.mono(13.sp, FontWeight.SemiBold), color = noirPingColor(ping))
+        }
+    }
+}
+
+@Composable
+private fun NoirAutoHealthTag(h: AutoSelect.Health) {
+    val c = Noir.colors
+    val (label, color) = when (h) {
+        AutoSelect.Health.Alive -> stringResource(Res.string.auto_health_alive) to c.good
+        AutoSelect.Health.Suspect -> stringResource(Res.string.auto_health_suspect) to c.warn
+        AutoSelect.Health.Dead -> stringResource(Res.string.auto_health_dead) to c.bad
+        AutoSelect.Health.Unknown -> stringResource(Res.string.auto_health_unknown) to c.text3
+    }
+    NoirAutoTag(label, color)
+}
+
+@Composable
+private fun NoirAutoTag(label: String, color: Color) {
+    Text(
+        label,
+        style = NoirType.caption(11.sp, FontWeight.Bold),
+        color = color,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(NoirShapes.pill)
+            .background(color.copy(alpha = 0.14f))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }

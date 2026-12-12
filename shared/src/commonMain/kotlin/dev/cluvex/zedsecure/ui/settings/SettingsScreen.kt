@@ -87,6 +87,7 @@ import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
     DnsProtocols, Tor, TorBridges, Ssh, Support, SpeedTest, Map, Privacy, Monitor, Ai, AiChat, NavBar, DnsScanner, About,
+    NoirStyle,
 }
 
 @Composable
@@ -122,6 +123,8 @@ fun SettingsScreen(
 ) {
     var page by rememberSaveable { mutableStateOf(SettingsPage.Root) }
 
+    var noirFrom by rememberSaveable { mutableStateOf(SettingsPage.Root) }
+
     var deepLinked by rememberSaveable { mutableStateOf(false) }
 
     androidx.compose.runtime.LaunchedEffect(initialPage) {
@@ -142,6 +145,7 @@ fun SettingsScreen(
             }
             page == SettingsPage.TorBridges -> page = SettingsPage.Tor
             page == SettingsPage.NavBar -> page = SettingsPage.Ui
+            page == SettingsPage.NoirStyle -> page = noirFrom
             else -> {
                 deepLinked = false
                 page = SettingsPage.Root
@@ -191,7 +195,23 @@ fun SettingsScreen(
     ) {
     stateHolder.SaveableStateProvider(shown) {
         when (shown) {
-            SettingsPage.Root -> if (settings.appDesign == AppDesign.Glass) {
+            SettingsPage.Root -> if (settings.appDesign == AppDesign.Noir) {
+                dev.cluvex.zedsecure.ui.noir.NoirSettingsRoot(
+                    settings = settings,
+                    contentPadding = contentPadding,
+                    modifier = modifier,
+                    onOpen = { page = it },
+                    onAbout = { page = SettingsPage.About },
+                    onCustomize = {
+                        noirFrom = SettingsPage.Root
+                        page = SettingsPage.NoirStyle
+                    },
+                    onReplayTour = onReplayTour,
+                    onReplaySetup = onReplaySetup,
+                    onOpenVault = onOpenVault,
+                    hasAi = ai != null,
+                )
+            } else if (settings.appDesign == AppDesign.Glass) {
                 GlassRoot(
                     settings = settings,
                     contentPadding = contentPadding,
@@ -228,8 +248,12 @@ fun SettingsScreen(
                     hasAi = ai != null,
                 )
             }
-            SettingsPage.Ui -> UiPage(settings, contentPadding, modifier, onUpdate, onLanguage) { page = it }
+            SettingsPage.Ui -> UiPage(settings, contentPadding, modifier, onUpdate, onLanguage) {
+                if (it == SettingsPage.NoirStyle) noirFrom = SettingsPage.Ui
+                page = it
+            }
             SettingsPage.NavBar -> NavBarSettingsPage(settings, contentPadding, modifier, onUpdate)
+            SettingsPage.NoirStyle -> dev.cluvex.zedsecure.ui.noir.NoirCustomizePage(settings, contentPadding, modifier, onUpdate)
             SettingsPage.Vpn -> VpnPage(settings, contentPadding, modifier, onUpdate, mtuHint)
             SettingsPage.Core -> CorePage(settings, contentPadding, modifier, onUpdate)
             SettingsPage.Mux -> MuxPage(settings, contentPadding, modifier, onUpdate)
@@ -330,7 +354,7 @@ private fun Modifier.statusBarScrim(color: androidx.compose.ui.graphics.Color, h
 
 private fun pageDepth(page: SettingsPage): Int = when (page) {
     SettingsPage.Root -> 0
-    SettingsPage.TorBridges, SettingsPage.NavBar -> 2
+    SettingsPage.TorBridges, SettingsPage.NavBar, SettingsPage.NoirStyle -> 2
     else -> 1
 }
 
@@ -784,6 +808,7 @@ private fun BentoRoot(
             AppDesign.Pixel -> Res.string.home_design_pixel
             AppDesign.Old -> Res.string.home_design_old
             AppDesign.Glass -> Res.string.glass_design_name
+            AppDesign.Noir -> Res.string.noir_settings_design_name
         },
     )
     val paletteName = stringResource(
@@ -1473,7 +1498,8 @@ private fun UiPage(
         val bentoDesign = s.appDesign == AppDesign.Bento
         val pixelFamily = s.appDesign == AppDesign.Pixel || oldHome
         val bentoSeeded = bentoDesign && s.bento.palette in BentoSeededPalettes
-        SettingsGroup(title = if (glassDesign) stringResource(Res.string.home_design_title) else null) {
+        val noirDesign = s.appDesign == AppDesign.Noir
+        SettingsGroup(title = if (glassDesign || noirDesign) stringResource(Res.string.home_design_title) else null) {
             AppDesignPicker(
                 selected = s.appDesign,
                 onSelect = { v -> onUpdate { it.copy(appDesign = v) } },
@@ -1489,6 +1515,14 @@ private fun UiPage(
             dev.cluvex.zedsecure.ui.glass.GlassFooter(stringResource(Res.string.design_settings_note))
             dev.cluvex.zedsecure.ui.glass.GlassAppearanceSection(s, onUpdate)
             dev.cluvex.zedsecure.ui.glass.GlassLookSection(s, onUpdate)
+        } else if (noirDesign) {
+            SettingsGroup {
+                SettingsMenuRow(
+                    title = stringResource(Res.string.noir_settings_customize_title),
+                    subtitle = stringResource(Res.string.noir_settings_customize_sub),
+                    art = SettingsArts.Appearance,
+                ) { onOpen(SettingsPage.NoirStyle) }
+            }
         } else {
             DesignColors(s, onUpdate, dynamicActive, pixelFamily, bentoSeeded)
         }
@@ -1576,7 +1610,7 @@ private fun UiPage(
                 selected = s.uiFontScale,
                 onSelected = { v -> onUpdate { it.copy(uiFontScale = v) } },
             )
-            FontPicker(s.uiFont) { font -> onUpdate { it.copy(uiFont = font) } }
+            if (!noirDesign) FontPicker(s.uiFont) { font -> onUpdate { it.copy(uiFont = font) } }
             ScaleRow(s.uiScale) { scale -> onUpdate { it.copy(uiScale = scale) } }
             SettingsSwitchRow(
                 title = stringResource(Res.string.title_pref_reduce_motion),

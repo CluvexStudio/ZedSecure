@@ -103,6 +103,7 @@ private fun AboutHero() {
     val version = stringResource(Res.string.about_version, AppInfo.versionName)
     val builtOn = stringResource(Res.string.about_built_on)
     when {
+        dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.NoirToolsAboutHero(name, version, builtOn)
         Glass.active -> GlassHero(name, version, builtOn)
         Bento.active -> BentoHero(name, version, builtOn)
         else -> PixelHero(name, version, builtOn)
@@ -208,11 +209,13 @@ private fun PixelHero(name: String, version: String, builtOn: String) {
 @Composable
 private fun AboutFootnote(text: String) {
     val color = when {
+        dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.Noir.colors.text3
         Glass.active -> Glass.colors.label3
         Bento.active -> Bento.colors.muted
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val style = when {
+        dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.NoirType.caption(12.5.sp)
         Glass.active -> GlassType.footnote()
         Bento.active -> BentoType.body()
         else -> MaterialTheme.typography.bodySmall

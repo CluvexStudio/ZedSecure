@@ -1,0 +1,10 @@
+<resources>
+    <string name="noir_home_quick">快速连接</string>
+    <string name="noir_home_all_servers">全部服务器</string>
+    <string name="noir_home_session_total">本次 %1$s</string>
+    <string name="noir_home_tap_disconnect">轻点以断开</string>
+    <string name="noir_home_info_failed">无法查询出口信息</string>
+    <string name="noir_home_route">线路</string>
+    <string name="noir_home_this_device">本设备</string>
+    <string name="noir_home_your_network">你的网络</string>
+</resources>

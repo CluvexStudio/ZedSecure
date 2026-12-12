@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -55,6 +56,7 @@ import dev.cluvex.zedsecure.domain.model.BentoDockLabels
 import dev.cluvex.zedsecure.domain.model.NavBarStyle
 import dev.cluvex.zedsecure.domain.model.NavTab
 import dev.cluvex.zedsecure.domain.model.NavTabs
+import dev.cluvex.zedsecure.domain.model.NoirPrefs
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.bento_dock_autohide
 import dev.cluvex.zedsecure.shared.resources.glass_shrink
@@ -83,9 +85,18 @@ import dev.cluvex.zedsecure.shared.resources.navbar_page_sub
 import dev.cluvex.zedsecure.shared.resources.navbar_remove
 import dev.cluvex.zedsecure.shared.resources.navbar_style
 import dev.cluvex.zedsecure.shared.resources.navbar_tabs
+import dev.cluvex.zedsecure.shared.resources.noir_customize_dock
+import dev.cluvex.zedsecure.shared.resources.noir_customize_dock_autohide
+import dev.cluvex.zedsecure.shared.resources.noir_customize_dock_autohide_sub
+import dev.cluvex.zedsecure.shared.resources.noir_customize_dock_labels
+import dev.cluvex.zedsecure.shared.resources.noir_customize_dock_labels_sub
+import dev.cluvex.zedsecure.shared.resources.noir_customize_status_pill
+import dev.cluvex.zedsecure.shared.resources.noir_customize_status_pill_sub
 import dev.cluvex.zedsecure.ui.bento.BentoDock
 import dev.cluvex.zedsecure.ui.navigation.TopDestination
 import dev.cluvex.zedsecure.ui.navigation.ZedNavBar
+import dev.cluvex.zedsecure.ui.noir.Noir
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsDockPreview
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -111,6 +122,7 @@ fun NavBarSettingsPage(
 ) {
     val bento = settings.appDesign == AppDesign.Bento
     val glass = settings.appDesign == AppDesign.Glass
+    val noir = settings.appDesign == AppDesign.Noir
     val perApp = LocalPlatform.current.supportsPerAppProxy
     val available = remember(perApp) { availableNavTabs(perApp) }
     val tabs = remember(settings.navTabs, available) { NavTabs.parse(settings.navTabs, available) }
@@ -128,7 +140,7 @@ fun NavBarSettingsPage(
         contentPadding = contentPadding,
         modifier = modifier,
     ) {
-        NavPreview(tabs.map { TopDestination.of(it) }, style, bento, glass)
+        NavPreview(tabs.map { TopDestination.of(it) }, style, bento, glass, if (noir) settings.noir else null)
 
         SettingsGroup(title = stringResource(Res.string.navbar_tabs)) {
             SettingsSegment {
@@ -165,6 +177,27 @@ fun NavBarSettingsPage(
                     title = stringResource(Res.string.glass_shrink),
                     checked = settings.glass.shrinkTabBar,
                     onCheckedChange = { v -> onUpdate { it.copy(glass = it.glass.copy(shrinkTabBar = v)) } },
+                )
+            }
+        } else if (noir) {
+            SettingsGroup(title = stringResource(Res.string.noir_customize_dock)) {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.noir_customize_dock_labels),
+                    summary = stringResource(Res.string.noir_customize_dock_labels_sub),
+                    checked = settings.noir.dockLabels,
+                    onCheckedChange = { v -> onUpdate { it.copy(noir = it.noir.copy(dockLabels = v)) } },
+                )
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.noir_customize_dock_autohide),
+                    summary = stringResource(Res.string.noir_customize_dock_autohide_sub),
+                    checked = settings.noir.dockAutoHide,
+                    onCheckedChange = { v -> onUpdate { it.copy(noir = it.noir.copy(dockAutoHide = v)) } },
+                )
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.noir_customize_status_pill),
+                    summary = stringResource(Res.string.noir_customize_status_pill_sub),
+                    checked = settings.noir.statusPill,
+                    onCheckedChange = { v -> onUpdate { it.copy(noir = it.noir.copy(statusPill = v)) } },
                 )
             }
         } else SettingsGroup(title = stringResource(Res.string.navbar_style)) {
@@ -207,9 +240,33 @@ fun NavBarSettingsPage(
 }
 
 @Composable
-private fun NavPreview(tabs: List<TopDestination>, style: NavBarStyle, bento: Boolean, glass: Boolean) {
+private fun NavPreview(tabs: List<TopDestination>, style: NavBarStyle, bento: Boolean, glass: Boolean, noir: NoirPrefs?) {
     var current by remember(tabs) { mutableStateOf(tabs.first()) }
     if (current !in tabs) current = tabs.first()
+    if (noir != null) {
+        val c = Noir.colors
+        val shape = RoundedCornerShape(Noir.corner)
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(shape)
+                .background(c.ground)
+                .border(1.dp, c.line, shape)
+                .consumeWindowInsets(WindowInsets.navigationBars)
+                .padding(vertical = 22.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            NoirSettingsDockPreview(
+                tabs = tabs,
+                current = current,
+                onSelect = { current = it },
+                labels = noir.dockLabels,
+                statusPill = noir.statusPill,
+            )
+        }
+        return
+    }
     Box(
         Modifier
             .fillMaxWidth()

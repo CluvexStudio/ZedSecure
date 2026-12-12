@@ -389,4 +389,8 @@ object GlassType {
 
 @Composable
 @ReadOnlyComposable
-fun glassSurface(default: Color): Color = if (Glass.active) Glass.colors.cell else default
+fun glassSurface(default: Color): Color = when {
+    Glass.active -> Glass.colors.cell
+    dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.Noir.colors.raised
+    else -> default
+}

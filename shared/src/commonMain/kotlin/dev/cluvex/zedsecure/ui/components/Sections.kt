@@ -23,8 +23,16 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cluvex.zedsecure.shared.resources.Res
+import dev.cluvex.zedsecure.shared.resources.action_back
 import dev.cluvex.zedsecure.shared.resources.ic_arrow_back
+import dev.cluvex.zedsecure.ui.glass.GlassIcons
+import dev.cluvex.zedsecure.ui.noir.Noir
+import dev.cluvex.zedsecure.ui.noir.NoirIconButton
+import dev.cluvex.zedsecure.ui.noir.NoirSegmented
+import dev.cluvex.zedsecure.ui.noir.NoirTopBar
+import dev.cluvex.zedsecure.ui.noir.NoirType
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 val LocalPageBack: ProvidableCompositionLocal<(() -> Unit)?> = compositionLocalOf { null }
 
@@ -43,6 +51,10 @@ fun PageHeader(
 
     singleLine: Boolean = false,
 ) {
+    if (Noir.active) {
+        NoirTopBar(title = title, modifier = modifier, subtitle = subtitle)
+        return
+    }
     if (dev.cluvex.zedsecure.ui.glass.Glass.active) {
         dev.cluvex.zedsecure.ui.glass.GlassSettingsHeader(title, modifier)
         return
@@ -94,6 +106,17 @@ fun PageHeader(
 @Composable
 fun PageBackButton(modifier: Modifier = Modifier) {
     val back = LocalPageBack.current ?: return
+    if (Noir.active) {
+        NoirIconButton(
+            icon = GlassIcons.ChevronLeft,
+            label = stringResource(Res.string.action_back),
+            onClick = back,
+            modifier = modifier.offset(x = (-6).dp),
+            size = 42.dp,
+            iconSize = 18.dp,
+        )
+        return
+    }
     IconButton(onClick = back, modifier = modifier.offset(x = (-12).dp)) {
         Icon(
             painterResource(Res.drawable.ic_arrow_back),
@@ -105,6 +128,15 @@ fun PageBackButton(modifier: Modifier = Modifier) {
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    if (Noir.active) {
+        Text(
+            text = NoirType.caps(text),
+            style = NoirType.eyebrow(),
+            color = Noir.colors.text2,
+            modifier = modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+        )
+        return
+    }
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelMedium,
@@ -122,6 +154,10 @@ fun <T> SegmentedToggle(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (Noir.active) {
+        NoirSegmented(options, selected, onSelect, modifier)
+        return
+    }
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

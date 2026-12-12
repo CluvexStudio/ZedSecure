@@ -1,0 +1,14 @@
+<resources>
+    <string name="noir_servers_badge_live">Live</string>
+    <string name="noir_servers_badge_selected">Selected</string>
+    <string name="noir_servers_use">Use this server</string>
+    <string name="noir_servers_switch">Switch to this server</string>
+    <string name="noir_servers_in_use">In use</string>
+    <string name="noir_servers_show_details">Show details</string>
+    <string name="noir_servers_hide_details">Hide details</string>
+    <string name="noir_servers_qr">QR code</string>
+    <string name="noir_servers_move">Move</string>
+    <string name="noir_servers_no_match">No servers match</string>
+    <string name="noir_servers_no_match_body">Try a name, an address or a protocol like VLESS.</string>
+    <string name="noir_servers_manage">Manage</string>
+</resources>

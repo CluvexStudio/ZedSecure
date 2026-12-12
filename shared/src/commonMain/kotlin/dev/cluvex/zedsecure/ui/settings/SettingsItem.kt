@@ -113,6 +113,23 @@ import dev.cluvex.zedsecure.ui.glass.GlassSettingsGroup
 import dev.cluvex.zedsecure.ui.glass.GlassSettingsHeader
 import dev.cluvex.zedsecure.ui.glass.GlassSettingsPage
 import dev.cluvex.zedsecure.ui.glass.GlassSwitchRow
+import dev.cluvex.zedsecure.ui.noir.Noir
+import dev.cluvex.zedsecure.ui.noir.NoirChip
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsBannerRow
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsBusy
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsChoiceRow
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsChoices
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsEditRow
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsGroup
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsGroupLabel
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsHeader
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsInfoRow
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsListRow
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsMenuRow
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsPage
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsRow
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsSegment
+import dev.cluvex.zedsecure.ui.noir.NoirSettingsSwitchRow
 
 private const val DisabledAlpha = 0.38f
 private val SegmentGap = 2.dp
@@ -187,6 +204,10 @@ fun SettingsGroup(
     inset: Dp = 16.dp,
     content: @Composable () -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsGroup(title, modifier, inset, content = content)
+        return
+    }
     if (Glass.active) {
         GlassSettingsGroup(title, modifier, content)
         return
@@ -199,6 +220,10 @@ fun SettingsGroup(
 
 @Composable
 fun SettingsGroupLabel(title: String, modifier: Modifier = Modifier) {
+    if (Noir.active) {
+        NoirSettingsGroupLabel(title, modifier)
+        return
+    }
     if (Glass.active) {
         GlassSectionHeader(title, modifier)
         return
@@ -254,6 +279,10 @@ fun SettingsSegment(
     brush: Brush? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsSegment(modifier, content)
+        return
+    }
     if (Glass.active) {
         Column(modifier.fillMaxWidth(), content = content)
         return
@@ -378,6 +407,10 @@ fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsRow(title, description, enabled, art, trailing, onClick)
+        return
+    }
     if (Glass.active) {
         GlassRow(
             title = title,
@@ -421,6 +454,10 @@ fun SettingsMenuRow(
     trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsMenuRow(title, subtitle, leadingIcon, iconTint, art, trailing, onClick)
+        return
+    }
     if (Glass.active) {
         GlassRow(
             title = title,
@@ -467,6 +504,10 @@ fun SettingsBannerRow(
     art: SettingsArt,
     onClick: () -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsBannerRow(title, subtitle, art, onClick)
+        return
+    }
     if (Glass.active) {
         GlassBanner(title, subtitle, art, onClick)
         return
@@ -496,6 +537,10 @@ fun SettingsSwitchRow(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsSwitchRow(title, summary, checked, enabled, onCheckedChange)
+        return
+    }
     if (Glass.active) {
         GlassSwitchRow(title = title, checked = checked, onCheckedChange = onCheckedChange, subtitle = summary, enabled = enabled)
         return
@@ -551,6 +596,10 @@ fun SettingsEditRow(
     placeholder: String? = null,
     onValueChanged: (String) -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsEditRow(title, value, enabled, isPassword, numeric, placeholder, onValueChanged)
+        return
+    }
     var showDialog by remember { mutableStateOf(false) }
     val description = when {
         isPassword && value.isNotEmpty() -> "••••••"
@@ -667,6 +716,10 @@ fun <T> SettingsListRow(
         SettingsChoiceRow(title, null, labelled, selected, enabled, onSelected = onSelected)
         return
     }
+    if (Noir.active) {
+        NoirSettingsListRow(title, labelled, selected, enabled, onSelected)
+        return
+    }
     if (Glass.active) {
         GlassListRow(title, labelled, selected, enabled, onSelected)
         return
@@ -719,6 +772,10 @@ fun <T> SettingsListRow(
 
 @Composable
 fun ChoiceChip(label: String, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    if (Noir.active) {
+        NoirChip(label, selected, onClick, enabled = enabled)
+        return
+    }
     if (Glass.active) {
         GlassChip(label, selected, enabled, onClick)
         return
@@ -773,6 +830,10 @@ fun <T> SettingsChoiceRow(
     icons: List<DrawableResource>? = null,
     onSelected: (T) -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsChoiceRow(title, summary, options, selected, enabled, onSelected)
+        return
+    }
     if (Glass.active) {
         GlassChoiceRow(title, summary, options, selected, enabled, onSelected)
         return
@@ -799,6 +860,10 @@ fun <T> ConnectedChoices(
     icons: List<DrawableResource>? = null,
     onSelected: (T) -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsChoices(options, selected, enabled, onSelected)
+        return
+    }
     if (Glass.active) {
         GlassChoices(options, selected, enabled, onSelected)
         return
@@ -917,6 +982,10 @@ private fun ConnectedChoice(
 
 @Composable
 fun SettingsInfoRow(title: String, body: String) {
+    if (Noir.active) {
+        NoirSettingsInfoRow(title, body)
+        return
+    }
     if (Glass.active) {
         GlassInfoRow(title, body)
         return
@@ -957,6 +1026,10 @@ fun SettingsInfoRow(title: String, body: String) {
 
 @Composable
 fun SettingsBusyIndicator() {
+    if (Noir.active) {
+        NoirSettingsBusy()
+        return
+    }
     if (Glass.active) {
         GlassBusy()
         return
@@ -975,6 +1048,10 @@ fun SettingsHeader(
     scroll: ScrollState? = null,
     modifier: Modifier = Modifier,
 ) {
+    if (Noir.active) {
+        NoirSettingsHeader(title, subtitle, modifier)
+        return
+    }
     if (Glass.active) {
         GlassSettingsHeader(title, modifier)
         return
@@ -1034,6 +1111,10 @@ fun SettingsPageScaffold(
     art: SettingsArt? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (Noir.active) {
+        NoirSettingsPage(title, subtitle, contentPadding, modifier, content)
+        return
+    }
     if (Glass.active) {
         GlassSettingsPage(title = title, contentPadding = contentPadding, modifier = modifier, content = content)
         return

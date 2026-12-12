@@ -1,0 +1,120 @@
+<resources>
+    <string name="noir_settings_design_name">نوآر</string>
+    <string name="noir_settings_search">جستجو در تنظیمات</string>
+    <string name="noir_settings_no_results">نتیجه‌ای برای «%1$s» پیدا نشد</string>
+    <string name="noir_settings_customize_title">سفارشی‌سازی نوآر</string>
+    <string name="noir_settings_customize_sub">رنگ، شکل، حرکت، صفحهٔ اصلی و بیشتر</string>
+    <string name="noir_settings_on">روشن</string>
+    <string name="noir_settings_off">خاموش</string>
+    <string name="noir_settings_show">نمایش</string>
+    <string name="noir_settings_hide">پنهان کردن</string>
+
+    <string name="noir_customize_title">سفارشی‌سازی</string>
+    <string name="noir_customize_sub">همهٔ بخش‌های طراحی نوآر</string>
+    <string name="noir_customize_search">جستجو در گزینه‌ها</string>
+    <string name="noir_customize_colour">رنگ</string>
+    <string name="noir_customize_shape">شکل</string>
+    <string name="noir_customize_home">صفحهٔ اصلی</string>
+    <string name="noir_customize_motion">حرکت</string>
+    <string name="noir_customize_dock">داک</string>
+    <string name="noir_customize_rows">ردیف سرورها</string>
+    <string name="noir_customize_type">فونت</string>
+    <string name="noir_customize_feel">حس لمس</string>
+
+    <string name="noir_customize_accent">رنگ اصلی</string>
+    <string name="noir_customize_accent_lime">لیمویی</string>
+    <string name="noir_customize_accent_chalk">گچی</string>
+    <string name="noir_customize_accent_ice">یخی</string>
+    <string name="noir_customize_accent_ember">اخگری</string>
+    <string name="noir_customize_accent_rose">صورتی</string>
+    <string name="noir_customize_accent_violet">بنفش</string>
+    <string name="noir_customize_accent_mint">نعنایی</string>
+    <string name="noir_customize_accent_gold">طلایی</string>
+    <string name="noir_customize_accent_custom">دلخواه</string>
+    <string name="noir_customize_custom_colour">رنگ اصلی دلخواه</string>
+    <string name="noir_customize_ground">پس‌زمینه</string>
+    <string name="noir_customize_ground_carbon">کربنی</string>
+    <string name="noir_customize_ground_black">مشکی</string>
+    <string name="noir_customize_ground_ink">جوهری</string>
+    <string name="noir_customize_glow">درخشش</string>
+    <string name="noir_customize_glow_sub">نور ملایم پشت صفحهٔ اصلی</string>
+    <string name="noir_customize_glow_strength">شدت درخشش</string>
+    <string name="noir_customize_flag_glow">رنگ‌های پرچم</string>
+    <string name="noir_customize_flag_glow_sub">درخشش با رنگ‌های پرچم کشور خروجی</string>
+
+    <string name="noir_customize_corners">گردی گوشه‌ها</string>
+
+    <string name="noir_customize_hero">نمای بالا</string>
+    <string name="noir_customize_hero_flag">پرچم</string>
+    <string name="noir_customize_hero_globe">کره</string>
+    <string name="noir_customize_hero_tunnel">تونل</string>
+    <string name="noir_customize_hero_glow">درخشش</string>
+    <string name="noir_customize_hero_minimal">ساده</string>
+    <string name="noir_customize_stars">ستاره‌ها</string>
+    <string name="noir_customize_stars_sub">ستاره‌های متحرک پشت تونل و کره</string>
+    <string name="noir_customize_flash">درخشش اتصال</string>
+    <string name="noir_customize_flash_sub">یک درخشش کوتاه وقتی تونل وصل می‌شود</string>
+    <string name="noir_customize_board">تابلوی خروج</string>
+    <string name="noir_customize_board_flap">ورق‌خور</string>
+    <string name="noir_customize_board_plain">ساده</string>
+    <string name="noir_customize_connect">دکمهٔ اتصال</string>
+    <string name="noir_customize_connect_pill">قرصی</string>
+    <string name="noir_customize_connect_ring">حلقه</string>
+    <string name="noir_customize_connect_slide">کشویی</string>
+    <string name="noir_customize_blocks">بلوک‌های صفحهٔ اصلی</string>
+    <string name="noir_customize_blocks_sub">کارت‌های زیر نمای بالا را نشان بده، پنهان کن یا جابه‌جا کن</string>
+    <string name="noir_customize_block_board_sub">کشور و شهر خروجی</string>
+    <string name="noir_customize_block_speed">سرعت</string>
+    <string name="noir_customize_block_speed_sub">دانلود و آپلود لحظه‌ای</string>
+    <string name="noir_customize_block_quick">اتصال سریع</string>
+    <string name="noir_customize_block_quick_sub">سریع‌ترین سرورهای تست‌شده</string>
+    <string name="noir_customize_block_plan">پلن</string>
+    <string name="noir_customize_block_plan_sub">حجم و روزهای باقی‌ماندهٔ اشتراک</string>
+
+    <string name="noir_customize_speed">سرعت انیمیشن</string>
+    <string name="noir_customize_reduced_note">«کاهش حرکت» در رابط کاربری روشن است، برای همین انیمیشن‌ها خاموش می‌مانند.</string>
+    <string name="noir_customize_press">فشردن فنری</string>
+    <string name="noir_customize_press_sub">کارت‌ها با فشردن کمی جمع می‌شوند</string>
+    <string name="noir_customize_press_demo">اینجا را فشار بده</string>
+    <string name="noir_customize_tilt">کج شدن</string>
+    <string name="noir_customize_tilt_sub">کارت‌ها به سمت انگشتت خم می‌شوند</string>
+    <string name="noir_customize_tilt_demo">انگشتت را رویش بکش</string>
+    <string name="noir_customize_rolling">اعداد چرخان</string>
+    <string name="noir_customize_rolling_sub">ارقام هنگام تغییر می‌چرخند</string>
+    <string name="noir_customize_blur">محوی</string>
+    <string name="noir_customize_blur_sub">شیشهٔ مات پشت داک</string>
+    <string name="noir_customize_blur_strength">شدت محوی</string>
+
+    <string name="noir_customize_dock_labels">برچسب‌ها</string>
+    <string name="noir_customize_dock_labels_sub">نام هر بخش زیر آیکونش</string>
+    <string name="noir_customize_dock_autohide">پنهان شدن هنگام اسکرول</string>
+    <string name="noir_customize_dock_autohide_sub">وقتی به پایین اسکرول می‌کنی کنار می‌رود</string>
+    <string name="noir_customize_status_pill">نشانگر وضعیت</string>
+    <string name="noir_customize_status_pill_sub">وضعیت اتصال بالای داک</string>
+
+    <string name="noir_customize_row_flag">پرچم</string>
+    <string name="noir_customize_row_flag_sub">پرچم کشور هر سرور را در فهرست نشان می‌دهد. «نمایش موقعیت سرورها» هم باید روشن باشد.</string>
+    <string name="noir_customize_row_signal">نوار سیگنال</string>
+    <string name="noir_customize_row_ping">پینگ</string>
+    <string name="noir_customize_row_protocol">پروتکل</string>
+    <string name="noir_customize_density">تراکم</string>
+    <string name="noir_customize_density_compact">فشرده</string>
+    <string name="noir_customize_density_normal">معمولی</string>
+    <string name="noir_customize_density_roomy">باز</string>
+    <string name="noir_customize_sample_server">سرور نمونه</string>
+
+    <string name="noir_customize_font">فونت</string>
+    <string name="noir_customize_font_expanded">پهن</string>
+    <string name="noir_customize_font_system">سیستم</string>
+    <string name="noir_customize_numbers">اعداد</string>
+    <string name="noir_customize_numbers_mono">هم‌عرض</string>
+    <string name="noir_customize_numbers_same">مثل متن</string>
+    <string name="noir_customize_font_note">متن فارسی و روسی فونت خودش را دارد. این انتخاب روی حروف لاتین اثر می‌گذارد.</string>
+
+    <string name="noir_customize_haptics">لرزش</string>
+    <string name="noir_customize_haptics_sub">لرزش کوتاه هنگام لمس و تغییر کلیدها</string>
+
+    <string name="noir_customize_reset">بازنشانی نوآر</string>
+    <string name="noir_customize_reset_sub">همهٔ گزینه‌های نوآر به حالت پیش‌فرض برمی‌گردند. طراحی‌های دیگر دست نمی‌خورند.</string>
+    <string name="noir_customize_reset_confirm">نوآر بازنشانی شود؟</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="noir_home_quick">Quick connect</string>
+    <string name="noir_home_all_servers">All servers</string>
+    <string name="noir_home_session_total">%1$s this session</string>
+    <string name="noir_home_tap_disconnect">Tap to disconnect</string>
+    <string name="noir_home_info_failed">Couldn\'t look up the exit</string>
+    <string name="noir_home_route">Route</string>
+    <string name="noir_home_this_device">This device</string>
+    <string name="noir_home_your_network">Your network</string>
+</resources>

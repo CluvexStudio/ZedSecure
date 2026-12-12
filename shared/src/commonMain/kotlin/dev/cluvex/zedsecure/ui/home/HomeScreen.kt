@@ -180,6 +180,7 @@ fun HomeScreen(
     connectStyle: ConnectButtonStyle = ConnectButtonStyle.Pill,
     design: AppDesign = AppDesign.Bento,
     showLocation: Boolean = false,
+    originCode: String = "",
     homeVm: HomeViewModel = viewModel { HomeViewModel() },
     bentoActive: dev.cluvex.zedsecure.ui.bento.BentoActiveServer? = null,
     bentoPicks: List<dev.cluvex.zedsecure.ui.bento.BentoServerPick> = emptyList(),
@@ -205,6 +206,7 @@ fun HomeScreen(
     var statusTaps by remember { mutableIntStateOf(0) }
     var statusLastTap by remember { mutableLongStateOf(0L) }
     var showLogs by remember { mutableStateOf(false) }
+    var logsOnSites by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
 
     if (design != AppDesign.Old) {
@@ -273,6 +275,51 @@ fun HomeScreen(
                         }
                     },
                 )
+            } else if (design == AppDesign.Noir) {
+                val budget = dev.cluvex.zedsecure.ui.theme.LocalMotionBudget.current
+                dev.cluvex.zedsecure.ui.noir.NoirHome(
+                    ui = ui,
+                    info = info,
+                    active = bentoActive,
+                    picks = bentoPicks,
+                    showLocation = showLocation,
+                    lockedNote = lockedNote,
+                    localProxyAddress = localProxyAddress,
+                    showConnectionInfo = showConnectionInfo,
+                    animate = !reduceMotion && budget != dev.cluvex.zedsecure.ui.theme.MotionBudget.Paused,
+                    contentPadding = contentPadding,
+                    onToggleConnection = onToggleConnection,
+                    onBrowseConfigs = onBrowseConfigs,
+                    onPickServer = onPickServer,
+                    onOpenSpeedTest = onOpenSpeedTest,
+                    onOpenMap = onOpenMap,
+                    onRefreshInfo = { homeVm.refresh(force = true) },
+                    onSecretUnlocked = onSecretUnlocked,
+                    onShowLogs = {
+                        logsOnSites = false
+                        showLogs = true
+                    },
+                    onShowSites = {
+                        logsOnSites = true
+                        showLogs = true
+                    },
+                    onBurst = {
+                        burst++
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    },
+                    onStatusTap = {
+                        val now = System.currentTimeMillis()
+                        statusTaps = if (now - statusLastTap < TAP_WINDOW_MS) statusTaps + 1 else 1
+                        statusLastTap = now
+                        if (statusTaps >= 3) {
+                            statusTaps = 0
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            laser++
+                        }
+                    },
+                    originCode = originCode,
+                    onRefreshPing = { homeVm.refreshPing() },
+                )
             } else {
                 PixelHome(
                     ui = ui,
@@ -318,7 +365,7 @@ fun HomeScreen(
                 reduceMotion = reduceMotion,
             )
         }
-        if (showLogs) LogSheet(onDismiss = { showLogs = false })
+        if (showLogs) LogSheet(onDismiss = { showLogs = false }, startOnSites = logsOnSites)
         return
     }
 

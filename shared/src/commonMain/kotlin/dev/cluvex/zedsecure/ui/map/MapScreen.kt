@@ -141,6 +141,57 @@ fun MapScreen(
         )
     }
 
+    if (dev.cluvex.zedsecure.ui.noir.Noir.active) {
+        var showDetails by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        if (showDetails) {
+            val details by vm.details.collectAsStateWithLifecycle()
+            LaunchedEffect(connected, status.sessionId, exitGeneration) { vm.loadDetails() }
+            dev.cluvex.zedsecure.ui.platform.BackHandler { showDetails = false }
+            dev.cluvex.zedsecure.ui.components.ProvidePageBack({ showDetails = false }) {
+                dev.cluvex.zedsecure.ui.noir.NoirToolsIpDetails(
+                    contentPadding = contentPadding,
+                    details = details,
+                    originCode = originCode,
+                    connected = connected,
+                    serverName = status.serverName,
+                    pingMs = info.pingMs,
+                    onRefresh = {
+                        vm.loadDetails(force = true)
+                        vm.refresh(force = true)
+                    },
+                    modifier = modifier,
+                )
+            }
+            return
+        }
+        dev.cluvex.zedsecure.ui.noir.NoirToolsMapLayout(
+            contentPadding = contentPadding,
+            modifier = modifier,
+            countries = countries,
+            origin = origin,
+            exit = exit,
+            labels = labels,
+            reduceMotion = reduceMotion,
+            vpnOn = vpnOn,
+            connected = connected,
+            info = info,
+            originCode = originCode,
+            originLabel = originLabel,
+            exitCode = exitCode,
+            exitLabel = exitLabel,
+            savedOrigin = vpnOn && savedOriginCode.isNotBlank(),
+            needsVpnOff = needsVpnOff,
+            note = when {
+                !vpnOn -> Res.string.map_offline_here
+                deviceVpn && !ownTunnel && !needsVpnOff -> Res.string.map_other_vpn
+                else -> null
+            },
+            serverName = status.serverName,
+            onRefresh = { vm.refresh(force = true) },
+            onDetails = { showDetails = true },
+        )
+        return
+    }
     if (dev.cluvex.zedsecure.ui.glass.Glass.active) {
         GlassMapLayout(
             contentPadding = contentPadding,

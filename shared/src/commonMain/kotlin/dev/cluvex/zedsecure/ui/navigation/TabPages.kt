@@ -41,6 +41,14 @@ fun SubscriptionsTabPage(repository: ConfigRepository, contentPadding: PaddingVa
 
 @Composable
 fun LogsTabPage(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
+    if (dev.cluvex.zedsecure.ui.noir.Noir.active) {
+        Column(modifier.fillMaxSize().padding(contentPadding)) {
+            dev.cluvex.zedsecure.ui.noir.NoirTopBar(title = stringResource(Res.string.logs_title))
+            Spacer(Modifier.height(10.dp))
+            LogPanel(Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp, end = 16.dp, bottom = 12.dp), fill = true, showTitle = false)
+        }
+        return
+    }
     Column(modifier.fillMaxSize().padding(contentPadding)) {
         Spacer(Modifier.height(8.dp))
         SettingsHeader(title = stringResource(Res.string.logs_title), art = SettingsArts.Ssh, scroll = rememberScrollState())

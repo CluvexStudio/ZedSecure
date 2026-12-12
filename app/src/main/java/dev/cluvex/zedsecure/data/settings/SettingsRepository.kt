@@ -8,6 +8,7 @@ import dev.cluvex.zedsecure.domain.model.AppDesign
 import dev.cluvex.zedsecure.domain.model.AppSettings
 import dev.cluvex.zedsecure.domain.model.BentoPrefs
 import dev.cluvex.zedsecure.domain.model.GlassPrefs
+import dev.cluvex.zedsecure.domain.model.NoirPrefs
 import dev.cluvex.zedsecure.domain.model.DomainStrategy
 import dev.cluvex.zedsecure.domain.model.FragmentPackets
 import dev.cluvex.zedsecure.domain.model.GeoFilesSource
@@ -266,6 +267,9 @@ class SettingsRepository(context: Context) {
             glass = prefs.getString("glass_prefs", null)
                 ?.let { runCatching { aiJson.decodeFromString(GlassPrefs.serializer(), it) }.getOrNull() }
                 ?: d.glass,
+            noir = prefs.getString("noir_prefs", null)
+                ?.let { runCatching { aiJson.decodeFromString(NoirPrefs.serializer(), it) }.getOrNull() }
+                ?: d.noir,
             detectServerLocation = prefs.getBoolean("detect_server_location", d.detectServerLocation),
             localProxyAuth = prefs.getBoolean("local_proxy_auth", d.localProxyAuth),
             reconnectOnNetworkChange = prefs.getBoolean("reconnect_on_network_change", d.reconnectOnNetworkChange),
@@ -490,6 +494,7 @@ class SettingsRepository(context: Context) {
 
             putString("bento_prefs", aiJson.encodeToString(BentoPrefs.serializer(), s.bento))
             putString("glass_prefs", aiJson.encodeToString(GlassPrefs.serializer(), s.glass))
+            putString("noir_prefs", aiJson.encodeToString(NoirPrefs.serializer(), s.noir))
             putBoolean("detect_server_location", s.detectServerLocation)
             putBoolean("local_proxy_auth", s.localProxyAuth)
             putBoolean("reconnect_on_network_change", s.reconnectOnNetworkChange)
