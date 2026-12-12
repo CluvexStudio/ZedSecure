@@ -228,6 +228,11 @@ class ZedVpnService : VpnService() {
             if (stopRequests.get() != mark) return@launch
             when (plan) {
                 is StartPlanner.Plan.Start -> {
+                    if (!plan.proxyOnly && runCatching { prepare(this@ZedVpnService) != null }.getOrDefault(true)) {
+                        VpnManager.onError(getString(R.string.vpn_permission_denied))
+                        stopEverything()
+                        return@launch
+                    }
                     VpnManager.onStarting(plan.remark)
                     remark = plan.remark
                     kind = plan.kind

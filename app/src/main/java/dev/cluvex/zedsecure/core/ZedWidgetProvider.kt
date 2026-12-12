@@ -132,7 +132,7 @@ open class ZedWidgetProvider : AppWidgetProvider() {
         private fun connectsInPlace(ctx: Context): Boolean = runCatching {
             val profile = (ctx.applicationContext as dev.cluvex.zedsecure.ZedSecureApp)
                 .container.configRepository.activeProfile()
-            profile != null && profile.ikev2Settings() == null && android.net.VpnService.prepare(ctx) == null
+            profile != null && profile.ikev2Settings() == null && VpnConsent.granted(ctx)
         }.getOrDefault(false)
 
         private fun connectAction(ctx: Context): PendingIntent {
