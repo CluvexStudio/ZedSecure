@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ZedSecure</string>
-    <string name="brand_tagline">Приватно. Быстро. Ваше.</string>
 
     <string name="nav_home">Главная</string>
     <string name="nav_servers">Серверы</string>
@@ -285,7 +284,7 @@
     <string name="manual_pinned_cert">Закреплённый сертификат SHA-256 (необязательно)</string>
     <string name="manual_ech">Список конфигураций ECH (необязательно)</string>
     <string name="manual_allow_insecure">Разрешить небезопасное (без проверки сертификата)</string>
-    <string name="manual_allow_insecure_needs_sni">«Разрешить небезопасное» в этом ядре не отключает проверку сертификата — оно лишь сверяет сертификат с SNI вместо адреса. Укажите SNI или вставьте SHA-256 сертификата в поле закреплённого сертификата; самоподписанному сертификату можно доверять только через закрепление.</string>
+    <string name="manual_allow_insecure_needs_sni">«Разрешить небезопасное» в этом ядре не отключает проверку сертификата. Оно лишь сверяет сертификат с SNI вместо адреса. Укажите SNI или вставьте SHA-256 сертификата в поле закреплённого сертификата. Самоподписанному сертификату можно доверять только через закрепление.</string>
     <string name="manual_spider_x">spiderX (необязательно)</string>
     <string name="manual_bandwidth_up">Отдача, Мбит/с (необязательно)</string>
     <string name="manual_bandwidth_down">Загрузка, Мбит/с (необязательно)</string>
@@ -326,8 +325,8 @@
     <string name="about_github">GitHub</string>
     <string name="about_source_title">Открытое ядро</string>
     <string name="about_source_body">Ядро, через которое идёт ваш трафик, построено на проектах с лицензиями GPL-3.0, LGPL-3.0 и MPL-2.0. Наши изменённые исходники опубликованы, как того требуют эти лицензии.</string>
-    <string name="about_source_xray">Ядро Xray — наши правки</string>
-    <string name="about_source_lib">Библиотека ядра для Android — наши правки</string>
+    <string name="about_source_xray">Ядро Xray с нашими правками</string>
+    <string name="about_source_lib">Библиотека ядра для Android с нашими правками</string>
 
     <string name="routing_title">Маршрутизация</string>
     <string name="routing_subtitle">Выберите, какой трафик идёт через туннель</string>
@@ -389,7 +388,7 @@
     <string name="rule_unlock_title">Открепить это правило?</string>
     <string name="rule_unlock">Открепить</string>
     <string name="rule_outbound_missing">Прокси (целевой сервер отсутствует)</string>
-    <string name="rule_field_hint">Разделяйте значения запятыми. Простой домен совпадает как подстрока — example.com совпадёт и с notexample.community. Используйте domain:example.com для домена и поддоменов или full:example.com для точного совпадения. Также принимаются geosite:, keyword:, regexp:. Для IP — geoip: и CIDR. Протокол: http, tls, bittorrent.</string>
+    <string name="rule_field_hint">Разделяйте значения запятыми. Простой домен совпадает как подстрока, поэтому example.com совпадёт и с notexample.community. Используйте domain:example.com для домена и поддоменов или full:example.com для точного совпадения. Также принимаются geosite:, keyword:, regexp:. Для IP подходят geoip: и CIDR. Протокол: http, tls, bittorrent.</string>
     <string name="rule_move_up">Вверх</string>
     <string name="rule_move_down">Вниз</string>
     <string name="rule_drag_handle">Перетащите для сортировки</string>
@@ -405,7 +404,7 @@
     <string name="rule_delete_confirm_title">Удалить правило?</string>
     <string name="rule_delete_confirm_body">«%1$s» будет удалено из правил маршрутизации.</string>
     <string name="routing_preset_duplicate">Такое правило уже есть в списке</string>
-    <string name="routing_domain_strategy_hint">IPIfNonMatch резолвит домен и повторяет сопоставление по его IP, если ни одно доменное правило не совпало — именно это заставляет работать страновые IP-правила вроде geoip:ir при обычном сёрфинге. AsIs никогда не резолвит: быстрее, но IP-правила срабатывают только для подключений напрямую по IP.</string>
+    <string name="routing_domain_strategy_hint">IPIfNonMatch резолвит домен и повторяет сопоставление по его IP, если ни одно доменное правило не совпало. Именно поэтому страновые IP-правила вроде geoip:ir работают при обычном сёрфинге. AsIs никогда не резолвит: так быстрее, но IP-правила срабатывают только для подключений напрямую по IP.</string>
 
     <string name="per_app_title">Прокси по приложениям</string>
     <string name="per_app_subtitle">Выберите, какие приложения используют туннель</string>
@@ -713,8 +712,8 @@
     <string name="dns_pool_enable_sum">Автоматически выбирать самые быстрые резолверы при каждом подключении.</string>
     <string name="dns_pool_list">Пул резолверов</string>
     <string name="dns_pool_verify">Проверка HTTP/SSH</string>
-    <string name="dns_pool_verify_on">Проверяет реальный трафик через туннель — медленнее, надёжнее.</string>
-    <string name="dns_pool_verify_off">Только рукопожатие — более быстрое сканирование.</string>
+    <string name="dns_pool_verify_on">Проверяет реальный трафик через туннель. Медленнее, надёжнее.</string>
+    <string name="dns_pool_verify_off">Только рукопожатие. Быстрее.</string>
     <string name="dns_remote_group">Удалённый DNS</string>
     <string name="dns_remote_server">Удалённый DNS-сервер</string>
     <string name="dns_remote_default">По умолчанию (8.8.8.8, 1.1.1.1)</string>
@@ -736,13 +735,13 @@
     <string name="kill_switch_sum">Блокировать весь трафик при разрыве VPN, чтобы не было утечки, и переподключаться автоматически.</string>
     <string name="tor_bridges_title">Мосты</string>
     <string name="tor_bridges_browse_sum">Просмотр, пинг и выбор мостов</string>
-    <string name="tor_bridges_hint">Выберите, какие мосты использовать, или оставьте все выбранными. Пинг показывает доступность первого узла моста — прямого реле или фронтинг/брокер-эндпоинта для Snowflake и meek.</string>
+    <string name="tor_bridges_hint">Выберите, какие мосты использовать, или оставьте все выбранными. Пинг показывает доступность первого узла моста: прямого реле или фронтинг- или брокер-эндпоинта для Snowflake и meek.</string>
     <string name="tor_bridges_ping_all">Пинговать все</string>
     <string name="tor_bridges_ping">Пинг</string>
     <string name="tor_bridges_unreachable">Недоступен</string>
     <string name="tor_bridges_empty">Нет встроенных мостов для этого транспорта.</string>
     <string name="snispoof_add_title">Добавить SNI-спуфинг (root)</string>
-    <string name="snispoof_root_warn">⚠ Требуется устройство с ROOT. Функция внедряет сырые пакеты (поддельный TLS ClientHello), для этого нужен root — на телефоне без root работать не будет.</string>
+    <string name="snispoof_root_warn">Нужно устройство с root. Функция внедряет сырые пакеты (поддельный TLS ClientHello), для этого нужен root, поэтому без root она не работает.</string>
     <string name="snispoof_link">Базовая конфигурация (ссылка или полный JSON)</string>
     <string name="snispoof_fake_sni">Поддельный SNI</string>
     <string name="snispoof_clean_ip">Чистый/пограничный IP (необязательно)</string>
@@ -815,7 +814,7 @@
     <string name="ikev2_algorithms">Алгоритмы</string>
     <string name="ikev2_ike_algorithms">Алгоритмы IKEv2</string>
     <string name="ikev2_esp_algorithms">Алгоритмы ESP</string>
-    <string name="ikev2_algorithms_intro">При необходимости задайте алгоритмы вместо стандартных, через дефис — aes256-sha256-modp2048.</string>
+    <string name="ikev2_algorithms_intro">Необязательно. Задайте алгоритмы вместо стандартных через дефис, например aes256-sha256-modp2048.</string>
     <string name="ikev2_ca_auto">Выбрать автоматически</string>
     <string name="ikev2_auth_eap_tls">EAP-TLS</string>
     <string name="ikev2_username">Имя пользователя</string>
@@ -836,9 +835,9 @@
 
     <string name="personalize_tiles_title">Плитки трафика на главном</string>
     <string name="personalize_title">Персонализация</string>
-    <string name="personalize_download">Загрузка — значок и число</string>
+    <string name="personalize_download">Значок и число загрузки</string>
     <string name="personalize_download_sub">Цвет стрелки и текста скорости загрузки</string>
-    <string name="personalize_upload">Отдача — значок и число</string>
+    <string name="personalize_upload">Значок и число отдачи</string>
     <string name="personalize_upload_sub">Цвет стрелки и текста скорости отдачи</string>
     <string name="personalize_connect">Цвет кнопки подключения</string>
     <string name="personalize_connect_sub">Главная кнопка действия на главном экране</string>
@@ -878,14 +877,14 @@
     <string name="personalize_hex">Hex</string>
 
     <string name="vault_experimental_badge">Экспериментально</string>
-    <string name="vault_experimental_note">Хранилище ещё в разработке — формат может измениться, и со временем оно станет лучше.</string>
+    <string name="vault_experimental_note">Хранилище появилось недавно. Формат файла ещё может измениться.</string>
     <string name="support_title">Поддержать проект</string>
     <string name="support_subtitle">Помочь развитию проекта</string>
-    <string name="support_intro">Помогите финансировать развитие проекта — вы можете поддержать любым из способов:</string>
+    <string name="support_intro">Как поддержать проект:</string>
     <string name="support_usdt">USDT (TRC20)</string>
     <string name="support_ton">TON (Gram)</string>
     <string name="support_tron">TRON (TRX)</string>
-    <string name="support_usdt_note">Примечание: USDT находится в сети TRON, поэтому адреса USDT (TRC20) и TRON — это один и тот же кошелёк. Так и должно быть.</string>
+    <string name="support_usdt_note">USDT находится в сети TRON, поэтому адреса USDT (TRC20) и TRON совпадают.</string>
     <string name="support_copied">Адрес скопирован</string>
     <string name="action_copy">Копировать</string>
     <string name="servers_add_more">Ещё…</string>
@@ -906,12 +905,12 @@
     <string name="speedtest_phase_download">Тест загрузки…</string>
     <string name="speedtest_phase_upload">Тест отдачи…</string>
     <string name="speedtest_phase_done">Готово</string>
-    <string name="speedtest_not_connected">Нет подключения — измеряется прямое соединение. Подключите конфигурацию, чтобы протестировать туннель.</string>
+    <string name="speedtest_not_connected">Нет подключения. Измеряется прямое соединение. Подключите конфигурацию, чтобы проверить туннель.</string>
     <string name="speedtest_via_tunnel">Через туннель</string>
     <string name="speedtest_via_default_route">Через туннель (маршрут по умолчанию)</string>
     <string name="speedtest_via_direct">Прямое соединение</string>
 
-    <string name="summary_pref_hev_tunnel_always_on">Всегда включён — туннель hev соединяет системный TUN с ядром, без него режим VPN не работает.</string>
+    <string name="summary_pref_hev_tunnel_always_on">Всегда включён. Туннель hev соединяет системный TUN с ядром, без него режим VPN не работает.</string>
     <string name="update_available_title">Доступно обновление</string>
     <string name="update_whats_new">Что нового</string>
     <string name="update_action_update">Обновить</string>
@@ -928,13 +927,13 @@
     <string name="rate_title">Оценить ZedSecure</string>
     <string name="rate_summary">Поставить оценку и отзыв в Google Play</string>
     <string name="rate_prompt_title">Нравится ZedSecure?</string>
-    <string name="rate_prompt_body">Оценка в Google Play поможет другим найти приложение. Это займёт минуту.</string>
+    <string name="rate_prompt_body">Оценка в Google Play поможет другим найти приложение.</string>
     <string name="rate_action_rate">Оценить</string>
     <string name="rate_action_later">Не сейчас</string>
     <string name="rate_action_never">Больше не спрашивать</string>
-    <string name="personalize_download_tile">Загрузка — фон плитки</string>
+    <string name="personalize_download_tile">Фон плитки загрузки</string>
     <string name="personalize_download_tile_sub">Цвет прямоугольника за ними</string>
-    <string name="personalize_upload_tile">Отдача — фон плитки</string>
+    <string name="personalize_upload_tile">Фон плитки отдачи</string>
     <string name="personalize_upload_tile_sub">Цвет прямоугольника за ними</string>
     <string name="subs_ua_preset">User-Agent</string>
     <string name="subs_ua_v2rayng">v2rayNG (рекомендуется)</string>
@@ -1035,7 +1034,7 @@
     <string name="logs_share">Поделиться логами</string>
     <string name="logs_clear">Очистить логи</string>
     <string name="openconnect_edit_title">Изменить OpenConnect</string>
-    <string name="openconnect_scope_note">Правила маршрутизации, гео-блокировка, группы политик, цепочки прокси и обход локальной сети не применяются к OpenConnect — маршруты задаёт шлюз.</string>
+    <string name="openconnect_scope_note">Правила маршрутизации, гео-блокировка, группы политик, цепочки прокси и обход локальной сети не применяются к OpenConnect. Маршруты задаёт шлюз.</string>
     <string name="openconnect_sni">TLS SNI (необязательно)</string>
     <string name="openconnect_proxy">Прокси (необязательно)</string>
     <string name="openconnect_mtu">MTU (0 = авто)</string>
@@ -1050,7 +1049,7 @@
     <string name="cert_choose">Выбрать</string>
     <string name="cert_import_file">Импорт из файла…</string>
     <string name="cert_clear">Очистить</string>
-    <string name="cert_keychain_hint">Хранится в хранилище учётных данных Android. Закрытый ключ никогда его не покидает — в профиле остаётся только имя.</string>
+    <string name="cert_keychain_hint">Хранится в хранилище учётных данных Android. Закрытый ключ его не покидает, в профиле остаётся только имя.</string>
     <string name="cert_file_hint">Читается из файла. OpenConnect нужен сам сертификат, поэтому сертификат, установленный в Android, здесь не подходит.</string>
     <string name="cert_ca_file_only">Android 11 и новее не позволяет приложению установить CA-сертификат, поэтому он хранится вместе с этим профилем.</string>
     <string name="cert_error_not_credential">Этот файл не является контейнером PKCS#12. Клиентскому сертификату нужны сертификат и закрытый ключ вместе (.p12 или .pfx).</string>
@@ -1066,10 +1065,10 @@
     <string name="map_no_origin">Пока не определено</string>
     <string name="map_sea_persian_gulf">Персидский залив</string>
     <string name="map_sea_caspian">Каспийское море</string>
-    <string name="map_offline_here">Не подключено — сейчас вы видны из этого места.</string>
+    <string name="map_offline_here">Нет подключения. Сейчас вы видны отсюда.</string>
     <string name="map_you_saved">Ваше реальное местоположение · записано без VPN</string>
-    <string name="map_vpn_warning">VPN включён. Выключите его, чтобы определить ваше реальное местоположение, — пока он включён, ничего не записывается.</string>
-    <string name="map_other_vpn">На устройстве включён другой VPN — выход выше принадлежит ему.</string>
+    <string name="map_vpn_warning">VPN включён. Выключите его, чтобы определить ваше местоположение. Пока он включён, ничего не записывается.</string>
+    <string name="map_other_vpn">На устройстве включён другой VPN. Выход выше принадлежит ему.</string>
     <string name="map_locating">Определение местоположения…</string>
     <string name="map_ping">Пинг</string>
     <string name="map_server">Сервер</string>
@@ -1078,7 +1077,7 @@
 
     <string name="privacy_title">Условия и политика конфиденциальности</string>
     <string name="privacy_settings_sub">Что остаётся на устройстве, а что уходит наружу</string>
-    <string name="privacy_subtitle">Краткая и точная сводка — полный текст доступен онлайн</string>
+    <string name="privacy_subtitle">Краткое изложение. Полный текст доступен онлайн.</string>
     <string name="privacy_headline">Без аккаунта. Без нашего сервера. Без аналитики.</string>
     <string name="privacy_client_title">Клиент, а не VPN-сервис</string>
     <string name="privacy_client_body">ZedSecure подключается к серверам, подпискам и сетям, которые добавляете вы. Мы не управляем ни одним из них, и ваш трафик к нам не попадает.</string>
@@ -1087,20 +1086,20 @@
     <string name="privacy_nocollect_title">Не собирается</string>
     <string name="privacy_nocollect_body">В приложении нет библиотек аналитики, телеметрии, отчётов о сбоях, рекламы или трекинга, и нет аккаунта, по которому вас можно было бы опознать.</string>
     <string name="privacy_third_title">Дополнительные функции обращаются к третьим сторонам</string>
-    <string name="privacy_third_body">Определение местоположения, тест скорости (Cloudflare), загрузка правил маршрутизации (GitHub), проверка обновлений (страница Google Play) и выбранный вами DNS или инфраструктура Tor — каждое из этих обращений неизбежно раскрывает ваш IP-адрес.</string>
+    <string name="privacy_third_body">Определение местоположения, тест скорости (Cloudflare), загрузка правил маршрутизации (GitHub), проверка обновлений (страница Google Play) и выбранный вами DNS или инфраструктура Tor обращаются наружу, и каждое из них видит ваш IP-адрес.</string>
     <string name="privacy_perm_title">Список установленных приложений</string>
     <string name="privacy_perm_body">Прокси для отдельных приложений читает список установленных приложений только чтобы показать его вам. Чтение происходит на устройстве и никуда не передаётся; сохраняется лишь ваш выбор.</string>
     <string name="privacy_deviceid_title">Идентификатор устройства</string>
-    <string name="privacy_deviceid_body">Идентификатор в настройках — это ANDROID_ID. Приложение никогда его не отправляет: он нужен лишь для того, чтобы вы при желании могли привязать защищённую конфигурацию к своему устройству.</string>
+    <string name="privacy_deviceid_body">Идентификатор в настройках — это ANDROID_ID. Приложение никогда его не отправляет: он нужен лишь для того, чтобы вы при желании могли привязать защищённую конфигурацию к своему устройству. Серверы OpenConnect его тоже не видят: если сервер запрашивает идентификатор устройства, приложение отправляет случайный, созданный только для этого сервера.</string>
     <string name="privacy_limits_title">Честные ограничения</string>
-    <string name="privacy_limits_body">Устройство с root или скомпрометированное устройство не даёт никаких гарантий. Ваша приватность зависит и от выбранного провайдера, а VPN меняет лишь точку выхода трафика — он не делает вас анонимным.</string>
+    <string name="privacy_limits_body">Устройство с root или скомпрометированное устройство не даёт никаких гарантий. Ваша приватность зависит и от выбранного провайдера. VPN меняет лишь точку выхода трафика и не делает вас анонимным.</string>
     <string name="privacy_read_full">Читать полный текст</string>
     <string name="privacy_read_full_sub">Откроется в браузере</string>
     <string name="mtu_optimize">Оптимизировать</string>
     <string name="mtu_optimize_note">Сначала отключите VPN и запустите проверку на обычном соединении, иначе пакеты пойдут внутри туннеля и ничего не измерят.</string>
     <string name="mtu_measuring">Измерение…</string>
     <string name="mtu_result">MTU пути %1$d · рекомендуется %2$d</string>
-    <string name="mtu_probed_server">Измерено до вашего сервера (%1$s) — это тот путь, по которому идёт туннель.</string>
+    <string name="mtu_probed_server">Измерено до вашего сервера (%1$s), по тому же пути, что и туннель.</string>
     <string name="mtu_probed_public">Ваш сервер не ответил на пробы, поэтому измерен %1$s. Считайте результат оценкой для другого пути.</string>
     <string name="mtu_overhead">Вычтены накладные расходы туннеля: %1$s</string>
     <string name="mtu_unconfirmed">Границу не удалось перепроверить, результат приблизительный. Повторите в более спокойной сети.</string>
@@ -1116,7 +1115,7 @@
     <string name="connect_style_bar">Полоса</string>
     <string name="connect_style_icon">Значок</string>
     <string name="connect_style_switch">Переключатель</string>
-    <string name="connect_style_hero_note">Отдельной кнопки нет — подключает само ядро Z.</string>
+    <string name="connect_style_hero_note">Отдельной кнопки нет. Нажмите на ядро Z, чтобы подключиться.</string>
     <string name="theme_profile_title">Готовые темы</string>
     <string name="theme_profile_sub">Готовый набор цветов. Каждый цвет потом можно изменить.</string>
     <string name="theme_profile_none">По умолчанию</string>
@@ -1126,7 +1125,7 @@
     <string name="personalize_config_card_text_sub">Заголовок, значок и стрелка</string>
     <string name="openconnect_port">Порт</string>
     <string name="manual_final_mask">JSON finalmask</string>
-    <string name="subs_imported">Подписка «%1$s» добавлена — %2$d серверов</string>
+    <string name="subs_imported">Подписка «%1$s» добавлена: %2$d серверов</string>
     <string name="wg_obfuscate_title">Обфусцировать WireGuard?</string>
     <string name="wg_obfuscate_body">Импортировано обычных конфигов WireGuard: %1$d. Обфускация (AmneziaWG) скрывает рукопожатие от DPI, но работает только если сервер тоже использует AmneziaWG с теми же параметрами.</string>
     <string name="wg_obfuscate_enable">Обфусцировать</string>
@@ -1256,7 +1255,7 @@
     <string name="auto_members">Серверы</string>
     <string name="auto_history">Последние переключения</string>
     <string name="auto_how_title">Как работает «Авто»</string>
-    <string name="auto_how_body">Новые соединения идут через самый быстрый сервер группы. Если он перестаёт отвечать, затронутые соединения за секунду-две продолжаются на следующем сервере, и «Авто» остаётся на нём, пока не найдётся заметно более быстрый — поэтому ваш адрес не меняется постоянно. «Авто» использует собственные настройки маршрутизации и DNS ZedSecure, в том числе для пользовательских конфигов.</string>
+    <string name="auto_how_body">Новые соединения идут через самый быстрый сервер группы. Если он перестаёт отвечать, его соединения за секунду-две переходят на следующий сервер. «Авто» остаётся на нём, пока не найдётся заметно более быстрый, поэтому ваш адрес не меняется постоянно. «Авто» использует собственные настройки маршрутизации и DNS ZedSecure, в том числе для пользовательских конфигов.</string>
     <string name="auto_ago_now">только что</string>
     <string name="auto_ago_minutes">%1$s мин назад</string>
     <string name="auto_ago_hours">%1$s ч назад</string>
@@ -1289,7 +1288,7 @@
     <string name="title_singbox_tls_fragment">Дробить рукопожатие TLS</string>
     <string name="summary_singbox_tls_fragment">Отправляет рукопожатие частями, чтобы фильтр не распознал его целиком</string>
     <string name="title_singbox_record_fragment">Дробить записи TLS</string>
-    <string name="summary_singbox_record_fragment">Дробление внутри самого рукопожатия — против фильтров, собирающих пакеты</string>
+    <string name="summary_singbox_record_fragment">Дробление внутри самого рукопожатия, против фильтров, которые собирают пакеты</string>
     <string name="title_singbox_utls">Выглядеть как браузер (uTLS)</string>
     <string name="singbox_utls_off">Оставить настройку каждого сервера</string>
     <string name="title_singbox_uot">UDP поверх TCP</string>
@@ -1319,7 +1318,7 @@
     <string name="onb_traffic_body">Загрузка и отдача на главной: где они стоят и какого размера.</string>
     <string name="onb_tour_title">Показать краткий тур?</string>
     <string name="onb_tour_body">Короткая прогулка по приложению с указанием на реальные кнопки.</string>
-    <string name="onb_tour_note">Добавление серверов, тесты, подписки, редактирование конфигурации и где находятся настройки — около минуты.</string>
+    <string name="onb_tour_note">Добавление серверов, тесты, подписки, редактирование конфигурации и где находятся настройки. Около минуты.</string>
     <string name="onb_start_tour">Показать</string>
     <string name="onb_skip_tour">Пропустить</string>
     <string name="tour_next">Далее</string>
@@ -1329,9 +1328,9 @@
     <string name="tour_replay_subtitle">Короткая прогулка по экранам с указанием на сами кнопки.</string>
     <string name="monitor_title">Монитор</string>
     <string name="ai_title">ИИ-ассистент</string>
-    <string name="ai_subtitle">Находит причину, измеряет вашу сеть и правит настройки — с вашим ключом Gemini, Claude или ChatGPT</string>
+    <string name="ai_subtitle">Поиск причин, замеры сети и правка настроек с вашим ключом Gemini, Claude или ChatGPT</string>
     <string name="ai_enable_title">Включить ассистента</string>
-    <string name="ai_enable_sub">Выключен, пока вы его не включите. Работает на вашем ключе и вашем аккаунте — через нас ничего не проходит.</string>
+    <string name="ai_enable_sub">Выключено, пока вы его не включите. Работает на вашем ключе API и вашем аккаунте. Через нас ничего не проходит.</string>
     <string name="ai_provider">Провайдер</string>
     <string name="ai_key">Ключ API</string>
     <string name="ai_key_saved">Сохранён на этом телефоне в зашифрованном виде</string>
@@ -1410,21 +1409,21 @@
     <string name="tour_set_tunnels_title">Туннели</string>
     <string name="tour_set_tunnels_body">DNS-туннели (VayDNS и DNSTT) и их резолверы, Tor с мостами и Snowflake, а также шифр, сжатие и каналы SSH-туннеля.</string>
     <string name="tour_set_core_title">Ядро</string>
-    <string name="tour_set_core_body">Машинное отделение: адрес туннеля, MTU и DNS; входящий SOCKS, sniffing и уровень логов; мультиплексирование; фрагментация TLS; часть sing-box; как «Авто» выбирает и меняет серверы; адреса теста задержки и автоподключение.</string>
+    <string name="tour_set_core_body">Адрес туннеля, MTU и DNS; входящий SOCKS, sniffing и уровень логов; мультиплексирование; фрагментация TLS; часть sing-box; как «Авто» выбирает и меняет серверы; адреса теста задержки и автоподключение.</string>
     <string name="tour_set_tools_title">Карта и тест скорости</string>
-    <string name="tour_set_tools_body">Те же два инструмента, что и плавающие кнопки на главной — где выходит трафик и какова реальная скорость туннеля.</string>
+    <string name="tour_set_tools_body">Те же два инструмента, что и плавающие кнопки на главной: где выходит трафик и какова скорость туннеля.</string>
     <string name="tour_set_about_title">Обновления и приватность</string>
-    <string name="tour_set_about_body">Проверить новую версию, оценить приложение, прочитать, что остаётся на устройстве и что уходит, и увидеть текущую версию. Это всё приложение — пользуйтесь.</string>
+    <string name="tour_set_about_body">Проверить новую версию, оценить приложение, прочитать, что остаётся на устройстве и что уходит, и увидеть текущую версию.</string>
     <string name="tour_core_title">Это кнопка подключения</string>
     <string name="tour_core_body">Нажмите на ядро, чтобы подключиться, и ещё раз — чтобы отключиться. Во время подключения то же нажатие отменяет его.</string>
     <string name="tour_config_title">Текущий сервер</string>
     <string name="tour_config_body">Показывает активный сервер. Нажмите, чтобы сразу перейти к списку и выбрать другой.</string>
     <string name="tour_traffic_title">Скорость в реальном времени</string>
-    <string name="tour_traffic_body">Текущие загрузка и отдача, а под ними — итог за сессию. Размер и место вы задаёте сами.</string>
+    <string name="tour_traffic_body">Текущие загрузка и отдача, под ними итог за сессию. Их размер и место можно изменить.</string>
     <string name="tour_tools_title">Карта и тест скорости</string>
     <string name="tour_tools_body">Посмотрите, из какой страны вы выходите, и измерьте реальную скорость туннеля. Эти две кнопки можно перетаскивать.</string>
     <string name="tour_servers_tab_title">Ваши серверы</string>
-    <string name="tour_servers_tab_body">Всё о серверах — на этой вкладке. Перейдём туда.</string>
+    <string name="tour_servers_tab_body">Всё о серверах находится на этой вкладке.</string>
     <string name="tour_add_title">Добавить сервер</string>
     <string name="tour_add_body">Вставьте ссылку, отсканируйте QR, откройте файл (.ovpn, .json), добавьте вручную или настройте Psiphon, Tor, DNS-туннель, OpenConnect и другое.</string>
     <string name="tour_subs_title">Подписки</string>
@@ -1434,11 +1433,11 @@
     <string name="tour_groups_title">Группы</string>
     <string name="tour_groups_body">По вкладке на каждую подписку плюс ваши собственные группы. Между ними можно перелистывать свайпом.</string>
     <string name="tour_card_title">Сервер</string>
-    <string name="tour_card_body">Нажмите, чтобы выбрать. Удерживайте и тащите, чтобы переставить. Кнопка ⋮ на самой карточке — всё для этого сервера: изменить, переименовать, поделиться ссылкой или QR-кодом, перенести в группу, проверить, удалить.</string>
+    <string name="tour_card_body">Нажмите, чтобы выбрать. Удерживайте и тащите, чтобы переставить. Кнопка ⋮ на карточке содержит всё для этого сервера: изменить, переименовать, поделиться ссылкой или QR-кодом, перенести в группу, проверить, удалить.</string>
     <string name="tour_more_title">Действия для всего списка</string>
     <string name="tour_more_body">Обновить все подписки, отсортировать по результатам проверки, удалить дубликаты, удалить не прошедшие проверку, выгрузить все или очистить список.</string>
     <string name="tour_settings_title">Настройки</string>
-    <string name="tour_settings_body">Всё остальное — в этой вкладке. Пройдёмся по ней.</string>
+    <string name="tour_settings_body">Всё остальное находится на этой вкладке.</string>
     <string name="admin_password_title">Пароль администратора</string>
     <string name="admin_password_body">Режиму TUN и OpenConnect нужны права администратора. Введите пароль, который вы используете для sudo. Он запрашивается один раз за запуск ZedSecure, передаётся только sudo и не сохраняется.</string>
     <string name="admin_password_label">Пароль</string>
@@ -1458,7 +1457,6 @@
     <string name="update_check_summary_github">Искать новую версию на GitHub</string>
     <string name="rate_title_github">ZedSecure на GitHub</string>
     <string name="rate_summary_github">Открыть страницу проекта: поставить звезду, сообщить о проблеме или посмотреть код</string>
-    <string name="settings_hero_tagline">Сделайте по-своему</string>
     <string name="settings_group_personal">Персонализация</string>
     <string name="settings_group_tools">Инструменты</string>
     <string name="settings_group_colors">Цвета</string>
@@ -1717,7 +1715,7 @@
     <string name="onb_region_change">Правила страны</string>
     <string name="onb_region_change_sum">Снова выбрать страну и пересобрать правила маршрутизации</string>
     <string name="onb_rules_title">Правила трафика</string>
-    <string name="onb_rules_body">Собраны для вашей страны. Любое правило можно изменить в Настройки → Маршрутизация.</string>
+    <string name="onb_rules_body">Правила для вашей страны. Любое правило можно изменить в Настройки → Маршрутизация.</string>
     <string name="onb_rules_apply">Заменить текущие правила</string>
     <string name="onb_rules_apply_sum">Если выключено, ваши правила останутся как есть</string>
     <string name="onb_rules_proxy_all">Всё через туннель</string>
@@ -1731,7 +1729,7 @@
     <string name="onb_rules_torrent">BitTorrent напрямую</string>
     <string name="onb_rules_torrent_sum">Торрент-трафик не пойдёт через ваш сервер</string>
     <string name="onb_rules_preview">Правил: %1$d</string>
-    <string name="onb_look_title">Под себя</string>
+    <string name="onb_look_title">Внешний вид</string>
     <string name="onb_look_body">Тема, цвета и кнопка подключения. Всё можно изменить позже.</string>
     <string name="onb_ready_title">Всё готово</string>
     <string name="onb_ready_rules">Готово правил маршрутизации: %1$d</string>

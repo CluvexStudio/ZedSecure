@@ -1,5 +1,4 @@
 <resources>
-    <string name="brand_tagline">خصوصی. سریع. مالِ خودت.</string>
 
     <string name="nav_home">خانه</string>
     <string name="nav_servers">سرورها</string>
@@ -541,8 +540,8 @@
     <string name="dns_pool_enable_sum">در هر اتصال خودکار سریع‌ترین رزالورها را انتخاب کن.</string>
     <string name="dns_pool_list">استخر رزالور</string>
     <string name="dns_pool_verify">تأیید HTTP/SSH</string>
-    <string name="dns_pool_verify_on">ترافیک واقعی را از تونل تأیید می‌کند — کندتر، مطمئن‌تر.</string>
-    <string name="dns_pool_verify_off">فقط handshake — اسکن سریع‌تر.</string>
+    <string name="dns_pool_verify_on">ترافیک واقعی را از تونل بررسی می‌کند. کندتر، مطمئن‌تر.</string>
+    <string name="dns_pool_verify_off">فقط handshake. اسکن سریع‌تر.</string>
     <string name="dns_remote_group">DNS راه دور</string>
     <string name="dns_remote_server">سرور DNS راه دور</string>
     <string name="dns_remote_default">پیش‌فرض (8.8.8.8، 1.1.1.1)</string>
@@ -570,7 +569,7 @@
     <string name="tor_bridges_unreachable">در دسترس نیست</string>
     <string name="tor_bridges_empty">برای این ترنسپورت پل داخلی‌ای نیست.</string>
     <string name="snispoof_add_title">افزودن SNI spoof (روت)</string>
-    <string name="snispoof_root_warn">⚠ به گوشیِ روت‌شده نیاز دارد. این روش پکت خام تزریق می‌کند (ClientHello جعلی) که روت لازم دارد — روی گوشی بدون روت کار نمی‌کند.</string>
+    <string name="snispoof_root_warn">به گوشیِ روت‌شده نیاز دارد. این روش پکت خام تزریق می‌کند (ClientHello جعلی) که روت لازم دارد و روی گوشی بدون روت کار نمی‌کند.</string>
     <string name="snispoof_link">لینک زیرین (VLESS / Trojan)</string>
     <string name="snispoof_fake_sni">SNI جعلی</string>
     <string name="snispoof_clean_ip">IP تمیز/edge (اختیاری)</string>
@@ -607,7 +606,7 @@
     <string name="widget_description">اتصال یا قطع، همراه با وضعیت و سرعت زنده.</string>
     <string name="widget_no_server">سروری انتخاب نشده</string>
     <string name="chain_member_missing">اعضای گم‌شدهٔ زنجیره: %1$s</string>
-    <string name="chain_udp_hop_unsupported">%1$s نمی‌تواند بعد از %2$s در زنجیره باشد — به UDP نیاز دارد</string>
+    <string name="chain_udp_hop_unsupported">%1$s نمی‌تواند بعد از %2$s در زنجیره باشد، چون به UDP نیاز دارد</string>
     <string name="chain_serverless_not_first">کانفیگ سرورلس فقط می‌تواند حلقهٔ اول زنجیره باشد</string>
     <string name="chain_serverless_no_server">بعد از کانفیگ سرورلس یک سرور اضافه کنید</string>
     <string name="chain_serverless_no_direct">کانفیگ سرورلس خروجی مستقیمی برای رسیدن به سرور بعدی ندارد</string>
@@ -621,7 +620,7 @@
     <string name="masterdns_failed">تونل MasterDNS بالا نیامد</string>
     <string name="masterdns_failed_reason">تونل MasterDNS بالا نیامد: %1$s</string>
     <string name="masterdns_no_resolver">هیچ‌یک از %1$d ریزالور در تست قبول نشد. یا روی این شبکه مسدودند، یا دامنه یا کلید با سرور یکی نیست.</string>
-    <string name="masterdns_session_refused">%1$d ریزالور کار می‌کنند، اما سرور نشست را نپذیرفت (%2$s). کلید و روش رمزنگاری را بررسی کنید — یا سرور خاموش است.</string>
+    <string name="masterdns_session_refused">%1$d ریزالور کار می‌کنند، اما سرور نشست را نپذیرفت (%2$s). کلید و روش رمزنگاری را بررسی کنید، یا شاید سرور خاموش است.</string>
     <string name="masterdns_stalled">زمان تمام شد و تست ریزالورها هنوز ادامه داشت (%1$d از %2$d بررسی شد، %3$d قابل‌استفاده). فهرست ریزالورها را کوتاه‌تر کنید یا استخر DNS را روشن کنید.</string>
     <string name="ikev2_requires_ipsec">این دستگاه از VPN نوع IKEv2/IPsec پشتیبانی نمی‌کند</string>
     <string name="ikev2_vpn_manager_unavailable">سرویس VPN سیستم در دسترس نیست</string>
@@ -650,11 +649,11 @@
     <string name="oc_cert_remember">دیگر برای این سرور نپرس</string>
     <string name="dns_tunnel_unreachable">تونل DNS بالا آمد ولی هیچ ترافیکی رد نشد. رزولور یا نوع انتقال دیگری را امتحان کنید.</string>
     <string name="snispoof_no_traffic">‏SNI spoof بالا آمد ولی هیچ ترافیکی رد نشد. SNI جعلی و آی‌پی تمیز را بررسی کنید.</string>
-    <string name="snispoof_no_ack">سرور لبه بستهٔ جعلی را تأیید نکرد و همهٔ اتصال‌ها ریست شدند. این شبکه یا این IP تمیز اجازهٔ این روش را نمی‌دهد — یک IP تمیز دیگر را امتحان کن.</string>
+    <string name="snispoof_no_ack">سرور لبه بستهٔ جعلی را تأیید نکرد و همهٔ اتصال‌ها ریست شدند. این شبکه یا این IP تمیز اجازهٔ این روش را نمی‌دهد. یک IP تمیز دیگر را امتحان کن.</string>
     <string name="qr_scan_hint">دوربین را روی کد QR بگیرید</string>
-    <string name="qr_scan_chunk_progress">بخش %1$d از %2$d — برای بقیه ثابت نگه دارید</string>
+    <string name="qr_scan_chunk_progress">بخش %1$d از %2$d. برای بقیه ثابت نگه دارید.</string>
     <string name="tile_label">زدسکیور</string>
-    <string name="switch_server_timeout">تعویض سرور انجام نشد — اتصال قبلی قطع نشد.</string>
+    <string name="switch_server_timeout">تعویض سرور انجام نشد. اتصال قبلی قطع نشد.</string>
     <string name="engine_failed_with_reason">%1$s: %2$s</string>
     <string name="engine_failed_ssh">اتصال SSH ناموفق بود</string>
     <string name="engine_failed_dnstunnel">تونل DNS راه نیفتاد</string>

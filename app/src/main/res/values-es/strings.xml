@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ZedSecure</string>
-    <string name="brand_tagline">Privado. Rápido. Tuyo.</string>
     <string name="nav_home">Inicio</string>
     <string name="nav_servers">Servidores</string>
     <string name="servers_count">%1$d servidores</string>
@@ -513,8 +512,8 @@
     <string name="dns_pool_enable_sum">Elige automáticamente los resolvedores más rápidos en cada conexión.</string>
     <string name="dns_pool_list">Pool de resolvedores</string>
     <string name="dns_pool_verify">Verificación HTTP/SSH</string>
-    <string name="dns_pool_verify_on">Verifica tráfico real a través del túnel — más lento, más confiable.</string>
-    <string name="dns_pool_verify_off">Solo la negociación — escaneo más rápido.</string>
+    <string name="dns_pool_verify_on">Verifica tráfico real a través del túnel. Más lento, más confiable.</string>
+    <string name="dns_pool_verify_off">Solo la negociación. Escaneo más rápido.</string>
     <string name="dns_remote_group">DNS remoto</string>
     <string name="dns_remote_server">Servidor DNS remoto</string>
     <string name="dns_remote_default">Predeterminado (8.8.8.8, 1.1.1.1)</string>
@@ -542,7 +541,7 @@
     <string name="tor_bridges_unreachable">Inaccesible</string>
     <string name="tor_bridges_empty">No hay puentes incluidos para este transporte.</string>
     <string name="snispoof_add_title">Añadir suplantación de SNI (root)</string>
-    <string name="snispoof_root_warn">⚠ Requiere un dispositivo con ROOT. Inyecta paquetes en bruto (ClientHello TLS falso), lo que necesita root — no funcionará en un teléfono sin root.</string>
+    <string name="snispoof_root_warn">Requiere un dispositivo con root. Inyecta paquetes en bruto (un TLS ClientHello falso), lo que necesita root, así que no funciona en un teléfono sin root.</string>
     <string name="snispoof_link">Enlace base (VLESS / Trojan)</string>
     <string name="snispoof_fake_sni">SNI falso</string>
     <string name="snispoof_clean_ip">IP limpia/edge (opcional)</string>
@@ -577,7 +576,7 @@
     <string name="widget_description">Conecta o desconecta, con estado y velocidad en vivo.</string>
     <string name="widget_no_server">Ningún servidor seleccionado</string>
     <string name="chain_member_missing">Falta un elemento de la cadena de proxy: %1$s</string>
-    <string name="chain_udp_hop_unsupported">%1$s no puede ir después de %2$s en una cadena — necesita UDP</string>
+    <string name="chain_udp_hop_unsupported">%1$s no puede ir después de %2$s en una cadena porque necesita UDP</string>
     <string name="chain_serverless_not_first">Una configuración sin servidor solo puede ser el primer eslabón de una cadena</string>
     <string name="chain_serverless_no_server">Añade un servidor después de la configuración sin servidor</string>
     <string name="chain_serverless_no_direct">La configuración sin servidor no tiene una salida directa para llegar al siguiente servidor</string>
@@ -591,7 +590,7 @@
     <string name="masterdns_failed">No se pudo establecer el túnel MasterDNS</string>
     <string name="masterdns_failed_reason">No se pudo establecer el túnel MasterDNS: %1$s</string>
     <string name="masterdns_no_resolver">Ninguno de los %1$d resolvedores pasó la prueba. Están bloqueados en esta red, o el dominio o la clave no coinciden con el servidor.</string>
-    <string name="masterdns_session_refused">%1$d resolvedores funcionan, pero el servidor no aceptó una sesión (%2$s). Revisa la clave y el método de cifrado — o el servidor está caído.</string>
+    <string name="masterdns_session_refused">%1$d resolvedores funcionan, pero el servidor no aceptó una sesión (%2$s). Revisa la clave y el método de cifrado, o puede que el servidor esté caído.</string>
     <string name="masterdns_stalled">Se agotó el tiempo mientras se probaban los resolvedores (%1$d de %2$d revisados, %3$d utilizables). Usa una lista de resolvedores más corta o activa el conjunto de DNS.</string>
     <string name="ikev2_requires_ipsec">Este dispositivo no admite VPN IKEv2/IPsec</string>
     <string name="ikev2_vpn_manager_unavailable">El servicio de VPN del sistema no está disponible</string>
@@ -620,11 +619,11 @@
     <string name="oc_cert_remember">No volver a preguntar para este servidor</string>
     <string name="dns_tunnel_unreachable">El túnel DNS se inició, pero no pasó tráfico. Prueba otro resolvedor o transporte.</string>
     <string name="snispoof_no_traffic">La suplantación de SNI se inició, pero no pasó tráfico. Revisa el SNI falso y la IP limpia.</string>
-    <string name="snispoof_no_ack">El servidor edge nunca confirmó el paquete falso, así que se reiniciaron todas las conexiones. Esta red o esta IP limpia no permite la suplantación — prueba otra IP limpia.</string>
+    <string name="snispoof_no_ack">El servidor edge nunca confirmó el paquete falso, así que se reiniciaron todas las conexiones. Esta red o esta IP limpia no permite la suplantación. Prueba otra IP limpia.</string>
     <string name="qr_scan_hint">Apunta la cámara a un código QR</string>
-    <string name="qr_scan_chunk_progress">Parte %1$d de %2$d — mantén la cámara quieta para leer el resto</string>
+    <string name="qr_scan_chunk_progress">Parte %1$d de %2$d. Mantén la cámara quieta para leer el resto.</string>
     <string name="tile_label">ZedSecure VPN</string>
-    <string name="switch_server_timeout">No se pudo cambiar de servidor — la conexión anterior no se detuvo.</string>
+    <string name="switch_server_timeout">No se pudo cambiar de servidor. La conexión anterior no se detuvo.</string>
     <string name="engine_failed_with_reason">%1$s: %2$s</string>
     <string name="engine_failed_ssh">No se pudo conectar por SSH</string>
     <string name="engine_failed_dnstunnel">No se pudo iniciar el túnel DNS</string>

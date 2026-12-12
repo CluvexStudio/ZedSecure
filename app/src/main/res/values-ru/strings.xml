@@ -1,5 +1,4 @@
 <resources>
-    <string name="brand_tagline">Приватно. Быстро. Ваше.</string>
 
     <string name="nav_home">Главная</string>
     <string name="nav_servers">Серверы</string>
@@ -67,7 +66,7 @@
     <string name="tor_added">Tor добавлен</string>
     <string name="ssh_add_title">Добавить SSH-туннель</string>
     <string name="snispoof_add_title">Добавить SNI-спуфинг (root)</string>
-    <string name="snispoof_root_warn">⚠ Требуется устройство с root. Функция внедряет сырые пакеты (поддельный TLS ClientHello), для этого нужен root — на телефоне без root работать не будет.</string>
+    <string name="snispoof_root_warn">Нужно устройство с root. Функция внедряет сырые пакеты (поддельный TLS ClientHello), для этого нужен root, поэтому без root она не работает.</string>
     <string name="subs_add">Добавить подписку</string>
 
     <string name="logs_title">Журнал</string>
@@ -95,7 +94,7 @@
     <string name="widget_description">Подключение и отключение, с живым статусом и скоростью.</string>
     <string name="widget_no_server">Сервер не выбран</string>
     <string name="chain_member_missing">В цепочке отсутствуют: %1$s</string>
-    <string name="chain_udp_hop_unsupported">%1$s не может идти после %2$s в цепочке — нужен UDP</string>
+    <string name="chain_udp_hop_unsupported">%1$s не может идти после %2$s в цепочке: нужен UDP</string>
     <string name="chain_serverless_not_first">Безсерверный конфиг может быть только первым звеном цепочки</string>
     <string name="chain_serverless_no_server">Добавьте сервер после безсерверного конфига</string>
     <string name="chain_serverless_no_direct">У безсерверного конфига нет прямого выхода для подключения к следующему серверу</string>
@@ -109,7 +108,7 @@
     <string name="masterdns_failed">Туннель MasterDNS не поднялся</string>
     <string name="masterdns_failed_reason">Туннель MasterDNS не поднялся: %1$s</string>
     <string name="masterdns_no_resolver">Ни один из %1$d резолверов не прошёл проверку. Они заблокированы в этой сети, либо домен или ключ не совпадают с сервером.</string>
-    <string name="masterdns_session_refused">Резолверы работают (%1$d), но сервер не принял сессию (%2$s). Проверьте ключ и метод шифрования — или сервер недоступен.</string>
+    <string name="masterdns_session_refused">Резолверы работают (%1$d), но сервер не принял сессию (%2$s). Проверьте ключ и метод шифрования, или сервер недоступен.</string>
     <string name="masterdns_stalled">Время вышло, а резолверы ещё проверялись (проверено %1$d из %2$d, рабочих %3$d). Сократите список резолверов или включите пул DNS.</string>
     <string name="ikev2_requires_ipsec">Это устройство не поддерживает VPN IKEv2/IPsec</string>
     <string name="ikev2_vpn_manager_unavailable">Системная служба VPN недоступна</string>
@@ -138,11 +137,11 @@
     <string name="oc_cert_remember">Больше не спрашивать для этого сервера</string>
     <string name="dns_tunnel_unreachable">DNS-туннель запустился, но трафик не пошёл. Попробуйте другой резолвер или транспорт.</string>
     <string name="snispoof_no_traffic">SNI spoof запустился, но трафик не пошёл. Проверьте фейковый SNI и чистый IP.</string>
-    <string name="snispoof_no_ack">Пограничный сервер не подтвердил поддельный пакет, и все соединения сбрасывались. Эта сеть или этот clean IP не подходят — попробуйте другой clean IP.</string>
+    <string name="snispoof_no_ack">Пограничный сервер не подтвердил поддельный пакет, и все соединения сбрасывались. Эта сеть или этот clean IP не подходят. Попробуйте другой clean IP.</string>
     <string name="qr_scan_hint">Наведите камеру на QR-код</string>
-    <string name="qr_scan_chunk_progress">Часть %1$d из %2$d — держите камеру ровно</string>
+    <string name="qr_scan_chunk_progress">Часть %1$d из %2$d. Держите камеру ровно.</string>
     <string name="tile_label">ZedSecure VPN</string>
-    <string name="switch_server_timeout">Не удалось сменить сервер — предыдущее подключение не остановилось.</string>
+    <string name="switch_server_timeout">Не удалось сменить сервер: предыдущее подключение не остановилось.</string>
     <string name="engine_failed_with_reason">%1$s: %2$s</string>
     <string name="engine_failed_ssh">Не удалось подключиться по SSH</string>
     <string name="engine_failed_dnstunnel">DNS-туннель не запустился</string>

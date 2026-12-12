@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">ZedSecure</string>
-    <string name="brand_tagline">Private. Fast. Yours.</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_servers">Servers</string>
@@ -549,8 +548,8 @@
     <string name="dns_pool_enable_sum">Auto-pick the fastest resolvers on each connect.</string>
     <string name="dns_pool_list">Resolver pool</string>
     <string name="dns_pool_verify">HTTP/SSH verification</string>
-    <string name="dns_pool_verify_on">Verifies real traffic through the tunnel — slower, more reliable.</string>
-    <string name="dns_pool_verify_off">Handshake-only — faster scan.</string>
+    <string name="dns_pool_verify_on">Checks real traffic through the tunnel. Slower, more reliable.</string>
+    <string name="dns_pool_verify_off">Handshake only. Faster scan.</string>
     <string name="dns_remote_group">Remote DNS</string>
     <string name="dns_remote_server">Remote DNS server</string>
     <string name="dns_remote_default">Default (8.8.8.8, 1.1.1.1)</string>
@@ -578,7 +577,7 @@
     <string name="tor_bridges_unreachable">Unreachable</string>
     <string name="tor_bridges_empty">No bundled bridges for this transport.</string>
     <string name="snispoof_add_title">Add SNI spoof (root)</string>
-    <string name="snispoof_root_warn">⚠ Requires a ROOTED device. This injects raw packets (fake TLS ClientHello), which needs root — it will not work on an unrooted phone.</string>
+    <string name="snispoof_root_warn">Requires a rooted device. It injects raw packets (a fake TLS ClientHello), which needs root, so it does not work on an unrooted phone.</string>
     <string name="snispoof_link">Underlying link (VLESS / Trojan)</string>
     <string name="snispoof_fake_sni">Fake SNI</string>
     <string name="snispoof_clean_ip">Clean/edge IP (optional)</string>
@@ -617,7 +616,7 @@
 
     <string name="widget_preview_server" translatable="false">Frankfurt · DE</string>
     <string name="chain_member_missing">Proxy chain is missing: %1$s</string>
-    <string name="chain_udp_hop_unsupported">%1$s cannot follow %2$s in a chain — it needs UDP</string>
+    <string name="chain_udp_hop_unsupported">%1$s cannot follow %2$s in a chain because it needs UDP</string>
     <string name="chain_serverless_not_first">A serverless config can only be the first link of a chain</string>
     <string name="chain_serverless_no_server">Add a server after the serverless config</string>
     <string name="chain_serverless_no_direct">The serverless config has no direct outbound to reach the next server through</string>
@@ -631,7 +630,7 @@
     <string name="masterdns_failed">MasterDNS tunnel did not come up</string>
     <string name="masterdns_failed_reason">MasterDNS tunnel did not come up: %1$s</string>
     <string name="masterdns_no_resolver">None of the %1$d resolvers passed the test. They are blocked on this network, or the domain or key does not match the server.</string>
-    <string name="masterdns_session_refused">%1$d resolvers work, but the server did not accept a session (%2$s). Check the key and encryption method — or the server is down.</string>
+    <string name="masterdns_session_refused">%1$d resolvers work, but the server did not accept a session (%2$s). Check the key and encryption method, or the server may be down.</string>
     <string name="masterdns_stalled">Time ran out while resolvers were still being tested (%1$d of %2$d checked, %3$d usable). Use a shorter resolver list, or turn on the DNS pool.</string>
     <string name="ikev2_requires_ipsec">This device does not support IKEv2/IPsec VPNs</string>
     <string name="ikev2_vpn_manager_unavailable">The system VPN service is unavailable</string>
@@ -660,11 +659,11 @@
     <string name="oc_cert_remember">Don\'t ask again for this server</string>
     <string name="dns_tunnel_unreachable">DNS tunnel started but no traffic got through. Try another resolver or transport.</string>
     <string name="snispoof_no_traffic">SNI spoof came up but no traffic got through. Check the fake SNI and the clean IP.</string>
-    <string name="snispoof_no_ack">The edge never acknowledged the fake packet, so every connection was reset. This network or this clean IP does not allow the spoof — try a different clean IP.</string>
+    <string name="snispoof_no_ack">The edge never acknowledged the fake packet, so every connection was reset. This network or this clean IP does not allow the spoof. Try a different clean IP.</string>
     <string name="qr_scan_hint">Point the camera at a QR code</string>
-    <string name="qr_scan_chunk_progress">Part %1$d of %2$d — hold still for the rest</string>
+    <string name="qr_scan_chunk_progress">Part %1$d of %2$d. Hold still for the rest.</string>
     <string name="tile_label">ZedSecure VPN</string>
-    <string name="switch_server_timeout">Could not switch server — the previous connection did not stop.</string>
+    <string name="switch_server_timeout">Could not switch server. The previous connection did not stop.</string>
     <string name="engine_failed_with_reason">%1$s: %2$s</string>
     <string name="engine_failed_ssh">SSH failed to connect</string>
     <string name="engine_failed_dnstunnel">DNS tunnel failed to start</string>

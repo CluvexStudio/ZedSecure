@@ -1,5 +1,4 @@
 <resources>
-    <string name="brand_tagline">私密。快速。属于你。</string>
 
     <string name="nav_home">主页</string>
     <string name="nav_servers">服务器</string>
@@ -67,7 +66,7 @@
     <string name="tor_added">已添加 Tor</string>
     <string name="ssh_add_title">添加 SSH 隧道</string>
     <string name="snispoof_add_title">添加 SNI 伪装 (需 Root)</string>
-    <string name="snispoof_root_warn">⚠ 需要已 Root 的设备。此功能注入原始数据包（伪造 TLS ClientHello），必须 Root，未 Root 的手机无法使用。</string>
+    <string name="snispoof_root_warn">需要已 Root 的设备。此功能注入原始数据包（伪造 TLS ClientHello），必须 Root，未 Root 的手机无法使用。</string>
     <string name="subs_add">添加订阅</string>
 
     <string name="logs_title">日志</string>
@@ -95,7 +94,7 @@
     <string name="widget_description">连接或断开，并显示实时状态和速度。</string>
     <string name="widget_no_server">未选择服务器</string>
     <string name="chain_member_missing">代理链缺少：%1$s</string>
-    <string name="chain_udp_hop_unsupported">%1$s 不能排在 %2$s 之后 — 它需要 UDP</string>
+    <string name="chain_udp_hop_unsupported">%1$s 需要 UDP，不能排在 %2$s 之后</string>
     <string name="chain_serverless_not_first">无服务器配置只能作为链的第一环</string>
     <string name="chain_serverless_no_server">请在无服务器配置后添加一个服务器</string>
     <string name="chain_serverless_no_direct">该无服务器配置没有可用于连接下一个服务器的直连出站</string>
@@ -140,9 +139,9 @@
     <string name="snispoof_no_traffic">SNI spoof 已启动但没有流量通过。请检查伪造 SNI 和干净 IP。</string>
     <string name="snispoof_no_ack">边缘服务器未确认伪造数据包，连接全部被重置。此网络或此 Clean IP 不支持该方式，请更换 Clean IP。</string>
     <string name="qr_scan_hint">将摄像头对准二维码</string>
-    <string name="qr_scan_chunk_progress">第 %1$d / %2$d 部分 — 请保持稳定</string>
+    <string name="qr_scan_chunk_progress">第 %1$d / %2$d 部分，请保持稳定</string>
     <string name="tile_label">ZedSecure VPN</string>
-    <string name="switch_server_timeout">无法切换服务器——上一个连接未停止。</string>
+    <string name="switch_server_timeout">无法切换服务器，上一个连接未停止。</string>
     <string name="engine_failed_with_reason">%1$s：%2$s</string>
     <string name="engine_failed_ssh">SSH 连接失败</string>
     <string name="engine_failed_dnstunnel">DNS 隧道启动失败</string>

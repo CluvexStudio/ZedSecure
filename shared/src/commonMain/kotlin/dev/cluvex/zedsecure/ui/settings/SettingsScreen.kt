@@ -384,7 +384,6 @@ private fun RootPage(
     ) {
         SettingsHero(
             title = stringResource(Res.string.settings_title),
-            tagline = stringResource(Res.string.settings_hero_tagline),
             reduceMotion = settings.reduceMotion,
         )
 

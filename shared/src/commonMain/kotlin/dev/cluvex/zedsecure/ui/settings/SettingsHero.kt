@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,7 +65,6 @@ private val HeroShapes = listOf(
 @Composable
 fun SettingsHero(
     title: String,
-    tagline: String,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -98,12 +96,6 @@ fun SettingsHero(
                     title,
                     style = MaterialTheme.typography.displayMediumEmphasized,
                     color = cs.onSurface,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    tagline,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = cs.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(12.dp))

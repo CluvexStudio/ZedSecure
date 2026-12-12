@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ZedSecure</string>
-    <string name="brand_tagline">私密。快速。属于你。</string>
 
     <string name="nav_home">主页</string>
     <string name="nav_servers">服务器</string>
@@ -285,7 +284,7 @@
     <string name="manual_pinned_cert">固定证书 SHA-256 (可选)</string>
     <string name="manual_ech">ECH 配置列表 (可选)</string>
     <string name="manual_allow_insecure">允许不安全连接 (跳过证书校验)</string>
-    <string name="manual_allow_insecure_needs_sni">本内核的“允许不安全”无法跳过证书校验——它只是改用 SNI 而非地址来校验证书。请填写 SNI，或把证书的 SHA-256 粘贴到固定证书字段；自签名证书只能通过固定证书来信任。</string>
+    <string name="manual_allow_insecure_needs_sni">本内核的“允许不安全”无法跳过证书校验，只是改用 SNI 而非地址来校验证书。请填写 SNI，或把证书的 SHA-256 粘贴到固定证书字段。自签名证书只能通过固定证书来信任。</string>
     <string name="manual_spider_x">spiderX (可选)</string>
     <string name="manual_bandwidth_up">上行 Mbps (可选)</string>
     <string name="manual_bandwidth_down">下行 Mbps (可选)</string>
@@ -326,8 +325,8 @@
     <string name="about_github">GitHub</string>
     <string name="about_source_title">开源核心</string>
     <string name="about_source_body">承载流量的核心基于采用 GPL-3.0、LGPL-3.0 和 MPL-2.0 许可的开源项目构建。我们已按这些许可的要求公开了修改后的源代码。</string>
-    <string name="about_source_xray">Xray 核心 — 我们的修改</string>
-    <string name="about_source_lib">Android 核心库 — 我们的修改</string>
+    <string name="about_source_xray">Xray 核心（含我们的修改）</string>
+    <string name="about_source_lib">Android 核心库（含我们的修改）</string>
 
     <string name="routing_title">路由</string>
     <string name="routing_subtitle">选择哪些流量经过隧道</string>
@@ -389,7 +388,7 @@
     <string name="rule_unlock_title">解锁此规则？</string>
     <string name="rule_unlock">解锁</string>
     <string name="rule_outbound_missing">代理（目标服务器已不存在）</string>
-    <string name="rule_field_hint">多个值用逗号分隔。裸域名按子串匹配——example.com 也会匹配 notexample.community。用 domain:example.com 匹配该域名及其子域，用 full:example.com 精确匹配。也支持 geosite:、keyword:、regexp:。IP 支持 geoip: 和 CIDR。协议：http、tls、bittorrent。</string>
+    <string name="rule_field_hint">多个值用逗号分隔。裸域名按子串匹配，所以 example.com 也会匹配 notexample.community。用 domain:example.com 匹配该域名及其子域，用 full:example.com 精确匹配。也支持 geosite:、keyword:、regexp:。IP 支持 geoip: 和 CIDR。协议：http、tls、bittorrent。</string>
     <string name="rule_move_up">上移</string>
     <string name="rule_move_down">下移</string>
     <string name="rule_drag_handle">拖动排序</string>
@@ -405,7 +404,7 @@
     <string name="rule_delete_confirm_title">删除规则？</string>
     <string name="rule_delete_confirm_body">“%1$s”将从你的路由规则中移除。</string>
     <string name="routing_preset_duplicate">该规则已在列表中</string>
-    <string name="routing_domain_strategy_hint">IPIfNonMatch 在没有域名规则命中时会解析域名并用其 IP 重新匹配——正是它让 geoip:ir 这类国家 IP 规则在日常浏览中生效。AsIs 从不解析，速度更快，但 IP 规则只对直接连 IP 的连接有效。</string>
+    <string name="routing_domain_strategy_hint">IPIfNonMatch 在没有域名规则命中时会解析域名并用其 IP 重新匹配，这样 geoip:ir 这类国家 IP 规则才能在日常浏览中生效。AsIs 从不解析，速度更快，但 IP 规则只对直接连 IP 的连接有效。</string>
 
     <string name="per_app_title">分应用代理</string>
     <string name="per_app_subtitle">选择哪些应用使用隧道</string>
@@ -713,8 +712,8 @@
     <string name="dns_pool_enable_sum">每次连接时自动选用最快的解析器。</string>
     <string name="dns_pool_list">解析器池</string>
     <string name="dns_pool_verify">HTTP/SSH 验证</string>
-    <string name="dns_pool_verify_on">通过隧道验证真实流量 — 更慢，更可靠。</string>
-    <string name="dns_pool_verify_off">仅握手 — 扫描更快。</string>
+    <string name="dns_pool_verify_on">通过隧道验证真实流量，更慢但更可靠。</string>
+    <string name="dns_pool_verify_off">仅握手，扫描更快。</string>
     <string name="dns_remote_group">远程 DNS</string>
     <string name="dns_remote_server">远程 DNS 服务器</string>
     <string name="dns_remote_default">默认 (8.8.8.8, 1.1.1.1)</string>
@@ -736,13 +735,13 @@
     <string name="kill_switch_sum">VPN 断开时阻断所有流量，防止泄露，并自动重新连接。</string>
     <string name="tor_bridges_title">网桥</string>
     <string name="tor_bridges_browse_sum">浏览、测延迟并选择网桥</string>
-    <string name="tor_bridges_hint">选择要使用的网桥，或保持全部选中。延迟显示每个网桥第一跳的可达性 — 直连中继，或 Snowflake、meek 的前置/代理端点。</string>
+    <string name="tor_bridges_hint">选择要使用的网桥，或保持全部选中。延迟显示每个网桥第一跳的可达性：直连中继，或 Snowflake、meek 的前置/代理端点。</string>
     <string name="tor_bridges_ping_all">全部测延迟</string>
     <string name="tor_bridges_ping">延迟</string>
     <string name="tor_bridges_unreachable">无法连接</string>
     <string name="tor_bridges_empty">此传输方式没有自带网桥。</string>
     <string name="snispoof_add_title">添加 SNI 伪装 (需 Root)</string>
-    <string name="snispoof_root_warn">⚠ 需要已 Root 的设备。此功能注入原始数据包 (伪造 TLS ClientHello)，必须 Root，未 Root 的手机无法使用。</string>
+    <string name="snispoof_root_warn">需要已 Root 的设备。此功能注入原始数据包（伪造 TLS ClientHello），必须 Root，未 Root 的手机无法使用。</string>
     <string name="snispoof_link">底层配置（链接或完整 JSON）</string>
     <string name="snispoof_fake_sni">伪造 SNI</string>
     <string name="snispoof_clean_ip">干净/边缘 IP (可选)</string>
@@ -815,7 +814,7 @@
     <string name="ikev2_algorithms">算法</string>
     <string name="ikev2_ike_algorithms">IKEv2 算法</string>
     <string name="ikev2_esp_algorithms">ESP 算法</string>
-    <string name="ikev2_algorithms_intro">可以指定算法代替默认值，用连字符分隔——aes256-sha256-modp2048。</string>
+    <string name="ikev2_algorithms_intro">可选。用连字符分隔指定算法以代替默认值，例如 aes256-sha256-modp2048。</string>
     <string name="ikev2_ca_auto">自动选择</string>
     <string name="ikev2_auth_eap_tls">EAP-TLS</string>
     <string name="ikev2_username">用户名</string>
@@ -836,9 +835,9 @@
 
     <string name="personalize_tiles_title">主页流量卡片</string>
     <string name="personalize_title">个性化</string>
-    <string name="personalize_download">下载 — 图标和数字</string>
+    <string name="personalize_download">下载图标和数字</string>
     <string name="personalize_download_sub">为箭头和下载速度文字着色</string>
-    <string name="personalize_upload">上传 — 图标和数字</string>
+    <string name="personalize_upload">上传图标和数字</string>
     <string name="personalize_upload_sub">为箭头和上传速度文字着色</string>
     <string name="personalize_connect">连接按钮颜色</string>
     <string name="personalize_connect_sub">主页的主操作按钮</string>
@@ -878,14 +877,14 @@
     <string name="personalize_hex">Hex</string>
 
     <string name="vault_experimental_badge">实验性</string>
-    <string name="vault_experimental_note">保险库仍处于早期阶段——格式可能会更改，并会逐步完善。</string>
+    <string name="vault_experimental_note">保险库是新功能，文件格式仍可能更改。</string>
     <string name="support_title">支持项目</string>
     <string name="support_subtitle">支持项目的持续开发</string>
-    <string name="support_intro">帮助资助项目的开发 — 你可以通过以下任一方式支持：</string>
+    <string name="support_intro">资助项目的方式：</string>
     <string name="support_usdt">USDT (TRC20)</string>
     <string name="support_ton">TON (Gram)</string>
     <string name="support_tron">TRON (TRX)</string>
-    <string name="support_usdt_note">注意：该 USDT 在 TRON 网络上，因此 USDT (TRC20) 与 TRON 地址是同一个钱包 — 这是有意为之，并非错误。</string>
+    <string name="support_usdt_note">该 USDT 在 TRON 网络上，因此 USDT (TRC20) 与 TRON 地址是同一个钱包。</string>
     <string name="support_copied">地址已复制</string>
     <string name="action_copy">复制</string>
     <string name="servers_add_more">更多…</string>
@@ -906,12 +905,12 @@
     <string name="speedtest_phase_download">正在测试下载…</string>
     <string name="speedtest_phase_upload">正在测试上传…</string>
     <string name="speedtest_phase_done">完成</string>
-    <string name="speedtest_not_connected">未连接 — 当前测量的是直连速度。请连接配置以测试隧道。</string>
+    <string name="speedtest_not_connected">未连接。当前测量的是直连速度。请连接配置以测试隧道。</string>
     <string name="speedtest_via_tunnel">经隧道</string>
     <string name="speedtest_via_default_route">经隧道（默认路由）</string>
     <string name="speedtest_via_direct">直接连接</string>
 
-    <string name="summary_pref_hev_tunnel_always_on">始终开启 — hev 隧道是系统 TUN 与内核之间的桥梁，VPN 模式离不开它。</string>
+    <string name="summary_pref_hev_tunnel_always_on">始终开启。hev 隧道连接系统 TUN 与内核，VPN 模式离不开它。</string>
     <string name="update_available_title">有可用更新</string>
     <string name="update_whats_new">更新内容</string>
     <string name="update_action_update">更新</string>
@@ -928,13 +927,13 @@
     <string name="rate_title">为 ZedSecure 评分</string>
     <string name="rate_summary">在 Google Play 上评分并评价</string>
     <string name="rate_prompt_title">喜欢 ZedSecure 吗？</string>
-    <string name="rate_prompt_body">在 Google Play 上的评分能帮助更多人发现这款应用，只需片刻。</string>
+    <string name="rate_prompt_body">在 Google Play 上的评分能帮助更多人发现这款应用。</string>
     <string name="rate_action_rate">去评分</string>
     <string name="rate_action_later">暂不</string>
     <string name="rate_action_never">不再询问</string>
-    <string name="personalize_download_tile">下载 — 卡片背景</string>
+    <string name="personalize_download_tile">下载卡片背景</string>
     <string name="personalize_download_tile_sub">为它们后面的矩形着色</string>
-    <string name="personalize_upload_tile">上传 — 卡片背景</string>
+    <string name="personalize_upload_tile">上传卡片背景</string>
     <string name="personalize_upload_tile_sub">为它们后面的矩形着色</string>
     <string name="subs_ua_preset">User-Agent</string>
     <string name="subs_ua_v2rayng">v2rayNG（推荐）</string>
@@ -1035,7 +1034,7 @@
     <string name="logs_share">分享日志</string>
     <string name="logs_clear">清除日志</string>
     <string name="openconnect_edit_title">编辑 OpenConnect</string>
-    <string name="openconnect_scope_note">路由规则、地理封锁、策略组、代理链和局域网绕过对 OpenConnect 无效 — 路由由网关决定。</string>
+    <string name="openconnect_scope_note">路由规则、地理封锁、策略组、代理链和局域网绕过对 OpenConnect 无效，路由由网关决定。</string>
     <string name="openconnect_sni">TLS SNI（可选）</string>
     <string name="openconnect_proxy">代理（可选）</string>
     <string name="openconnect_mtu">MTU（0 = 自动）</string>
@@ -1066,10 +1065,10 @@
     <string name="map_no_origin">尚未记录</string>
     <string name="map_sea_persian_gulf">波斯湾</string>
     <string name="map_sea_caspian">里海</string>
-    <string name="map_offline_here">未连接 — 你目前显示为此位置。</string>
+    <string name="map_offline_here">未连接。这是你当前显示的位置。</string>
     <string name="map_you_saved">你的真实位置 · 在无 VPN 时记录</string>
-    <string name="map_vpn_warning">VPN 已开启。请关闭它以检测你的真实位置——关闭之前不会记录任何位置。</string>
-    <string name="map_other_vpn">此设备上开启了另一个 VPN——上方的出口属于它。</string>
+    <string name="map_vpn_warning">VPN 已开启。请关闭它以检测你的真实位置。开启期间不会记录任何位置。</string>
+    <string name="map_other_vpn">此设备上开启了另一个 VPN，上方的出口属于它。</string>
     <string name="map_locating">正在定位…</string>
     <string name="map_ping">延迟</string>
     <string name="map_server">服务器</string>
@@ -1078,7 +1077,7 @@
 
     <string name="privacy_title">条款与隐私政策</string>
     <string name="privacy_settings_sub">哪些留在设备上，哪些会发送出去</string>
-    <string name="privacy_subtitle">简明准确的摘要 — 完整文本请见网页</string>
+    <string name="privacy_subtitle">摘要。完整文本见网页。</string>
     <string name="privacy_headline">无账号。无我方服务器。无分析统计。</string>
     <string name="privacy_client_title">客户端，而非 VPN 服务</string>
     <string name="privacy_client_body">ZedSecure 连接的是你自己添加的服务器、订阅和网络。它们均非我们运营，你的流量也绝不会到达我们这里。</string>
@@ -1091,16 +1090,16 @@
     <string name="privacy_perm_title">已安装应用列表</string>
     <string name="privacy_perm_body">分应用代理读取已安装应用仅为向你展示列表。读取在设备上完成，绝不外传；仅保存你的选择。</string>
     <string name="privacy_deviceid_title">设备 ID</string>
-    <string name="privacy_deviceid_body">设置中显示的标识符是 Android 的 ANDROID_ID。应用从不将其发送到任何地方 — 它的用途是：若你愿意提供，他人可将锁定的保险库配置绑定到你的设备。</string>
+    <string name="privacy_deviceid_body">设置中显示的标识符是 Android 的 ANDROID_ID。应用从不将其发送到任何地方。它的用途是：若你愿意提供，他人可将锁定的保险库配置绑定到你的设备。OpenConnect 服务器也看不到它：服务器要求设备 ID 时，应用会发送一个仅为该服务器生成的随机 ID。</string>
     <string name="privacy_limits_title">诚实的局限</string>
-    <string name="privacy_limits_body">已 root 或被入侵的设备无法提供任何保证。你的隐私同样取决于你所选择的提供方，而 VPN 只改变流量的出口位置 — 它不会让你匿名。</string>
+    <string name="privacy_limits_body">已 root 或被入侵的设备无法提供任何保证。你的隐私同样取决于你所选择的提供方。VPN 只改变流量的出口位置，不会让你匿名。</string>
     <string name="privacy_read_full">阅读完整政策</string>
     <string name="privacy_read_full_sub">将在浏览器中打开</string>
     <string name="mtu_optimize">优化</string>
     <string name="mtu_optimize_note">请先关闭 VPN，并在正常网络下运行；否则探测包会走进隧道，测不到真实数值。</string>
     <string name="mtu_measuring">测量中…</string>
     <string name="mtu_result">路径 MTU %1$d · 建议 %2$d</string>
-    <string name="mtu_probed_server">已测量到你的服务器 (%1$s) — 正是隧道实际走的路径。</string>
+    <string name="mtu_probed_server">已测量到你的服务器 (%1$s)，与隧道走同一路径。</string>
     <string name="mtu_probed_public">你的服务器未响应探测，改为测量 %1$s。该结果对应另一条路径，仅供参考。</string>
     <string name="mtu_overhead">已扣除隧道封装开销：%1$s</string>
     <string name="mtu_unconfirmed">未能复测边界，结果为近似值。请在网络较空闲时重试。</string>
@@ -1116,7 +1115,7 @@
     <string name="connect_style_bar">长条</string>
     <string name="connect_style_icon">图标</string>
     <string name="connect_style_switch">开关</string>
-    <string name="connect_style_hero_note">没有独立按钮——直接点 Z 核心即可连接。</string>
+    <string name="connect_style_hero_note">没有独立按钮，点 Z 核心即可连接。</string>
     <string name="theme_profile_title">预设主题</string>
     <string name="theme_profile_sub">现成的配色。应用后每个颜色仍可单独修改。</string>
     <string name="theme_profile_none">默认</string>
@@ -1126,7 +1125,7 @@
     <string name="personalize_config_card_text_sub">标题、图标与箭头</string>
     <string name="openconnect_port">端口</string>
     <string name="manual_final_mask">finalmask JSON</string>
-    <string name="subs_imported">已添加订阅「%1$s」— %2$d 个服务器</string>
+    <string name="subs_imported">已添加订阅「%1$s」：%2$d 个服务器</string>
     <string name="wg_obfuscate_title">要混淆 WireGuard 吗？</string>
     <string name="wg_obfuscate_body">已导入 %1$d 个普通 WireGuard 配置。混淆（AmneziaWG）可对 DPI 隐藏握手，但仅当服务器也以相同参数运行 AmneziaWG 时才有效。</string>
     <string name="wg_obfuscate_enable">混淆</string>
@@ -1256,7 +1255,7 @@
     <string name="auto_members">服务器</string>
     <string name="auto_history">最近的切换</string>
     <string name="auto_how_title">自动模式如何工作</string>
-    <string name="auto_how_body">组内最快的服务器承载新连接。若它停止响应，受影响的连接会在一两秒内转到下一台服务器继续，并一直留在那里，直到出现明显更快的服务器——因此您的地址不会反复变化。自动模式使用 ZedSecure 自身的路由和 DNS 设置，自定义配置也不例外。</string>
+    <string name="auto_how_body">组内最快的服务器承载新连接。若它停止响应，其连接会在一两秒内转到下一台服务器。自动模式会一直留在该服务器，直到出现明显更快的服务器，因此你的地址不会反复变化。自动模式使用 ZedSecure 自身的路由和 DNS 设置，自定义配置也不例外。</string>
     <string name="auto_ago_now">刚刚</string>
     <string name="auto_ago_minutes">%1$s 分钟前</string>
     <string name="auto_ago_hours">%1$s 小时前</string>
@@ -1289,7 +1288,7 @@
     <string name="title_singbox_tls_fragment">分片 TLS 握手</string>
     <string name="summary_singbox_tls_fragment">分片发送握手，使整体读取的过滤无法匹配</string>
     <string name="title_singbox_record_fragment">分片 TLS 记录</string>
-    <string name="summary_singbox_record_fragment">在握手内部分片——用于会重组数据包的过滤</string>
+    <string name="summary_singbox_record_fragment">在握手内部分片，用于对付会重组数据包的过滤</string>
     <string name="title_singbox_utls">伪装成浏览器（uTLS）</string>
     <string name="singbox_utls_off">保留各服务器自身设置</string>
     <string name="title_singbox_uot">UDP over TCP</string>
@@ -1319,7 +1318,7 @@
     <string name="onb_traffic_body">主页上的上传与下载：放在哪里，以及多大。</string>
     <string name="onb_tour_title">看看导览吗？</string>
     <string name="onb_tour_body">简短地走一遍应用，直接指向真正的按钮。</string>
-    <string name="onb_tour_note">添加服务器、测速、订阅、编辑配置以及设置在哪里——大约一分钟。</string>
+    <string name="onb_tour_note">添加服务器、测速、订阅、编辑配置以及设置的位置。大约一分钟。</string>
     <string name="onb_start_tour">带我看看</string>
     <string name="onb_skip_tour">跳过</string>
     <string name="tour_next">下一步</string>
@@ -1329,9 +1328,9 @@
     <string name="tour_replay_subtitle">带你走一遍各个界面，直接指向真正的按钮。</string>
     <string name="monitor_title">实时监控</string>
     <string name="ai_title">AI 助手</string>
-    <string name="ai_subtitle">诊断问题、测量你的网络并修正设置 — 使用你自己的 Gemini、Claude 或 ChatGPT 密钥</string>
+    <string name="ai_subtitle">使用你自己的 Gemini、Claude 或 ChatGPT 密钥诊断问题、测量网络并修正设置</string>
     <string name="ai_enable_title">启用助手</string>
-    <string name="ai_enable_sub">默认关闭，需你手动开启。使用你自己的 API 密钥和账户运行 — 不经过我们。</string>
+    <string name="ai_enable_sub">默认关闭，需你手动开启。使用你自己的 API 密钥和账户运行，不经过我们。</string>
     <string name="ai_provider">服务商</string>
     <string name="ai_key">API 密钥</string>
     <string name="ai_key_saved">已加密保存在本机</string>
@@ -1400,7 +1399,7 @@
     <string name="monitor_thermal_moderate">系统报告中度降频</string>
     <string name="monitor_thermal_severe">系统报告重度降频</string>
     <string name="crypto_accel_title">硬件加密</string>
-    <string name="crypto_accel_note">内核用到了手机的哪些加密指令。没有它们，同一条隧道要多花好几倍的 CPU——手机发热通常就是这个原因。</string>
+    <string name="crypto_accel_note">内核用到了手机的哪些加密指令。没有它们，同一条隧道要多花好几倍的 CPU，手机发热通常就是这个原因。</string>
     <string name="tour_set_support_title">支持与链接</string>
     <string name="tour_set_support_body">支持后续开发的方式。这一页里的任何东西都不会改变应用的运行方式。</string>
     <string name="tour_set_look_title">界面与模式</string>
@@ -1410,21 +1409,21 @@
     <string name="tour_set_tunnels_title">隧道</string>
     <string name="tour_set_tunnels_body">DNS 隧道（VayDNS 与 DNSTT）及其解析器、带网桥和 Snowflake 的 Tor，以及 SSH 隧道的加密、压缩和通道数。</string>
     <string name="tour_set_core_title">内核</string>
-    <string name="tour_set_core_body">发动机舱：隧道地址、MTU 与 DNS；SOCKS 入站、嗅探与日志级别；多路复用；TLS 分片；sing-box 部分；自动选择如何挑选和切换服务器；以及延迟测试地址与自动连接。</string>
+    <string name="tour_set_core_body">隧道地址、MTU 与 DNS；SOCKS 入站、嗅探与日志级别；多路复用；TLS 分片；sing-box 部分；自动选择如何挑选和切换服务器；以及延迟测试地址与自动连接。</string>
     <string name="tour_set_tools_title">地图与测速</string>
-    <string name="tour_set_tools_body">和主页那两个浮动按钮是同样的工具——你的流量从哪里出去，隧道的真实速度有多快。</string>
+    <string name="tour_set_tools_body">和主页那两个浮动按钮是同样的工具：你的流量从哪里出去，以及隧道的速度。</string>
     <string name="tour_set_about_title">更新与隐私</string>
-    <string name="tour_set_about_body">检查新版本、给应用评分、了解哪些数据留在设备上、哪些会离开，以及当前安装的版本。整个应用就是这些——用得开心。</string>
+    <string name="tour_set_about_body">检查新版本、给应用评分、了解哪些数据留在设备上、哪些会离开，以及当前安装的版本。</string>
     <string name="tour_core_title">这就是连接按钮</string>
     <string name="tour_core_body">点击核心即可连接，再点一次断开。正在连接时，点击可取消。</string>
     <string name="tour_config_title">当前服务器</string>
     <string name="tour_config_body">显示正在使用的服务器。点击可直接进入列表更换。</string>
     <string name="tour_traffic_title">实时速度</string>
-    <string name="tour_traffic_body">当前的上传与下载，下方是本次会话总量。大小和位置都可自定义。</string>
+    <string name="tour_traffic_body">当前的上传与下载，下方是本次会话总量。大小和位置都可以调整。</string>
     <string name="tour_tools_title">地图与测速</string>
     <string name="tour_tools_body">查看你从哪个国家出口，并测量隧道的真实速度。这两个按钮可随意拖动。</string>
     <string name="tour_servers_tab_title">你的服务器</string>
-    <string name="tour_servers_tab_body">与服务器有关的一切都在这个标签页。我们去看看。</string>
+    <string name="tour_servers_tab_body">与服务器有关的一切都在这个标签页。</string>
     <string name="tour_add_title">添加服务器</string>
     <string name="tour_add_body">粘贴链接、扫描二维码、打开文件（.ovpn、.json）、手动添加，或设置 Psiphon、Tor、DNS 隧道、OpenConnect 等。</string>
     <string name="tour_subs_title">订阅</string>
@@ -1434,11 +1433,11 @@
     <string name="tour_groups_title">分组</string>
     <string name="tour_groups_body">每个订阅一个标签，外加你自己的分组。左右滑动即可切换。</string>
     <string name="tour_card_title">一台服务器</string>
-    <string name="tour_card_body">点一下选中它，长按拖动可以排序。卡片上的 ⋮ 里是这台服务器的全部操作——编辑、重命名、用链接或二维码分享、移到分组、测试、删除。</string>
+    <string name="tour_card_body">点一下选中它，长按拖动可以排序。卡片上的 ⋮ 里是这台服务器的全部操作：编辑、重命名、用链接或二维码分享、移到分组、测试、删除。</string>
     <string name="tour_more_title">整份列表的操作</string>
     <string name="tour_more_body">更新全部订阅、按测速结果排序、删除重复项、删除测试失败的、导出全部，或清空列表。</string>
     <string name="tour_settings_title">设置</string>
-    <string name="tour_settings_body">其余的一切都在这个标签页里。我们逐一看看。</string>
+    <string name="tour_settings_body">其余的一切都在这个标签页里。</string>
     <string name="admin_password_title">管理员密码</string>
     <string name="admin_password_body">TUN 模式和 OpenConnect 需要管理员权限。请输入你用于 sudo 的密码。ZedSecure 每次运行只询问一次，密码只交给 sudo，不会被保存。</string>
     <string name="admin_password_label">密码</string>
@@ -1458,7 +1457,6 @@
     <string name="update_check_summary_github">在 GitHub 上查找新版本</string>
     <string name="rate_title_github">GitHub 上的 ZedSecure</string>
     <string name="rate_summary_github">打开项目页面：点星、报告问题或查看代码</string>
-    <string name="settings_hero_tagline">随心定制</string>
     <string name="settings_group_personal">个性化</string>
     <string name="settings_group_tools">工具</string>
     <string name="settings_group_colors">颜色</string>
@@ -1717,7 +1715,7 @@
     <string name="onb_region_change">国家规则</string>
     <string name="onb_region_change_sum">重新选择国家并生成路由规则</string>
     <string name="onb_rules_title">流量规则</string>
-    <string name="onb_rules_body">为你的国家生成。之后可在 设置 → 路由 中修改每条规则。</string>
+    <string name="onb_rules_body">适用于你所在国家的规则。之后可在 设置 → 路由 中修改每条规则。</string>
     <string name="onb_rules_apply">替换当前规则</string>
     <string name="onb_rules_apply_sum">关闭则保留你现有的路由规则</string>
     <string name="onb_rules_proxy_all">全部走隧道</string>
@@ -1731,7 +1729,7 @@
     <string name="onb_rules_torrent">BitTorrent 直连</string>
     <string name="onb_rules_torrent_sum">种子流量不经过你的服务器</string>
     <string name="onb_rules_preview">%1$d 条规则</string>
-    <string name="onb_look_title">个性化</string>
+    <string name="onb_look_title">外观</string>
     <string name="onb_look_body">主题、配色和连接控件。之后都可以修改。</string>
     <string name="onb_ready_title">准备就绪</string>
     <string name="onb_ready_rules">已准备 %1$d 条路由规则</string>

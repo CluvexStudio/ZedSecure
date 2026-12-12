@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">ZedSecure</string>
-    <string name="brand_tagline">Private. Fast. Yours.</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_servers">Servers</string>
@@ -284,7 +283,7 @@
     <string name="manual_pinned_cert">Pinned certificate SHA-256 (optional)</string>
     <string name="manual_ech">ECH config list (optional)</string>
     <string name="manual_allow_insecure">Allow insecure (skip cert check)</string>
-    <string name="manual_allow_insecure_needs_sni">“Allow insecure” cannot skip certificate checks in this core — it only verifies the certificate against the SNI instead of the address. Set an SNI, or paste the certificate’s SHA-256 into the pinned certificate field; a self-signed certificate can only be trusted by pinning it.</string>
+    <string name="manual_allow_insecure_needs_sni">“Allow insecure” cannot skip certificate checks in this core. It only checks the certificate against the SNI instead of the address. Set an SNI, or paste the certificate’s SHA-256 into the pinned certificate field. A self-signed certificate can only be trusted by pinning it.</string>
     <string name="manual_spider_x">spiderX (optional)</string>
     <string name="manual_bandwidth_up">Up Mbps (optional)</string>
     <string name="manual_bandwidth_down">Down Mbps (optional)</string>
@@ -325,8 +324,8 @@
     <string name="about_github">GitHub</string>
     <string name="about_source_title">Open-source core</string>
     <string name="about_source_body">The core that carries your traffic is built on open-source projects licensed under GPL-3.0, LGPL-3.0 and MPL-2.0. Our patched sources are published, as those licences require.</string>
-    <string name="about_source_xray">Xray core — our patches</string>
-    <string name="about_source_lib">Android core library — our patches</string>
+    <string name="about_source_xray">Xray core, with our patches</string>
+    <string name="about_source_lib">Android core library, with our patches</string>
 
     <string name="routing_title">Routing</string>
     <string name="routing_subtitle">Choose which traffic goes through the tunnel</string>
@@ -388,7 +387,7 @@
     <string name="rule_unlock_title">Unlock this rule?</string>
     <string name="rule_unlock">Unlock</string>
     <string name="rule_outbound_missing">Proxy (target server missing)</string>
-    <string name="rule_field_hint">Separate multiple values with commas. A bare domain matches as a substring — example.com would also match notexample.community. Use domain:example.com for the domain and its subdomains, or full:example.com for an exact match. Also accepted: geosite:, keyword:, regexp:. IPs accept geoip: and CIDR. Protocol: http, tls, bittorrent.</string>
+    <string name="rule_field_hint">Separate multiple values with commas. A bare domain matches as a substring, so example.com would also match notexample.community. Use domain:example.com for the domain and its subdomains, or full:example.com for an exact match. Also accepted: geosite:, keyword:, regexp:. IPs accept geoip: and CIDR. Protocol: http, tls, bittorrent.</string>
     <string name="rule_move_up">Move up</string>
     <string name="rule_move_down">Move down</string>
     <string name="rule_drag_handle">Drag to reorder</string>
@@ -404,7 +403,7 @@
     <string name="rule_delete_confirm_title">Delete rule?</string>
     <string name="rule_delete_confirm_body">“%1$s” will be removed from your routing rules.</string>
     <string name="routing_preset_duplicate">That rule is already in your list</string>
-    <string name="routing_domain_strategy_hint">IPIfNonMatch resolves a domain and retries the match on its IP when no domain rule matched — that is what makes country IP rules such as geoip:ir work for ordinary browsing. AsIs never resolves, so it is faster but IP rules only match connections made straight to an IP.</string>
+    <string name="routing_domain_strategy_hint">IPIfNonMatch resolves a domain and retries the match on its IP when no domain rule matched. That is what makes country IP rules such as geoip:ir work for ordinary browsing. AsIs never resolves, so it is faster, but IP rules only match connections made straight to an IP.</string>
 
     <string name="per_app_title">Per-app proxy</string>
     <string name="per_app_subtitle">Pick which apps use the tunnel</string>
@@ -712,8 +711,8 @@
     <string name="dns_pool_enable_sum">Auto-pick the fastest resolvers on each connect.</string>
     <string name="dns_pool_list">Resolver pool</string>
     <string name="dns_pool_verify">HTTP/SSH verification</string>
-    <string name="dns_pool_verify_on">Verifies real traffic through the tunnel — slower, more reliable.</string>
-    <string name="dns_pool_verify_off">Handshake-only — faster scan.</string>
+    <string name="dns_pool_verify_on">Checks real traffic through the tunnel. Slower, more reliable.</string>
+    <string name="dns_pool_verify_off">Handshake only. Faster scan.</string>
     <string name="dns_remote_group">Remote DNS</string>
     <string name="dns_remote_server">Remote DNS server</string>
     <string name="dns_remote_default">Default (8.8.8.8, 1.1.1.1)</string>
@@ -735,13 +734,13 @@
     <string name="kill_switch_sum">Block all traffic if the VPN drops instead of leaking, then reconnect by itself.</string>
     <string name="tor_bridges_title">Bridges</string>
     <string name="tor_bridges_browse_sum">Browse, ping and select bridges</string>
-    <string name="tor_bridges_hint">Pick which bridges to use, or leave all selected. Ping shows the reachability of each bridge's first hop — a direct relay, or the fronting/broker endpoint for Snowflake and meek.</string>
+    <string name="tor_bridges_hint">Pick which bridges to use, or leave all selected. Ping shows whether each bridge's first hop is reachable: a direct relay, or the fronting or broker endpoint for Snowflake and meek.</string>
     <string name="tor_bridges_ping_all">Ping all</string>
     <string name="tor_bridges_ping">Ping</string>
     <string name="tor_bridges_unreachable">Unreachable</string>
     <string name="tor_bridges_empty">No bundled bridges for this transport.</string>
     <string name="snispoof_add_title">Add SNI spoof (root)</string>
-    <string name="snispoof_root_warn">⚠ Requires a ROOTED device. This injects raw packets (fake TLS ClientHello), which needs root — it will not work on an unrooted phone.</string>
+    <string name="snispoof_root_warn">Requires a rooted device. It injects raw packets (a fake TLS ClientHello), which needs root, so it does not work on an unrooted phone.</string>
     <string name="snispoof_link">Underlying config (link or full JSON)</string>
     <string name="snispoof_fake_sni">Fake SNI</string>
     <string name="snispoof_clean_ip">Clean/edge IP (optional)</string>
@@ -814,7 +813,7 @@
     <string name="ikev2_algorithms">Algorithms</string>
     <string name="ikev2_ike_algorithms">IKEv2 Algorithms</string>
     <string name="ikev2_esp_algorithms">ESP Algorithms</string>
-    <string name="ikev2_algorithms_intro">Optionally set specific algorithms instead of the defaults, as a list separated by hyphens — aes256-sha256-modp2048.</string>
+    <string name="ikev2_algorithms_intro">Optional. Set algorithms instead of the defaults, separated by hyphens, for example aes256-sha256-modp2048.</string>
     <string name="ikev2_ca_auto">Select automatically</string>
     <string name="ikev2_auth_eap_tls">EAP-TLS</string>
     <string name="ikev2_username">Username</string>
@@ -835,9 +834,9 @@
 
     <string name="personalize_tiles_title">Home traffic tiles</string>
     <string name="personalize_title">Personalization</string>
-    <string name="personalize_download">Download — icon and number</string>
+    <string name="personalize_download">Download icon and number</string>
     <string name="personalize_download_sub">Colours the arrow and the download speed text</string>
-    <string name="personalize_upload">Upload — icon and number</string>
+    <string name="personalize_upload">Upload icon and number</string>
     <string name="personalize_upload_sub">Colours the arrow and the upload speed text</string>
     <string name="personalize_connect">Connect button color</string>
     <string name="personalize_connect_sub">The main action button on Home</string>
@@ -877,14 +876,14 @@
     <string name="personalize_hex">Hex</string>
 
     <string name="vault_experimental_badge">Experimental</string>
-    <string name="vault_experimental_note">The Vault is still early — the format may change and it will get better over time.</string>
+    <string name="vault_experimental_note">The Vault is new. Its file format may still change.</string>
     <string name="support_title">Support the project</string>
     <string name="support_subtitle">Help fund ongoing development</string>
-    <string name="support_intro">Help fund the project's development — you can support via any of these:</string>
+    <string name="support_intro">Ways to help fund the project:</string>
     <string name="support_usdt">USDT (TRC20)</string>
     <string name="support_ton">TON (Gram)</string>
     <string name="support_tron">TRON (TRX)</string>
-    <string name="support_usdt_note">Note: the USDT is on the TRON network, so the USDT (TRC20) and TRON addresses are the same wallet — that's intentional.</string>
+    <string name="support_usdt_note">The USDT is on the TRON network, so the USDT (TRC20) and TRON addresses are the same wallet.</string>
     <string name="support_copied">Address copied</string>
     <string name="action_copy">Copy</string>
     <string name="servers_add_more">More…</string>
@@ -905,12 +904,12 @@
     <string name="speedtest_phase_download">Testing download…</string>
     <string name="speedtest_phase_upload">Testing upload…</string>
     <string name="speedtest_phase_done">Done</string>
-    <string name="speedtest_not_connected">Not connected — this measures your direct connection. Connect a config to test the tunnel.</string>
+    <string name="speedtest_not_connected">Not connected. This measures your direct connection. Connect a config to test the tunnel.</string>
     <string name="speedtest_via_tunnel">Via tunnel</string>
     <string name="speedtest_via_default_route">Via tunnel (default route)</string>
     <string name="speedtest_via_direct">Direct connection</string>
 
-    <string name="summary_pref_hev_tunnel_always_on">Always on — the hev tunnel is the bridge between the system TUN and the core, so VPN mode needs it.</string>
+    <string name="summary_pref_hev_tunnel_always_on">Always on. The hev tunnel connects the system TUN to the core, so VPN mode needs it.</string>
     <string name="update_available_title">Update available</string>
     <string name="update_whats_new">What's new</string>
     <string name="update_action_update">Update</string>
@@ -927,13 +926,13 @@
     <string name="rate_title">Rate ZedSecure</string>
     <string name="rate_summary">Leave a rating and review on Google Play</string>
     <string name="rate_prompt_title">Enjoying ZedSecure?</string>
-    <string name="rate_prompt_body">A rating on Google Play helps other people find the app. It only takes a moment.</string>
+    <string name="rate_prompt_body">A rating on Google Play helps other people find the app.</string>
     <string name="rate_action_rate">Rate</string>
     <string name="rate_action_later">Not now</string>
     <string name="rate_action_never">Don't ask again</string>
-    <string name="personalize_download_tile">Download — tile background</string>
+    <string name="personalize_download_tile">Download tile background</string>
     <string name="personalize_download_tile_sub">Colours the rectangle behind them</string>
-    <string name="personalize_upload_tile">Upload — tile background</string>
+    <string name="personalize_upload_tile">Upload tile background</string>
     <string name="personalize_upload_tile_sub">Colours the rectangle behind them</string>
     <string name="subs_ua_preset">User-Agent</string>
     <string name="subs_ua_v2rayng">v2rayNG (recommended)</string>
@@ -1034,7 +1033,7 @@
     <string name="logs_share">Share logs</string>
     <string name="logs_clear">Clear logs</string>
     <string name="openconnect_edit_title">Edit OpenConnect</string>
-    <string name="openconnect_scope_note">Routing rules, geo blocking, policy groups, proxy chains and LAN bypass do not apply to OpenConnect — the gateway controls the routes.</string>
+    <string name="openconnect_scope_note">Routing rules, geo blocking, policy groups, proxy chains and LAN bypass do not apply to OpenConnect. The gateway sets the routes.</string>
     <string name="openconnect_sni">TLS SNI (optional)</string>
     <string name="openconnect_proxy">Proxy (optional)</string>
     <string name="openconnect_mtu">MTU (0 = auto)</string>
@@ -1049,7 +1048,7 @@
     <string name="cert_choose">Choose</string>
     <string name="cert_import_file">Import from file…</string>
     <string name="cert_clear">Clear</string>
-    <string name="cert_keychain_hint">Stored in Android’s credential store. The private key never leaves it — the profile keeps only the name.</string>
+    <string name="cert_keychain_hint">Stored in Android’s credential store. The private key never leaves it; the profile keeps only its name.</string>
     <string name="cert_file_hint">Read from a file. OpenConnect needs the certificate itself, so a certificate installed in Android cannot be used here.</string>
     <string name="cert_ca_file_only">Android 11 and later will not let an app install a CA certificate, so it is kept with this profile instead.</string>
     <string name="cert_error_not_credential">That file is not a PKCS#12 bundle. A client certificate needs the certificate and its private key together (.p12 or .pfx).</string>
@@ -1065,10 +1064,10 @@
     <string name="map_no_origin">Not captured yet</string>
     <string name="map_sea_persian_gulf">Persian Gulf</string>
     <string name="map_sea_caspian">Caspian Sea</string>
-    <string name="map_offline_here">Not connected — this is the location you appear from right now.</string>
+    <string name="map_offline_here">Not connected. This is where you appear from right now.</string>
     <string name="map_you_saved">Your real location · recorded with no VPN</string>
-    <string name="map_vpn_warning">A VPN is on. Turn it off to detect your real location — nothing is recorded until it is off.</string>
-    <string name="map_other_vpn">Another VPN is on on this device — the exit above belongs to it.</string>
+    <string name="map_vpn_warning">A VPN is on. Turn it off to detect your real location. Nothing is recorded while it is on.</string>
+    <string name="map_other_vpn">Another VPN is on on this device. The exit above belongs to it.</string>
     <string name="map_locating">Locating…</string>
     <string name="map_ping">Ping</string>
     <string name="map_server">Server</string>
@@ -1077,7 +1076,7 @@
 
     <string name="privacy_title">Terms &amp; Privacy Policy</string>
     <string name="privacy_settings_sub">What stays on your device, and what leaves it</string>
-    <string name="privacy_subtitle">A short, accurate summary — the full document is online</string>
+    <string name="privacy_subtitle">Summary. The full policy is online.</string>
     <string name="privacy_headline">No account. No backend of ours. No analytics.</string>
     <string name="privacy_client_title">A client, not a VPN service</string>
     <string name="privacy_client_body">ZedSecure connects to servers, subscriptions and networks that you add. We operate none of them, and your traffic never reaches us.</string>
@@ -1086,20 +1085,20 @@
     <string name="privacy_nocollect_title">Not collected</string>
     <string name="privacy_nocollect_body">The app contains no analytics, telemetry, crash reporting, advertising or tracking libraries, and there is no account to identify you by.</string>
     <string name="privacy_third_title">Optional features reach third parties</string>
-    <string name="privacy_third_body">The location lookup, the speed test (Cloudflare), routing-rule downloads (GitHub), the update check (the Play listing) and your chosen DNS or Tor infrastructure each connect out — and each necessarily sees your IP address.</string>
+    <string name="privacy_third_body">The location lookup, the speed test (Cloudflare), routing-rule downloads (GitHub), the update check (the Play listing) and your chosen DNS or Tor infrastructure each connect out, and each of them sees your IP address.</string>
     <string name="privacy_perm_title">Installed-app list</string>
     <string name="privacy_perm_body">The per-app proxy reads your installed apps only to show you the list. It is read on the device and never transmitted; only your selection is saved.</string>
     <string name="privacy_deviceid_title">Device ID</string>
-    <string name="privacy_deviceid_body">The identifier shown in Settings is Android's ANDROID_ID. The app never sends it anywhere — it exists so someone can bind a locked Vault config to your device if you choose to give it to them.</string>
+    <string name="privacy_deviceid_body">The identifier shown in Settings is Android's ANDROID_ID. The app never sends it anywhere. It exists so someone can bind a locked Vault config to your device, if you choose to give it to them. OpenConnect servers never see it either: when one asks for a device ID, the app sends a random one made only for that server.</string>
     <string name="privacy_limits_title">Honest limits</string>
-    <string name="privacy_limits_body">A rooted or compromised device offers no guarantees. Your privacy also depends on the provider you chose, and a VPN changes where your traffic appears from — it does not make you anonymous.</string>
+    <string name="privacy_limits_body">A rooted or compromised device offers no guarantees. Your privacy also depends on the provider you chose. A VPN changes where your traffic appears from; it does not make you anonymous.</string>
     <string name="privacy_read_full">Read the full policy</string>
     <string name="privacy_read_full_sub">Opens in your browser</string>
     <string name="mtu_optimize">Optimize</string>
     <string name="mtu_optimize_note">Turn the VPN off first and run this on your normal connection, otherwise the probes travel inside the tunnel and measure nothing.</string>
     <string name="mtu_measuring">Measuring…</string>
     <string name="mtu_result">Path MTU %1$d · recommended %2$d</string>
-    <string name="mtu_probed_server">Measured to your server (%1$s) — this is the path the tunnel actually takes.</string>
+    <string name="mtu_probed_server">Measured to your server (%1$s), the same path the tunnel takes.</string>
     <string name="mtu_probed_public">Your server did not answer probes, so %1$s was measured instead. Treat the result as an estimate for a different path.</string>
     <string name="mtu_overhead">Tunnel framing subtracted: %1$s</string>
     <string name="mtu_unconfirmed">The boundary could not be re-tested, so this is approximate. Run it again on a quieter network.</string>
@@ -1115,7 +1114,7 @@
     <string name="connect_style_bar">Bar</string>
     <string name="connect_style_icon">Icon</string>
     <string name="connect_style_switch">Switch</string>
-    <string name="connect_style_hero_note">No separate button — the Z core itself connects.</string>
+    <string name="connect_style_hero_note">No separate button. Tap the Z core to connect.</string>
     <string name="theme_profile_title">Theme presets</string>
     <string name="theme_profile_sub">A ready-made colour set. Every colour stays editable afterwards.</string>
     <string name="theme_profile_none">Default</string>
@@ -1125,7 +1124,7 @@
     <string name="personalize_config_card_text_sub">Its title, icon and arrow</string>
     <string name="openconnect_port">Port</string>
     <string name="manual_final_mask">finalmask JSON</string>
-    <string name="subs_imported">Subscription "%1$s" added — %2$d servers</string>
+    <string name="subs_imported">Subscription "%1$s" added: %2$d servers</string>
     <string name="wg_obfuscate_title">Obfuscate WireGuard?</string>
     <string name="wg_obfuscate_body">%1$d plain WireGuard config(s) were imported. Obfuscation (AmneziaWG) hides the handshake from DPI, but only works if the server also runs AmneziaWG with the same parameters.</string>
     <string name="wg_obfuscate_enable">Obfuscate</string>
@@ -1255,7 +1254,7 @@
     <string name="auto_members">Servers</string>
     <string name="auto_history">Recent switches</string>
     <string name="auto_how_title">How Auto works</string>
-    <string name="auto_how_body">The fastest server in the group carries new connections. If it stops answering, the connections that hit it continue on the next server within a second or two, and Auto stays there until a clearly faster server turns up — so your address does not keep changing. Auto uses ZedSecure’s own routing and DNS settings, also for custom configs.</string>
+    <string name="auto_how_body">The fastest server in the group carries new connections. If it stops answering, its connections move to the next server within a second or two. Auto stays on that server until a clearly faster one turns up, so your address does not keep changing. Auto uses ZedSecure’s own routing and DNS settings, also for custom configs.</string>
     <string name="auto_ago_now">just now</string>
     <string name="auto_ago_minutes">%1$s min ago</string>
     <string name="auto_ago_hours">%1$s h ago</string>
@@ -1288,7 +1287,7 @@
     <string name="title_singbox_tls_fragment">Split the TLS handshake</string>
     <string name="summary_singbox_tls_fragment">Sends the handshake in pieces, so a filter reading it whole cannot match it</string>
     <string name="title_singbox_record_fragment">Split TLS records</string>
-    <string name="summary_singbox_record_fragment">Splits inside the handshake itself — what gets past a filter that reassembles packets</string>
+    <string name="summary_singbox_record_fragment">Splits inside the handshake itself, which gets past filters that reassemble packets</string>
     <string name="title_singbox_utls">Look like a browser (uTLS)</string>
     <string name="singbox_utls_off">Leave each server's own setting</string>
     <string name="title_singbox_uot">UDP over TCP</string>
@@ -1318,7 +1317,7 @@
     <string name="onb_traffic_body">Download and upload on Home: where they sit, and how big they are.</string>
     <string name="onb_tour_title">Want the tour?</string>
     <string name="onb_tour_body">A short walk through the app, pointing at the real buttons.</string>
-    <string name="onb_tour_note">Adding servers, testing them, subscriptions, editing a config and where the settings live — about a minute.</string>
+    <string name="onb_tour_note">Adding servers, testing them, subscriptions, editing a config and where the settings are. About a minute.</string>
     <string name="onb_start_tour">Show me</string>
     <string name="onb_skip_tour">Skip</string>
     <string name="tour_next">Next</string>
@@ -1328,9 +1327,9 @@
     <string name="tour_replay_subtitle">Walk through the screens, pointing at the real buttons.</string>
     <string name="monitor_title">Live monitor</string>
     <string name="ai_title">AI assistant</string>
-    <string name="ai_subtitle">Diagnose problems, measure your network and fix settings — with your own Gemini, Claude or ChatGPT key</string>
+    <string name="ai_subtitle">Diagnose problems, measure your network and fix settings with your own Gemini, Claude or ChatGPT key</string>
     <string name="ai_enable_title">Turn the assistant on</string>
-    <string name="ai_enable_sub">Off until you enable it. It runs on your own API key and your own account — nothing passes through us.</string>
+    <string name="ai_enable_sub">Off until you turn it on. It runs on your own API key and account. Nothing passes through us.</string>
     <string name="ai_provider">Provider</string>
     <string name="ai_key">API key</string>
     <string name="ai_key_saved">Saved on this phone, sealed</string>
@@ -1409,21 +1408,21 @@
     <string name="tour_set_tunnels_title">Tunnels</string>
     <string name="tour_set_tunnels_body">The DNS tunnels (VayDNS and DNSTT) and their resolvers, Tor with its bridges and Snowflake, and the SSH tunnel’s cipher, compression and channels.</string>
     <string name="tour_set_core_title">The core</string>
-    <string name="tour_set_core_body">The engine room: tunnel address, MTU and DNS; the SOCKS inbound, sniffing and log level; multiplexing; TLS fragmenting; the sing-box side; how Auto picks and switches servers; and the delay-test URLs and auto-connect.</string>
+    <string name="tour_set_core_body">Tunnel address, MTU and DNS; the SOCKS inbound, sniffing and log level; multiplexing; TLS fragmenting; the sing-box side; how Auto picks and switches servers; the delay-test URLs and auto-connect.</string>
     <string name="tour_set_tools_title">Map and speed test</string>
-    <string name="tour_set_tools_body">The same two tools as the floating buttons on Home — where your traffic comes out, and how fast the tunnel really is.</string>
+    <string name="tour_set_tools_body">The same two tools as the floating buttons on Home: where your traffic comes out, and how fast the tunnel is.</string>
     <string name="tour_set_about_title">Updates and privacy</string>
-    <string name="tour_set_about_body">Check for a new version, rate the app, read what stays on your device and what leaves it, and see which version you are running. That is the whole app — enjoy.</string>
+    <string name="tour_set_about_body">Check for a new version, rate the app, read what stays on your device and what leaves it, and see which version you are running.</string>
     <string name="tour_core_title">This is the connect button</string>
     <string name="tour_core_body">Tap the core to connect, tap it again to disconnect. While it is connecting, the same tap cancels.</string>
     <string name="tour_config_title">The server you are on</string>
     <string name="tour_config_body">Shows the active server. Tap it to go straight to the list and pick another.</string>
     <string name="tour_traffic_title">Live speed</string>
-    <string name="tour_traffic_body">Download and upload right now, and the session total underneath. Their size and place are yours to set.</string>
+    <string name="tour_traffic_body">Download and upload right now, with the session total underneath. You can change their size and position.</string>
     <string name="tour_tools_title">Map and speed test</string>
     <string name="tour_tools_body">See which country you come out of, and measure the real speed through the tunnel. Drag these two anywhere.</string>
     <string name="tour_servers_tab_title">Your servers</string>
-    <string name="tour_servers_tab_body">Everything about servers lives in this tab. Let us go there.</string>
+    <string name="tour_servers_tab_body">Everything about servers is in this tab.</string>
     <string name="tour_add_title">Add a server</string>
     <string name="tour_add_body">Paste a link, scan a QR code, open a file (.ovpn, .json), add one by hand, or set up Psiphon, Tor, a DNS tunnel, OpenConnect and the rest.</string>
     <string name="tour_subs_title">Subscriptions</string>
@@ -1433,11 +1432,11 @@
     <string name="tour_groups_title">Groups</string>
     <string name="tour_groups_body">One tab per subscription, plus your own groups. Swipe left or right to move between them.</string>
     <string name="tour_card_title">A server</string>
-    <string name="tour_card_body">Tap to select it. Long-press and drag to reorder. The ⋮ on the card itself holds everything for that one server — edit, rename, share as a link or a QR code, move it to a group, test it, delete it.</string>
+    <string name="tour_card_body">Tap to select it. Long-press and drag to reorder. The ⋮ on the card holds everything for that server: edit, rename, share as a link or QR code, move to a group, test, delete.</string>
     <string name="tour_more_title">Actions for the whole list</string>
     <string name="tour_more_body">Update every subscription, sort by test results, delete duplicates, delete the ones that failed their test, export them all, or clear the list.</string>
     <string name="tour_settings_title">Settings</string>
-    <string name="tour_settings_body">Everything else lives in this tab. Let us go through it.</string>
+    <string name="tour_settings_body">Everything else is in this tab.</string>
     <string name="admin_password_title">Administrator password</string>
     <string name="admin_password_body">ZedSecure needs administrator rights for TUN mode and OpenConnect. Enter the password you use with sudo. You are asked once each time ZedSecure runs; the password goes only to sudo and is never saved.</string>
     <string name="admin_password_label">Password</string>
@@ -1457,7 +1456,6 @@
     <string name="update_check_summary_github">Look for a newer version on GitHub</string>
     <string name="rate_title_github">ZedSecure on GitHub</string>
     <string name="rate_summary_github">Open the project page to star it, report a problem or read the code</string>
-    <string name="settings_hero_tagline">Make it yours</string>
     <string name="settings_group_personal">Personalize</string>
     <string name="settings_group_tools">Tools</string>
     <string name="settings_group_colors">Colors</string>
@@ -1716,7 +1714,7 @@
     <string name="onb_region_change">Region rules</string>
     <string name="onb_region_change_sum">Pick your country again and rebuild the routing rules</string>
     <string name="onb_rules_title">Traffic rules</string>
-    <string name="onb_rules_body">Built for your country. You can change every rule later in Settings → Routing.</string>
+    <string name="onb_rules_body">Rules for your country. You can change any rule later in Settings → Routing.</string>
     <string name="onb_rules_apply">Replace my current rules</string>
     <string name="onb_rules_apply_sum">Off keeps the routing rules you already have</string>
     <string name="onb_rules_proxy_all">Send everything through the tunnel</string>
@@ -1730,7 +1728,7 @@
     <string name="onb_rules_torrent">BitTorrent directly</string>
     <string name="onb_rules_torrent_sum">Keeps torrent traffic off your server</string>
     <string name="onb_rules_preview">%1$d rules</string>
-    <string name="onb_look_title">Make it yours</string>
+    <string name="onb_look_title">Appearance</string>
     <string name="onb_look_body">Theme, colours and the connect control. Everything here can be changed later.</string>
     <string name="onb_ready_title">All set</string>
     <string name="onb_ready_rules">%1$d routing rules ready</string>
