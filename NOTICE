@@ -111,6 +111,17 @@ Xray-core patches
 -----------------
 Our patched fork: https://github.com/CluvexStudio/Xray-core (branch `zedsecure`)
 
+Extra protocols in the core
+---------------------------
+These run as sing-box outbounds inside our Xray-core fork (`proxy/singbox/extra`).
+
+mieru client library: https://github.com/enfein/mieru (GPL-3.0)
+Sudoku and TrustTunnel clients, ported from sing-box-extended: https://github.com/shtorm-7/sing-box-extended (GPL-3.0-or-later)
+ShadowQUIC client, ported from mihomo: https://github.com/MetaCubeX/mihomo (GPL-3.0)
+JLS for ShadowQUIC: https://github.com/metacubex/jls-quic-go (MIT) and https://github.com/metacubex/jls-tls (BSD-3-Clause)
+Juicity client, ported from dae's outbound library: https://github.com/daeuniverse/outbound (AGPL-3.0)
+gobwas/ws: https://github.com/gobwas/ws (MIT)
+
 Psiphon
 -------
 Source: https://github.com/Psiphon-Labs/psiphon-tunnel-core

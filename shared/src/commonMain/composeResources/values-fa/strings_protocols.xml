@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sbx_sudoku_key">کلید</string>
+    <string name="sbx_sudoku_table">جدول</string>
+    <string name="sbx_sudoku_packed">دانلود فشرده</string>
+    <string name="sbx_sudoku_custom_tables">جدول‌های دلخواه (با ویرگول جدا کنید)</string>
+    <string name="sbx_http_mask">پوشش HTTP</string>
+    <string name="sbx_mask_mode_hint">حالت پوشش باید با سرور یکی باشد، وگرنه سرور اتصال را می‌بندد.</string>
+    <string name="sbx_https">HTTPS</string>
+    <string name="sbx_multiplex">مالتی‌پلکس</string>
+    <string name="sbx_pinned_cert">پین زنجیرهٔ گواهی (SHA-256)</string>
+    <string name="sbx_shadowquic_sni_hint">دامنه‌ای را بنویسید که سرور ظاهر TLS خود را از آن می‌گیرد (JLS upstream)، وگرنه دست‌دهی شکست می‌خورد.</string>
+    <string name="sbx_port_range">بازه‌های پورت (مثلاً 27110-27113)</string>
+    <string name="sbx_handshake">دست‌دهی</string>
+    <string name="sbx_mtu">MTU</string>
+    <string name="sbx_traffic_pattern">الگوی ترافیک</string>
+    <string name="sbx_http3">HTTP/3 (QUIC)</string>
+</resources>

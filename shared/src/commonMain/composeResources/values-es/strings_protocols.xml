@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sbx_sudoku_key">Clave</string>
+    <string name="sbx_sudoku_table">Tabla</string>
+    <string name="sbx_sudoku_packed">Bajada empaquetada</string>
+    <string name="sbx_sudoku_custom_tables">Tablas personalizadas (separadas por comas)</string>
+    <string name="sbx_http_mask">Máscara HTTP</string>
+    <string name="sbx_mask_mode_hint">El modo de máscara debe coincidir con el del servidor; si no, el servidor cierra la conexión.</string>
+    <string name="sbx_https">HTTPS</string>
+    <string name="sbx_multiplex">Multiplexación</string>
+    <string name="sbx_pinned_cert">Cadena de certificados fijada (SHA-256)</string>
+    <string name="sbx_shadowquic_sni_hint">Usa el dominio del que el servidor toma su apariencia TLS (JLS upstream); si no, el saludo falla.</string>
+    <string name="sbx_port_range">Rangos de puertos (p. ej. 27110-27113)</string>
+    <string name="sbx_handshake">Saludo</string>
+    <string name="sbx_mtu">MTU</string>
+    <string name="sbx_traffic_pattern">Patrón de tráfico</string>
+    <string name="sbx_http3">HTTP/3 (QUIC)</string>
+</resources>

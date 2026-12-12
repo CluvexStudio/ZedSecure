@@ -29,6 +29,7 @@ object SingBoxJson {
     val PROXY_OUTBOUND_TYPES = setOf(
         "socks", "http", "shadowsocks", "vmess", "trojan", "naive", "hysteria", "shadowtls", "vless",
         "tuic", "hysteria2", "anytls", "tor", "ssh", "snell", "shadowsocksr",
+        "sudoku", "mieru", "trusttunnel", "juicity", "shadowquic",
     )
 
     const val OPENVPN_TYPE = "openvpn-client"
@@ -224,6 +225,11 @@ object SingBoxJson {
         "tor" -> "Tor"
         "ssh" -> "SSH"
         "snell" -> "Snell"
+        "sudoku" -> "Sudoku"
+        "mieru" -> "mieru"
+        "trusttunnel" -> "TrustTunnel"
+        "juicity" -> "Juicity"
+        "shadowquic" -> "ShadowQUIC"
         "wireguard" -> "WireGuard"
         "tailscale" -> "Tailscale"
         "openvpn", OPENVPN_TYPE -> "OpenVPN"

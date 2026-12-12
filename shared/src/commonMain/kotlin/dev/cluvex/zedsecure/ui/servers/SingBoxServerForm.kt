@@ -35,6 +35,11 @@ enum class SingBoxKind(val label: String) {
     NAIVE("NaïveProxy"),
     SOCKS4("SOCKS4 / 4a"),
     SNELL("Snell"),
+    SUDOKU("Sudoku"),
+    JUICITY("Juicity"),
+    SHADOWQUIC("ShadowQUIC"),
+    MIERU("mieru"),
+    TRUSTTUNNEL("TrustTunnel"),
 }
 
 @Stable
@@ -55,12 +60,38 @@ class SingBoxDraft(link: String?) {
 
     private fun load(link: String) {
         val scheme = link.substringBefore("://").lowercase()
+        if (scheme == "mierus" || scheme == "tt") {
+            kind = if (scheme == "tt") SingBoxKind.TRUSTTUNNEL else SingBoxKind.MIERU
+            val fields = (if (scheme == "tt") SingBoxLinks.trustTunnelFields(link) else SingBoxLinks.mieruFields(link)).toMutableMap()
+            name = fields.remove("n").orEmpty()
+            server = fields.remove("h").orEmpty()
+            port = fields.remove("p")?.takeIf { it.isNotBlank() } ?: "443"
+            user = fields.remove("u").orEmpty()
+            password = fields.remove("pw").orEmpty()
+            params.clear()
+            fields.forEach { (k, v) -> params[k] = v }
+            return
+        }
+        if (scheme == "sudoku") {
+            kind = SingBoxKind.SUDOKU
+            val fields = SingBoxLinks.sudokuFields(link).toMutableMap()
+            name = fields.remove("n").orEmpty()
+            server = fields.remove("h").orEmpty()
+            port = fields.remove("p") ?: "443"
+            password = fields.remove("k").orEmpty()
+            fields.remove("m")
+            params.clear()
+            fields.forEach { (k, v) -> params[k] = v }
+            return
+        }
         kind = when (scheme) {
             "anytls" -> SingBoxKind.ANYTLS
             "hysteria" -> SingBoxKind.HYSTERIA
             "naive+https", "naive+quic" -> SingBoxKind.NAIVE
             "socks4", "socks4a" -> SingBoxKind.SOCKS4
             "snell" -> SingBoxKind.SNELL
+            "juicity" -> SingBoxKind.JUICITY
+            "shadowquic" -> SingBoxKind.SHADOWQUIC
             else -> SingBoxKind.TUIC
         }
         quic = scheme == "naive+quic"
@@ -107,6 +138,9 @@ class SingBoxDraft(link: String?) {
             SingBoxKind.TUIC -> user.isNotBlank()
             SingBoxKind.ANYTLS -> password.isNotBlank()
             SingBoxKind.SNELL -> password.isNotBlank() && !snellKeyTooShort
+            SingBoxKind.SUDOKU -> password.isNotBlank()
+            SingBoxKind.JUICITY -> user.isNotBlank()
+            SingBoxKind.SHADOWQUIC, SingBoxKind.MIERU, SingBoxKind.TRUSTTUNNEL -> user.isNotBlank() && password.isNotBlank()
             else -> true
         }
 
@@ -114,6 +148,28 @@ class SingBoxDraft(link: String?) {
         get() = kind == SingBoxKind.SNELL && params["version"] == "6" && password.encodeToByteArray().size !in SNELL_V6_KEY
 
     fun toLink(): String {
+        if (kind == SingBoxKind.MIERU || kind == SingBoxKind.TRUSTTUNNEL) {
+            val host = server.trim().removePrefix("[").removeSuffix("]")
+            val fields = params + mapOf(
+                "n" to name.trim().ifEmpty { "$host:${port.trim()}" },
+                "h" to host,
+                "p" to port.trim(),
+                "u" to user.trim(),
+                "pw" to password,
+            )
+            return if (kind == SingBoxKind.MIERU) SingBoxLinks.mieruLink(fields) else SingBoxLinks.trustTunnelLink(fields)
+        }
+        if (kind == SingBoxKind.SUDOKU) {
+            val host = server.trim().removePrefix("[").removeSuffix("]")
+            return SingBoxLinks.sudokuLink(
+                params + mapOf(
+                    "n" to name.trim().ifEmpty { "$host:${port.trim()}" },
+                    "h" to host,
+                    "p" to port.trim(),
+                    "k" to password,
+                ),
+            )
+        }
         val scheme = when (kind) {
             SingBoxKind.TUIC -> "tuic"
             SingBoxKind.ANYTLS -> "anytls"
@@ -121,10 +177,15 @@ class SingBoxDraft(link: String?) {
             SingBoxKind.NAIVE -> if (quic) "naive+quic" else "naive+https"
             SingBoxKind.SOCKS4 -> if (socks4a) "socks4a" else "socks4"
             SingBoxKind.SNELL -> "snell"
+            SingBoxKind.SUDOKU -> "sudoku"
+            SingBoxKind.JUICITY -> "juicity"
+            SingBoxKind.SHADOWQUIC -> "shadowquic"
+            SingBoxKind.MIERU -> "mierus"
+            SingBoxKind.TRUSTTUNNEL -> "tt"
         }
         val enc = ShareLink::enc
         val credentials = when (kind) {
-            SingBoxKind.TUIC -> "${enc(user.trim())}:${enc(password)}@"
+            SingBoxKind.TUIC, SingBoxKind.JUICITY, SingBoxKind.SHADOWQUIC -> "${enc(user.trim())}:${enc(password)}@"
             SingBoxKind.ANYTLS, SingBoxKind.SNELL -> "${enc(password)}@"
             SingBoxKind.HYSTERIA -> ""
             SingBoxKind.NAIVE -> when {
@@ -134,6 +195,7 @@ class SingBoxDraft(link: String?) {
                 else -> ""
             }
             SingBoxKind.SOCKS4 -> if (user.isBlank()) "" else "${enc(user.trim())}@"
+            SingBoxKind.SUDOKU, SingBoxKind.MIERU, SingBoxKind.TRUSTTUNNEL -> ""
         }
         val query = buildList {
             if (kind == SingBoxKind.HYSTERIA && user.isNotEmpty()) add("auth" to user)
@@ -160,6 +222,14 @@ private val SNELL_VERSIONS = listOf("4" to "v4", "6" to "v6")
 private val SNELL_OBFS = listOf("" to "—") + SingBoxLinks.SNELL_OBFS.map { it to it }
 private val SNELL_MODES = listOf("" to "—") + SingBoxLinks.SNELL_MODES.map { it to it }
 private val SNELL_NETWORKS = listOf("" to "TCP + UDP", "tcp" to "TCP", "udp" to "UDP")
+private val QUIC_CONGESTION = listOf("" to "—") + SingBoxLinks.QUIC_CONGESTION.map { it to it }
+private val MIERU_TRANSPORTS = listOf("TCP" to "TCP", "UDP" to "UDP")
+private val MIERU_MUX = listOf("" to "—") + SingBoxLinks.MIERU_MULTIPLEXING.map { it to it.removePrefix("MULTIPLEXING_").lowercase() }
+private val MIERU_HANDSHAKE = listOf("" to "—") + SingBoxLinks.MIERU_HANDSHAKES.map { it to it.removePrefix("HANDSHAKE_").lowercase().replace('_', ' ') }
+private val SUDOKU_AEAD = SingBoxLinks.SUDOKU_AEAD.map { it to it }
+private val SUDOKU_TABLES = SingBoxLinks.SUDOKU_TABLES.map { it to it }
+private val SUDOKU_MODES = listOf("" to "legacy") + SingBoxLinks.SUDOKU_MASK_MODES.map { it to it }
+private val SUDOKU_MUX = listOf("" to "off") + SingBoxLinks.SUDOKU_MULTIPLEX.map { it to it }
 
 @Composable
 fun SingBoxFields(draft: SingBoxDraft) {
@@ -252,6 +322,75 @@ fun SingBoxFields(draft: SingBoxDraft) {
             SbField(draft["userkey"], { draft["userkey"] = it }, Res.string.sb_snell_userkey)
             PickerField(stringResource(Res.string.sb_network), SNELL_NETWORKS, draft["network"], { draft["network"] = it })
             SbSwitch(Res.string.sb_snell_reuse, draft, "reuse")
+        }
+        SingBoxKind.MIERU -> {
+            SbField(draft.user, { draft.user = it }, Res.string.manual_username)
+            SbField(draft.password, { draft.password = it }, Res.string.manual_password)
+            SbField(draft["ports"], { draft["ports"] = it.replace(" ", "") }, Res.string.sbx_port_range)
+            PickerField(stringResource(Res.string.manual_transport), MIERU_TRANSPORTS, draft["transport"].ifEmpty { "TCP" }, { draft["transport"] = it })
+            PickerField(stringResource(Res.string.sbx_multiplex), MIERU_MUX, draft["multiplexing"], { draft["multiplexing"] = it })
+            PickerField(stringResource(Res.string.sbx_handshake), MIERU_HANDSHAKE, draft["handshake_mode"], { draft["handshake_mode"] = it })
+            SbField(draft["mtu"], { draft["mtu"] = it.filter(Char::isDigit).take(4) }, Res.string.sbx_mtu, number = true)
+            SbField(draft["traffic_pattern"], { draft["traffic_pattern"] = it.trim() }, Res.string.sbx_traffic_pattern)
+        }
+        SingBoxKind.TRUSTTUNNEL -> {
+            SbField(draft.user, { draft.user = it }, Res.string.manual_username)
+            SbField(draft.password, { draft.password = it }, Res.string.manual_password)
+            SbField(draft["sni"], { draft["sni"] = it.trim() }, Res.string.manual_sni)
+            SbSwitch(Res.string.sbx_http3, draft, "quic")
+            SbSwitch(Res.string.manual_allow_insecure, draft, "insecure")
+        }
+        SingBoxKind.JUICITY -> {
+            SbField(draft.user, { draft.user = it }, Res.string.manual_uuid)
+            SbField(draft.password, { draft.password = it }, Res.string.manual_password)
+            PickerField(stringResource(Res.string.sb_congestion), QUIC_CONGESTION, draft["congestion_control"], { draft["congestion_control"] = it })
+            SbField(draft["sni"], { draft["sni"] = it.trim() }, Res.string.manual_sni)
+            SbSwitch(Res.string.manual_allow_insecure, draft, "allow_insecure")
+            SbField(draft["pinned_certchain_sha256"], { draft["pinned_certchain_sha256"] = it.trim() }, Res.string.sbx_pinned_cert)
+        }
+        SingBoxKind.SHADOWQUIC -> {
+            SbField(draft.user, { draft.user = it }, Res.string.manual_username)
+            SbField(draft.password, { draft.password = it }, Res.string.manual_password)
+            SbField(draft["sni"], { draft["sni"] = it.trim() }, Res.string.manual_sni)
+            Text(
+                stringResource(Res.string.sbx_shadowquic_sni_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp),
+            )
+            OutlinedTextField(
+                value = draft["alpn"],
+                onValueChange = { draft["alpn"] = it },
+                label = { Text(stringResource(Res.string.manual_alpn)) },
+                placeholder = { Text("h3") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            PickerField(stringResource(Res.string.sb_congestion), QUIC_CONGESTION, draft["congestion_control"], { draft["congestion_control"] = it })
+            SbSwitch(Res.string.sb_zero_rtt, draft, "zero_rtt")
+            SbSwitch(Res.string.sb_udp_over_stream, draft, "udp_over_stream")
+        }
+        SingBoxKind.SUDOKU -> {
+            SbField(draft.password, { draft.password = it }, Res.string.sbx_sudoku_key)
+            PickerField(stringResource(Res.string.manual_encryption), SUDOKU_AEAD, draft["e"].ifEmpty { SingBoxLinks.SUDOKU_AEAD.first() }, { draft["e"] = it })
+            PickerField(stringResource(Res.string.sbx_sudoku_table), SUDOKU_TABLES, draft["a"].ifEmpty { SingBoxLinks.SUDOKU_TABLES.first() }, { draft["a"] = it })
+            SbSwitch(Res.string.sbx_sudoku_packed, draft, "x")
+            SbField(draft["ts"], { draft["ts"] = it.replace(" ", "") }, Res.string.sbx_sudoku_custom_tables)
+            val masked = draft["hd"] != "1"
+            LabeledToggle(stringResource(Res.string.sbx_http_mask), masked) { draft["hd"] = if (it) "" else "1" }
+            if (masked) {
+                PickerField(stringResource(Res.string.manual_mode), SUDOKU_MODES, draft["hm"], { draft["hm"] = it })
+                Text(
+                    stringResource(Res.string.sbx_mask_mode_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+                SbField(draft["hh"], { draft["hh"] = it.trim() }, Res.string.manual_host)
+                SbField(draft["hy"], { draft["hy"] = it.trim() }, Res.string.manual_path)
+                SbSwitch(Res.string.sbx_https, draft, "ht")
+                PickerField(stringResource(Res.string.sbx_multiplex), SUDOKU_MUX, draft["hx"], { draft["hx"] = it })
+            }
         }
     }
 }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sbx_sudoku_key">密钥</string>
+    <string name="sbx_sudoku_table">码表</string>
+    <string name="sbx_sudoku_packed">紧凑下行</string>
+    <string name="sbx_sudoku_custom_tables">自定义码表（逗号分隔）</string>
+    <string name="sbx_http_mask">HTTP 伪装</string>
+    <string name="sbx_mask_mode_hint">伪装模式必须与服务器一致，否则服务器会断开连接。</string>
+    <string name="sbx_https">HTTPS</string>
+    <string name="sbx_multiplex">多路复用</string>
+    <string name="sbx_pinned_cert">固定证书链（SHA-256）</string>
+    <string name="sbx_shadowquic_sni_hint">填写服务器借用 TLS 外观的域名（JLS upstream），否则握手会失败。</string>
+    <string name="sbx_port_range">端口范围（例如 27110-27113）</string>
+    <string name="sbx_handshake">握手方式</string>
+    <string name="sbx_mtu">MTU</string>
+    <string name="sbx_traffic_pattern">流量模式</string>
+    <string name="sbx_http3">HTTP/3（QUIC）</string>
+</resources>

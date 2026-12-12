@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sbx_sudoku_key">Ключ</string>
+    <string name="sbx_sudoku_table">Таблица</string>
+    <string name="sbx_sudoku_packed">Сжатый нисходящий поток</string>
+    <string name="sbx_sudoku_custom_tables">Свои таблицы (через запятую)</string>
+    <string name="sbx_http_mask">HTTP-маскировка</string>
+    <string name="sbx_mask_mode_hint">Режим маскировки должен совпадать с сервером, иначе сервер закроет соединение.</string>
+    <string name="sbx_https">HTTPS</string>
+    <string name="sbx_multiplex">Мультиплексирование</string>
+    <string name="sbx_pinned_cert">Закреплённая цепочка сертификатов (SHA-256)</string>
+    <string name="sbx_shadowquic_sni_hint">Укажите домен, под который маскируется сервер (JLS upstream), иначе рукопожатие не пройдёт.</string>
+    <string name="sbx_port_range">Диапазоны портов (например, 27110-27113)</string>
+    <string name="sbx_handshake">Рукопожатие</string>
+    <string name="sbx_mtu">MTU</string>
+    <string name="sbx_traffic_pattern">Шаблон трафика</string>
+    <string name="sbx_http3">HTTP/3 (QUIC)</string>
+</resources>
