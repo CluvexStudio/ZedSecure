@@ -129,6 +129,7 @@ class ZedVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
+        current = this
         VpnSocketGuard.service = this
         notifications.createChannel()
         watchScreen()
@@ -139,6 +140,7 @@ class ZedVpnService : VpnService() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastCommandId = startId
         val command = intent?.getStringExtra(VpnManager.EXTRA_COMMAND)
 
         if (command != VpnManager.CMD_STOP) {
@@ -178,9 +180,11 @@ class ZedVpnService : VpnService() {
 
                 resetSessionState()
                 stage = VpnNotifications.Stage.Preparing
+                startMark = stopRequests.get()
                 startInForeground(connectingNotification())
                 scope.launch {
                     startLock.withLock {
+                        awaitTeardown()
                         if (tun != null) stopEngines()
                         startTunnel(config, socksPort, kind)
                     }
@@ -214,10 +218,14 @@ class ZedVpnService : VpnService() {
         engineName = activeProfile?.engineLabel ?: dev.cluvex.zedsecure.domain.config.VpnProfile.ENGINE_XRAY
         proxyOnly = false
         stage = VpnNotifications.Stage.Preparing
+        val mark = stopRequests.get()
+        startMark = mark
 
         startInForeground(connectingNotification())
         scope.launch {
-            when (val plan = StartPlanner(this@ZedVpnService).planActive(allowProxyOnly)) {
+            val plan = StartPlanner(this@ZedVpnService).planActive(allowProxyOnly)
+            if (stopRequests.get() != mark) return@launch
+            when (plan) {
                 is StartPlanner.Plan.Start -> {
                     VpnManager.onStarting(plan.remark)
                     remark = plan.remark
@@ -239,6 +247,12 @@ class ZedVpnService : VpnService() {
     }
 
     private fun startTunnel(configJson: String, socksPort: Int, kind: String) {
+        awaitTeardown()
+        if (sealed || stopRequests.get() != startMark) {
+            LogBus.append("I/Disconnect came before the tunnel started; not starting it")
+            VpnManager.onDisconnected(keepError = true)
+            return
+        }
         val settings = SettingsRepository(this).settings.value
         killSwitchEnabled = settings.killSwitch
         userStop = false
@@ -917,6 +931,7 @@ class ZedVpnService : VpnService() {
         if (ok && onZepTun) {
             scope.launch {
                 kotlinx.coroutines.delay(ZEPTUN_PROOF_MS)
+                if (tun !== descriptor) return@launch
                 if (!ZepTunCore.carryingTraffic()) {
                     LogBus.append("W/tun zeptun carried nothing (${ZepTunCore.stats()}), switching to hev")
                     Log.w(TAG, "zeptun carried nothing (${ZepTunCore.stats()}); switching to hev")
@@ -982,6 +997,10 @@ class ZedVpnService : VpnService() {
     }
 
     private fun finishConnected() {
+        if (sealed || stopRequests.get() != startMark) {
+            dropLateStart()
+            return
+        }
         connected = true
         if (reconnecting) LogBus.append("I/Kill switch: reconnected; traffic flows through the VPN again")
         reconnecting = false
@@ -1534,13 +1553,40 @@ class ZedVpnService : VpnService() {
         lastUidTx = -1L
     }
 
-    private val tearingDown = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val stopRequests = java.util.concurrent.atomic.AtomicInteger()
+
+    @Volatile private var startMark = 0
+
+    @Volatile private var lastCommandId = 0
+
+    @Volatile private var latestStopId = 0
+
+    @Volatile private var sealed = false
+
+    private val teardownLock = java.util.concurrent.locks.ReentrantLock()
+
+    private val teardownDone = teardownLock.newCondition()
+
+    private var teardownsPending = 0
+
+    private val teardownRunner = java.util.concurrent.ThreadPoolExecutor(
+        0, 1, 5L, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.LinkedBlockingQueue<Runnable>(),
+    ) { task -> Thread(task, "zed-teardown") }
+
+    private val ownsEngines: Boolean
+        get() = current.let { it == null || it === this }
 
     private fun stopEverything() {
+        if (!ownsEngines) {
+            LogBus.append("I/A newer session owns the tunnel; the old one is not stopping it")
+            return
+        }
         if (reconnecting && !userStop && killSwitchEnabled && ensureKillSwitchTun()) {
             holdTraffic(null)
             return
         }
+        stopRequests.incrementAndGet()
+        latestStopId = lastCommandId
         stopHoldWatch()
         reconnecting = false
         localAuth = null
@@ -1555,20 +1601,86 @@ class ZedVpnService : VpnService() {
         runCatching { getSystemService(NotificationManager::class.java)?.cancel(VpnNotifications.NOTIFICATION_ID) }
         ZedWidgetProvider.refresh(this, force = true)
 
+        beginTeardown()
         if (Looper.myLooper() != Looper.getMainLooper()) {
-            stopEngines()
-            runCatching { tunToClose?.close() }
-            stopSelf()
+            teardown(tunToClose)
             return
         }
-        if (!tearingDown.compareAndSet(false, true)) return
+        runTeardown { teardown(tunToClose) }
+    }
 
-        Thread({
-            runCatching { stopEngines() }
+    private fun dropLateStart() {
+        if (!ownsEngines) {
+            LogBus.append("I/A newer session owns the tunnel; ignoring a late start from the old one")
+            return
+        }
+        LogBus.append("I/Disconnect came while connecting; closing what was still starting")
+        val late = tun
+        tun = null
+        connected = false
+        VpnManager.onDisconnected(keepError = true)
+        beginTeardown()
+        runTeardown { teardown(late) }
+    }
+
+    private fun runTeardown(work: () -> Unit) {
+        runCatching { teardownRunner.execute { work() } }
+            .onFailure { Thread({ work() }, "zed-teardown").start() }
+    }
+
+    private fun beginTeardown() {
+        teardownLock.lock()
+        try {
+            teardownsPending++
+        } finally {
+            teardownLock.unlock()
+        }
+    }
+
+    private fun teardown(tunToClose: ParcelFileDescriptor?) {
+        val began = android.os.SystemClock.elapsedRealtime()
+        try {
+            if (ownsEngines) {
+                runCatching { stopEngines() }.onFailure { Log.w(TAG, "stopping the engines failed", it) }
+            }
             runCatching { tunToClose?.close() }
-            tearingDown.set(false)
-            stopSelf()
-        }, "zed-teardown").apply { isDaemon = false }.start()
+        } finally {
+            teardownLock.lock()
+            try {
+                teardownsPending = (teardownsPending - 1).coerceAtLeast(0)
+                teardownDone.signalAll()
+            } finally {
+                teardownLock.unlock()
+            }
+        }
+        val took = android.os.SystemClock.elapsedRealtime() - began
+        if (took >= SLOW_TEARDOWN_MS) LogBus.append("W/Disconnect: closing the engines took ${took}ms")
+        synchronized(notifyLock) {
+            if (!foregroundShown) {
+                runCatching { getSystemService(NotificationManager::class.java)?.cancel(VpnNotifications.NOTIFICATION_ID) }
+            }
+        }
+        val stopId = latestStopId
+        if (stopId == 0) stopSelf() else stopSelfResult(stopId)
+    }
+
+    private fun awaitTeardown() {
+        if (Looper.myLooper() == Looper.getMainLooper()) return
+        val deadline = android.os.SystemClock.elapsedRealtime() + TEARDOWN_WAIT_MS
+        teardownLock.lock()
+        try {
+            while (teardownsPending > 0) {
+                val left = deadline - android.os.SystemClock.elapsedRealtime()
+                if (left <= 0) {
+                    LogBus.append("W/Disconnect: the last session is still closing after ${TEARDOWN_WAIT_MS / 1000}s; connecting anyway")
+                    return
+                }
+                runCatching { teardownDone.await(left, java.util.concurrent.TimeUnit.MILLISECONDS) }
+                    .onFailure { return }
+            }
+        } finally {
+            teardownLock.unlock()
+        }
     }
 
     private fun armTorBootstrapDeadline(bridged: java.util.concurrent.atomic.AtomicBoolean) {
@@ -1706,6 +1818,7 @@ class ZedVpnService : VpnService() {
         }
         LogBus.append("I/Kill switch: reconnecting")
         reconnecting = true
+        startMark = stopRequests.get()
         attemptStartedAt = android.os.SystemClock.elapsedRealtime()
         attemptJob?.cancel()
         attemptJob = scope.launch {
@@ -1737,6 +1850,20 @@ class ZedVpnService : VpnService() {
     }
 
     override fun onDestroy() {
+        synchronized(notifyLock) {
+            foregroundShown = false
+            sealed = true
+        }
+        if (current === this) current = null
+        runCatching { getSystemService(NotificationManager::class.java)?.cancel(VpnNotifications.NOTIFICATION_ID) }
+        val leftover = tun
+        if (leftover != null) {
+            tun = null
+            connected = false
+            VpnManager.onDisconnected(keepError = true)
+            beginTeardown()
+            runTeardown { teardown(leftover) }
+        }
         if (VpnSocketGuard.service === this) VpnSocketGuard.service = null
         unwatchScreen()
         XrayController.onCoreShutdown = null
@@ -2018,6 +2145,12 @@ class ZedVpnService : VpnService() {
         private const val TAG = "ZedVpnService"
 
         private const val ZEPTUN_PROOF_MS = 6_000L
+
+        private const val TEARDOWN_WAIT_MS = 15_000L
+
+        @Volatile private var current: ZedVpnService? = null
+
+        private const val SLOW_TEARDOWN_MS = 3_000L
         private const val PORT_WAIT_MS = 4_000L
         private const val PORT_RETRY_MS = 200L
 

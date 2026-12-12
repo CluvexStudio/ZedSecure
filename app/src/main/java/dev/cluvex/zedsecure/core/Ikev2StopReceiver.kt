@@ -8,7 +8,11 @@ import android.content.Intent
 class Ikev2StopReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_STOP) return
-        if (Ikev2Controller.isActive) Ikev2Controller.stop(context.applicationContext)
+        if (Ikev2Controller.isActive) {
+            Ikev2Controller.stop(context.applicationContext)
+        } else {
+            Ikev2Controller.stopOrphan(context.applicationContext)
+        }
         ZedWidgetProvider.refresh(context.applicationContext, force = true)
     }
 

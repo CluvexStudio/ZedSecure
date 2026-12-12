@@ -32,6 +32,11 @@ class ZedSecureApp : Application(), SingletonImageLoader.Factory {
         container = AppContainer(this)
 
         XrayController.warmUp(this)
+        runCatching {
+            getSystemService(android.app.NotificationManager::class.java)
+                ?.cancel(dev.cluvex.zedsecure.core.VpnNotifications.NOTIFICATION_ID)
+        }
+        runCatching { dev.cluvex.zedsecure.core.Ikev2Controller.reconcileAtLaunch(this) }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

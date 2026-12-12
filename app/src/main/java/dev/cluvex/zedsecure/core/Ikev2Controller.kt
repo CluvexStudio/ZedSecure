@@ -194,7 +194,7 @@ object Ikev2Controller {
 
     private fun fail(context: Context, reason: String, cause: Throwable?) {
         note("failed: $reason", cause)
-        stopMetrics()
+        stopMetrics(context)
         activeRemark = null
         runCatching {
             context.getSystemService(android.net.VpnManager::class.java)?.stopProvisionedVpnProfile()
@@ -248,13 +248,13 @@ object Ikev2Controller {
         }
     }
 
-    private fun stopMetrics() {
+    private fun stopMetrics(context: Context? = null) {
         metricsJob?.cancel()
         metricsJob = null
         synchronized(notifyLock) {
             notifying = false
             shownKey = null
-            notifyContext?.let { ctx ->
+            (context?.applicationContext ?: notifyContext)?.let { ctx ->
                 runCatching {
                     ctx.getSystemService(android.app.NotificationManager::class.java)
                         ?.cancel(VpnNotifications.IKEV2_NOTIFICATION_ID)
@@ -323,7 +323,7 @@ object Ikev2Controller {
     private var metricsJob: Job? = null
 
     fun stop(context: Context) {
-        stopMetrics()
+        stopMetrics(context)
         activeRemark = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             runCatching {
@@ -342,11 +342,38 @@ object Ikev2Controller {
     }
 
     fun onPlatformEvent(context: Context, state: Int?, reason: String?) {
-        val remark = activeRemark ?: return
+        val remark = activeRemark ?: run {
+            if (reason != null || state == VpnProfileState.STATE_DISCONNECTED) cancelNotification(context)
+            return
+        }
         when {
             reason != null -> fail(context, reason, null)
             state == VpnProfileState.STATE_CONNECTED -> VpnManager.onConnected(remark).also { startMetrics(context) }
-            state == VpnProfileState.STATE_DISCONNECTED -> { stopMetrics(); activeRemark = null; VpnManager.onDisconnected() }
+            state == VpnProfileState.STATE_DISCONNECTED -> { stopMetrics(context); activeRemark = null; VpnManager.onDisconnected() }
+        }
+    }
+
+    fun stopOrphan(context: Context) {
+        note("stopping a session this process did not start")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                context.getSystemService(android.net.VpnManager::class.java)?.stopProvisionedVpnProfile()
+            }
+            forgetProvisionedProfile(context)
+        }
+        cancelNotification(context)
+    }
+
+    fun reconcileAtLaunch(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val up = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) resync(context) else ownVpnNetworkUp(context)
+        if (!up) cancelNotification(context)
+    }
+
+    fun cancelNotification(context: Context) {
+        runCatching {
+            context.getSystemService(android.app.NotificationManager::class.java)
+                ?.cancel(VpnNotifications.IKEV2_NOTIFICATION_ID)
         }
     }
 
@@ -359,7 +386,7 @@ object Ikev2Controller {
             if (state == VpnProfileState.STATE_CONNECTED) VpnManager.onConnected(activeRemark).also { startMetrics(context) }
             else VpnManager.onStarting(activeRemark!!)
         } else if (!up && activeRemark != null) {
-            stopMetrics()
+            stopMetrics(context)
             activeRemark = null
             VpnManager.onDisconnected()
         }
