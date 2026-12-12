@@ -7,7 +7,6 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import dev.cluvex.zedsecure.MainActivity
 import dev.cluvex.zedsecure.R
 import dev.cluvex.zedsecure.core.platform.LocaleManager
 import dev.cluvex.zedsecure.data.settings.SettingsRepository
@@ -99,10 +98,7 @@ class ZedTileService : TileService() {
     }
 
     private fun openAppToConnect() {
-        val intent = Intent(this, MainActivity::class.java).apply {
-            action = VpnNotifications.ACTION_CONNECT
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
+        val intent = LocalSecrets.connectIntent(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startActivityAndCollapse(
                 PendingIntent.getActivity(

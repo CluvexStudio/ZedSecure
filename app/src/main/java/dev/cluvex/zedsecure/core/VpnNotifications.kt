@@ -361,10 +361,7 @@ class VpnNotifications(private val ctx: Context) {
     private fun reconnect(): PendingIntent =
         PendingIntent.getActivity(
             ctx, REQ_RETRY,
-            Intent(ctx, dev.cluvex.zedsecure.MainActivity::class.java).apply {
-                action = ACTION_CONNECT
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            },
+            LocalSecrets.connectIntent(ctx),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

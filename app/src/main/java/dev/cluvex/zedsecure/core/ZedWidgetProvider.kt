@@ -127,11 +127,7 @@ open class ZedWidgetProvider : AppWidgetProvider() {
             runCatching { LocaleManager.wrap(ctx, SettingsRepository.readLanguageTag(ctx)) }
                 .getOrDefault(ctx)
 
-        private fun connectIntent(ctx: Context): Intent =
-            Intent(ctx, dev.cluvex.zedsecure.MainActivity::class.java).apply {
-                action = VpnNotifications.ACTION_CONNECT
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            }
+        private fun connectIntent(ctx: Context): Intent = LocalSecrets.connectIntent(ctx)
 
         private fun connectsInPlace(ctx: Context): Boolean = runCatching {
             val profile = (ctx.applicationContext as dev.cluvex.zedsecure.ZedSecureApp)

@@ -230,9 +230,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleConnectRequest(intent: Intent?) {
         if (intent?.action != dev.cluvex.zedsecure.core.VpnNotifications.ACTION_CONNECT) return
-
+        val trusted = dev.cluvex.zedsecure.core.LocalSecrets.isConnectRequest(this, intent)
         intent.action = null
-        if (VpnManager.status.value.state.isActive) return
+        dev.cluvex.zedsecure.core.LocalSecrets.forget(intent)
+        if (!trusted || VpnManager.status.value.state.isActive) return
         toggleConnection()
     }
 
@@ -279,8 +280,8 @@ class MainActivity : ComponentActivity() {
 
         if (savedInstanceState == null) {
             if (!handleDeepLink(intent)) handleIncomingZsx(intent)
+            handleConnectRequest(intent)
         }
-        handleConnectRequest(intent)
         val repo = (application as ZedSecureApp).container.settingsRepository
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
