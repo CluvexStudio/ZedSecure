@@ -118,6 +118,29 @@ data class SingBoxTuning(
             return if (changed) SingBoxJson.encode(JsonObject(root + ("outbounds" to fixed))) else fragment
         }
 
+        private const val INNER_PACKET = 1360
+
+        fun insideTunnel(fragment: String): String {
+            val root = SingBoxJson.parse(fragment) as? JsonObject ?: return fragment
+            val endpoints = root["endpoints"] as? JsonArray ?: return fragment
+            val fitted = JsonArray(endpoints.map { (it as? JsonObject)?.let(::fitted) ?: it })
+            return if (fitted == endpoints) fragment else SingBoxJson.encode(JsonObject(root + ("endpoints" to fitted)))
+        }
+
+        private fun fitted(endpoint: JsonObject): JsonObject {
+            fun text(key: String) = (endpoint[key] as? JsonPrimitive)?.content
+            return when (text("type")) {
+                "wireguard", SingBoxJson.IKEV2_TYPE -> {
+                    val mtu = text("mtu")?.toIntOrNull() ?: 0
+                    if (mtu in 1..DEFAULT_WIREGUARD_MTU) endpoint else JsonObject(endpoint + ("mtu" to JsonPrimitive(DEFAULT_WIREGUARD_MTU)))
+                }
+                SingBoxJson.OPENVPN_TYPE ->
+                    if ("mss_fix" in endpoint || text("mss_fix_disabled") == "true") endpoint
+                    else JsonObject(endpoint + ("mss_fix" to JsonPrimitive(INNER_PACKET)))
+                else -> endpoint
+            }
+        }
+
         fun apply(fragment: String, tuning: SingBoxTuning): String {
             if (tuning.isEmpty) return fragment
             val root = SingBoxJson.parse(fragment) as? JsonObject ?: return fragment

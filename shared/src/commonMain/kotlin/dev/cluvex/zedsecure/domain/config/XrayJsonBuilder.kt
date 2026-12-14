@@ -77,6 +77,7 @@ object XrayJsonBuilder {
     private val BUILTIN_OUTBOUND_TAGS = setOf("proxy", "direct", "block")
 
     const val CHAIN_OUT_TAG = "chain-out"
+    private const val FRAGMENT_TAG = "fragment"
 
     private const val TAG_DNS_MODULE = "dns-module"
     private const val TAG_DOMESTIC_DNS = "domestic-dns"
@@ -266,7 +267,9 @@ object XrayJsonBuilder {
         dialerProxy: String?,
         tuning: SingBoxTuning = SingBoxTuning(),
     ): JsonObject {
-        val parsed = leanJson.parseToJsonElement(Jsonc.strip(SingBoxTuning.apply(SingBoxTuning.dropRejectedTls(fragment), tuning))) as? JsonObject
+        val tuned = SingBoxTuning.apply(SingBoxTuning.dropRejectedTls(fragment), tuning)
+            .let { if (insideTunnel(dialerProxy)) SingBoxTuning.insideTunnel(it) else it }
+        val parsed = leanJson.parseToJsonElement(Jsonc.strip(tuned)) as? JsonObject
             ?: throw IllegalArgumentException("sing-box fragment is not a JSON object")
         return buildJsonObject {
             put("tag", tag)
@@ -1563,7 +1566,8 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
                         val addresses = s.localAddresses.ifEmpty { listOf("172.16.0.2/32") }
                         addresses.forEach { add(it) }
                     }
-                    put("mtu", s.wireguardMtu ?: DEFAULT_WIREGUARD_MTU)
+                    val mtu = s.wireguardMtu ?: DEFAULT_WIREGUARD_MTU
+                    put("mtu", if (insideTunnel(dialerProxy)) minOf(mtu, DEFAULT_WIREGUARD_MTU) else mtu)
 
                     s.reserved
                         ?.takeIf { it.isNotBlank() }
@@ -2023,9 +2027,11 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
     private fun kotlinx.serialization.json.JsonElement.jsonPrimitiveOrNull(): JsonPrimitive? =
         this as? JsonPrimitive
 
+    private fun insideTunnel(dialerProxy: String?): Boolean = dialerProxy != null && dialerProxy != FRAGMENT_TAG
+
     private fun entryDialer(options: BuildOptions): String? = when {
         options.dialerSocksPort != null -> CHAIN_OUT_TAG
-        options.fragmentEnabled -> "fragment"
+        options.fragmentEnabled -> FRAGMENT_TAG
         else -> null
     }
 
