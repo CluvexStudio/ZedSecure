@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
     private val openZsxLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@registerForActivityResult
-            offerLockedConfig(uri)
+            lifecycleScope.launch { offerLockedConfig(uri) }
         }
 
     private fun importZsx() {
@@ -99,12 +99,32 @@ class MainActivity : ComponentActivity() {
             val pending = filePickPending
             filePickPending = null
             if (uri == null) { pending?.complete(null); return@registerForActivityResult }
-            val bytes = runCatching {
-                contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            }.getOrNull()
-            val name = displayNameOf(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file"
-            pending?.complete(if (bytes != null) FilePick(name, bytes) else null)
+            lifecycleScope.launch {
+                val bytes = readFile(uri, MAX_PICKED_BYTES)
+                val name = displayNameOf(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file"
+                pending?.complete(if (bytes != null) FilePick(name, bytes) else null)
+            }
         }
+
+    private suspend fun readFile(uri: Uri, limit: Int): ByteArray? {
+        val read = withContext(Dispatchers.IO) {
+            runCatching {
+                contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(64 * 1024)
+                    while (out.size() <= limit) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        out.write(buffer, 0, count)
+                    }
+                    out
+                }
+            }.getOrNull()
+        } ?: return null
+        if (read.size() <= limit) return read.toByteArray()
+        toast(getString(R.string.file_too_large, limit / (1024 * 1024)))
+        return null
+    }
 
     private fun displayNameOf(uri: Uri): String? = runCatching {
         contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
@@ -128,12 +148,7 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             val pending = imagePickPending
             imagePickPending = null
-            pending?.complete(
-                uri?.let {
-                    runCatching { contentResolver.openInputStream(it)?.use { s -> s.readBytes() } }
-                        .getOrNull()
-                },
-            )
+            lifecycleScope.launch { pending?.complete(uri?.let { readFile(it, MAX_PICKED_BYTES) }) }
         }
 
     private suspend fun pickImage(): ByteArray? {
@@ -252,13 +267,11 @@ class MainActivity : ComponentActivity() {
             else -> null
         } ?: return
 
-        offerLockedConfig(uri)
+        lifecycleScope.launch { offerLockedConfig(uri) }
     }
 
-    private fun offerLockedConfig(uri: Uri) {
-        val bytes = runCatching {
-            contentResolver.openInputStream(uri)?.use { it.readBytes() }
-        }.getOrNull()
+    private suspend fun offerLockedConfig(uri: Uri) {
+        val bytes = readFile(uri, MAX_LOCKED_BYTES)
         if (bytes == null) {
             toast(getString(R.string.zsx_invalid))
             return
@@ -501,6 +514,11 @@ class MainActivity : ComponentActivity() {
 
     private fun toast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private companion object {
+        const val MAX_PICKED_BYTES = 64 * 1024 * 1024
+        const val MAX_LOCKED_BYTES = 8 * 1024 * 1024
     }
 }
 

@@ -111,6 +111,7 @@
     <string name="masterdns_session_refused">%1$d 个解析器可用，但服务器未接受会话（%2$s）。请检查密钥和加密方式，或服务器已离线。</string>
     <string name="masterdns_stalled">超时时解析器仍在测试中（已检查 %1$d / %2$d，可用 %3$d）。请缩短解析器列表，或开启 DNS 池。</string>
     <string name="ikev2_requires_ipsec">此设备没有自带 IKEv2。将此服务器的引擎设为 sing-box 即可在此使用。</string>
+    <string name="file_too_large">该文件超过 %1$d MB</string>
     <string name="ikev2_vpn_manager_unavailable">系统 VPN 服务不可用</string>
     <string name="ikev2_cert_unavailable">无法读取所选的客户端证书。请在配置中重新选择。</string>
     <string name="ikev2_cert_not_exportable">该证书的私钥由硬件保护，无法用于 IKEv2。请改用软件证书。</string>

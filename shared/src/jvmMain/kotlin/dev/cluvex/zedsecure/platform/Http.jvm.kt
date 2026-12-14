@@ -19,7 +19,7 @@ internal actual fun httpGetText(
         if (connection.responseCode !in 200..299) {
             throw IllegalStateException("HTTP ${connection.responseCode}")
         }
-        return connection.inputStream.bufferedReader().use { it.readText() }
+        return connection.inputStream.readCappedText()
     } catch (e: NullPointerException) {
         throw platformHttpFailure(e)
     } finally {
@@ -66,7 +66,7 @@ internal actual fun httpGetResponse(
                 key to value
             }
             .toMap()
-        val body = connection.inputStream.bufferedReader().use { it.readText() }
+        val body = connection.inputStream.readCappedText()
         return HttpTextResponse(code, body, headers)
     } catch (e: NullPointerException) {
         throw platformHttpFailure(e)
@@ -113,7 +113,7 @@ internal actual suspend fun httpJson(
         val code = connection.responseCode
 
         val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-        val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+        val text = stream?.readCappedText().orEmpty()
         val responseHeaders = connection.headerFields.orEmpty().entries
             .mapNotNull { (name, values) ->
                 val key = name?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null

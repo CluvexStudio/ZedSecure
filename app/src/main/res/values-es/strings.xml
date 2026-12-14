@@ -593,6 +593,7 @@
     <string name="masterdns_session_refused">%1$d resolvedores funcionan, pero el servidor no aceptó una sesión (%2$s). Revisa la clave y el método de cifrado, o puede que el servidor esté caído.</string>
     <string name="masterdns_stalled">Se agotó el tiempo mientras se probaban los resolvedores (%1$d de %2$d revisados, %3$d utilizables). Usa una lista de resolvedores más corta o activa el conjunto de DNS.</string>
     <string name="ikev2_requires_ipsec">Este dispositivo no trae IKEv2. Pon el motor de este servidor en sing-box para usarlo aquí.</string>
+    <string name="file_too_large">Ese archivo ocupa más de %1$d MB</string>
     <string name="ikev2_vpn_manager_unavailable">El servicio de VPN del sistema no está disponible</string>
     <string name="ikev2_cert_unavailable">No se pudo leer el certificado de cliente seleccionado. Vuelve a elegirlo en el perfil.</string>
     <string name="ikev2_cert_not_exportable">La clave privada de este certificado está respaldada por hardware y no se puede usar con IKEv2. Instala en su lugar un certificado respaldado por software.</string>

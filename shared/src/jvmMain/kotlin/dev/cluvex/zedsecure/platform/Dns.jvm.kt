@@ -140,7 +140,7 @@ private fun overHttps(
         }
         connection.outputStream.use { it.write(query); it.flush() }
         if (connection.responseCode !in 200..299) return DnsResult.Failed(DnsFailure.Refused)
-        val reply = connection.inputStream.use { it.readBytes() }
+        val reply = connection.inputStream.readCappedBytes(MAX_DNS_REPLY)
         DnsWire.parseReply(reply, reply.size, id, (System.nanoTime() - started) / 1_000_000, askedName, askedType)
     } catch (e: java.net.SocketTimeoutException) {
         DnsResult.Failed(DnsFailure.Timeout)

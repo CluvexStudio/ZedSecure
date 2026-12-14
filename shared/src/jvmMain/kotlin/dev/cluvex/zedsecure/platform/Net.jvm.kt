@@ -39,7 +39,7 @@ internal actual suspend fun httpGetViaSocks(
         if (connection.responseCode !in 200..299) {
             throw IllegalStateException("HTTP ${connection.responseCode}")
         }
-        connection.inputStream.bufferedReader().use { it.readText() }
+        connection.inputStream.readCappedText()
     } catch (e: NullPointerException) {
         throw platformHttpFailure(e)
     } finally {

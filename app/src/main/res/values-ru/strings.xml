@@ -111,6 +111,7 @@
     <string name="masterdns_session_refused">Резолверы работают (%1$d), но сервер не принял сессию (%2$s). Проверьте ключ и метод шифрования, или сервер недоступен.</string>
     <string name="masterdns_stalled">Время вышло, а резолверы ещё проверялись (проверено %1$d из %2$d, рабочих %3$d). Сократите список резолверов или включите пул DNS.</string>
     <string name="ikev2_requires_ipsec">На этом устройстве нет своего IKEv2. Выберите для этого сервера движок sing-box, и он заработает здесь.</string>
+    <string name="file_too_large">Файл больше %1$d МБ</string>
     <string name="ikev2_vpn_manager_unavailable">Системная служба VPN недоступна</string>
     <string name="ikev2_cert_unavailable">Не удалось прочитать выбранный клиентский сертификат. Выберите его заново.</string>
     <string name="ikev2_cert_not_exportable">Закрытый ключ этого сертификата аппаратный и не подходит для IKEv2. Установите программный сертификат.</string>

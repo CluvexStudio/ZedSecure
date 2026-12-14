@@ -633,6 +633,7 @@
     <string name="masterdns_session_refused">%1$d resolvers work, but the server did not accept a session (%2$s). Check the key and encryption method, or the server may be down.</string>
     <string name="masterdns_stalled">Time ran out while resolvers were still being tested (%1$d of %2$d checked, %3$d usable). Use a shorter resolver list, or turn on the DNS pool.</string>
     <string name="ikev2_requires_ipsec">This device has no IKEv2 of its own. Set the engine of this server to sing-box to use it here.</string>
+    <string name="file_too_large">That file is larger than %1$d MB</string>
     <string name="ikev2_vpn_manager_unavailable">The system VPN service is unavailable</string>
     <string name="ikev2_cert_unavailable">The selected client certificate could not be read. Pick it again in the profile.</string>
     <string name="ikev2_cert_not_exportable">The private key of this certificate is hardware-backed and cannot be used for IKEv2. Install a software-backed certificate instead.</string>

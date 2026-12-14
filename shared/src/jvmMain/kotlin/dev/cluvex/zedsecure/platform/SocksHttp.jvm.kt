@@ -183,7 +183,7 @@ private fun readHttpLine(inp: InputStream): String? {
 }
 
 private fun readHttpBody(inp: InputStream, headers: Map<String, String>): ByteArray {
-    val out = ByteArrayOutputStream()
+    val out = CappedBody()
     val buffer = ByteArray(16 * 1024)
     val chunked = headers["transfer-encoding"]?.contains("chunked", ignoreCase = true) == true
     val length = headers["content-length"]?.substringBefore(',')?.trim()?.toLongOrNull()
@@ -202,7 +202,7 @@ private fun readHttpBody(inp: InputStream, headers: Map<String, String>): ByteAr
             while (left > 0) {
                 val n = inp.read(buffer, 0, minOf(buffer.size.toLong(), left).toInt())
                 if (n < 0) throw EOFException("the chunked body was cut short")
-                out.write(buffer, 0, n)
+                out.add(buffer, n)
                 left -= n
             }
             readHttpLine(inp)
@@ -212,14 +212,14 @@ private fun readHttpBody(inp: InputStream, headers: Map<String, String>): ByteAr
             while (left > 0) {
                 val n = inp.read(buffer, 0, minOf(buffer.size.toLong(), left).toInt())
                 if (n < 0) throw EOFException("the body was cut short")
-                out.write(buffer, 0, n)
+                out.add(buffer, n)
                 left -= n
             }
         }
         else -> while (true) {
             val n = inp.read(buffer)
             if (n < 0) break
-            out.write(buffer, 0, n)
+            out.add(buffer, n)
         }
     }
     return out.toByteArray()

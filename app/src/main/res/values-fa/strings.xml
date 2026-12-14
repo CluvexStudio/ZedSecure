@@ -623,6 +623,7 @@
     <string name="masterdns_session_refused">%1$d ریزالور کار می‌کنند، اما سرور نشست را نپذیرفت (%2$s). کلید و روش رمزنگاری را بررسی کنید، یا شاید سرور خاموش است.</string>
     <string name="masterdns_stalled">زمان تمام شد و تست ریزالورها هنوز ادامه داشت (%1$d از %2$d بررسی شد، %3$d قابل‌استفاده). فهرست ریزالورها را کوتاه‌تر کنید یا استخر DNS را روشن کنید.</string>
     <string name="ikev2_requires_ipsec">این دستگاه IKEv2 داخلی ندارد. موتور این سرور را روی sing-box بگذارید تا همین‌جا کار کند.</string>
+    <string name="file_too_large">این فایل از %1$d مگابایت بزرگ‌تر است</string>
     <string name="ikev2_vpn_manager_unavailable">سرویس VPN سیستم در دسترس نیست</string>
     <string name="ikev2_cert_unavailable">گواهی کلاینت انتخاب‌شده خوانده نشد. دوباره در پروفایل انتخابش کنید.</string>
     <string name="ikev2_cert_not_exportable">کلید خصوصی این گواهی سخت‌افزاری است و برای IKEv2 قابل استفاده نیست. گواهی نرم‌افزاری نصب کنید.</string>

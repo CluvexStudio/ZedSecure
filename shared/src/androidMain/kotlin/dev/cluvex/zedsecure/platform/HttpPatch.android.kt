@@ -30,7 +30,7 @@ internal actual suspend fun httpPatchJson(
         connection.outputStream.use { it.write(body.encodeToByteArray()) }
         val code = connection.responseCode
         val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-        HttpTextResponse(code, stream?.bufferedReader()?.use { it.readText() }.orEmpty(), emptyMap())
+        HttpTextResponse(code, stream?.readCappedText().orEmpty(), emptyMap())
     } catch (e: NullPointerException) {
         throw platformHttpFailure(e)
     } finally {
