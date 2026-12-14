@@ -158,7 +158,7 @@ jobs:
           done
 
       - name: Build the installer and the portable build
-        run: ./gradlew --warning-mode all :desktop:packageMsi :desktop:createDistributable
+        run: ./gradlew --no-configuration-cache --warning-mode all :desktop:packageMsi :desktop:createDistributable
 
       - name: Assemble the release files
         shell: bash
