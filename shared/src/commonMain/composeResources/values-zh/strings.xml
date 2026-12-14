@@ -555,6 +555,10 @@
 
     <string name="title_pref_is_booted">开机自动连接</string>
     <string name="summary_pref_is_booted">开机时连接到所选服务器。不一定总能成功</string>
+    <string name="auto_connect_at_start_title">打开 ZedSecure 时自动连接</string>
+    <string name="auto_connect_at_start_summary">应用启动后立即连接到所选服务器</string>
+    <string name="start_in_tray_title">启动到托盘</string>
+    <string name="start_in_tray_summary">启动时不显示窗口，点击托盘图标即可打开</string>
     <string name="title_pref_delay_test_url">真实延迟测试 URL</string>
     <string name="title_pref_real_ping_concurrency">并发真实延迟测试数</string>
     <string name="title_pref_ip_api_url">连接信息 URL</string>

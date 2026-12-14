@@ -522,6 +522,10 @@
     <string name="title_pref_fragment_maxsplit">Divisiones máximas del fragmento</string>
     <string name="title_pref_is_booted">Conectar automáticamente al iniciar</string>
     <string name="summary_pref_is_booted">Se conecta al servidor seleccionado al iniciar el dispositivo. Puede que no siempre lo consiga</string>
+    <string name="auto_connect_at_start_title">Conectar al abrir ZedSecure</string>
+    <string name="auto_connect_at_start_summary">Se conecta al servidor seleccionado en cuanto se abre la aplicación</string>
+    <string name="start_in_tray_title">Iniciar en la bandeja</string>
+    <string name="start_in_tray_summary">Se abre sin ventana. Pulsa el icono de la bandeja para mostrarla</string>
     <string name="title_pref_delay_test_url">URL de prueba de latencia real</string>
     <string name="title_pref_real_ping_concurrency">Pruebas de latencia real simultáneas</string>
     <string name="title_pref_ip_api_url">URL de información de conexión</string>

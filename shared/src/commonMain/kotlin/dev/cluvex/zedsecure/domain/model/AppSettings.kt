@@ -436,6 +436,8 @@ data class AppSettings(
     val autoSelectExcludedCountries: List<String> = emptyList(),
 
     val autoConnectOnBoot: Boolean = false,
+
+    val startInTray: Boolean = false,
     val delayTestUrl: String = "https://www.gstatic.com/generate_204",
     val realPingConcurrency: Int = 16,
     val ipApiUrl: String = "https://api.ip.sb/geoip",

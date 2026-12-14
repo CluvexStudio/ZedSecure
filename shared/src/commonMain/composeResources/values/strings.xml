@@ -554,6 +554,10 @@
 
     <string name="title_pref_is_booted">Auto connect at startup</string>
     <string name="summary_pref_is_booted">Connects to the selected server on boot. May not always succeed</string>
+    <string name="auto_connect_at_start_title">Connect when ZedSecure opens</string>
+    <string name="auto_connect_at_start_summary">Connects to the selected server as soon as the app starts</string>
+    <string name="start_in_tray_title">Start in the tray</string>
+    <string name="start_in_tray_summary">Opens without a window. Click the tray icon to show it</string>
     <string name="title_pref_delay_test_url">Real delay test URL</string>
     <string name="title_pref_real_ping_concurrency">Concurrent real-delay tests</string>
     <string name="title_pref_ip_api_url">Connection info URL</string>

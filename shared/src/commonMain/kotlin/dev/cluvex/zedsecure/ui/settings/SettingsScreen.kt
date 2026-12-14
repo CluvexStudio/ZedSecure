@@ -1031,8 +1031,9 @@ private fun BentoRoot(
             title = stringResource(Res.string.title_advanced),
             summary = stringResource(Res.string.summary_advanced),
             art = SettingsArts.Advanced,
-            keywords = listOf(
-                stringResource(Res.string.title_pref_is_booted),
+            keywords = listOfNotNull(
+                stringResource(if (platform.isComputer) Res.string.auto_connect_at_start_title else Res.string.title_pref_is_booted),
+                if (platform.isComputer) stringResource(Res.string.start_in_tray_title) else null,
                 stringResource(Res.string.title_pref_delay_test_url),
                 stringResource(Res.string.title_pref_real_ping_concurrency),
                 stringResource(Res.string.title_pref_ip_api_url),
@@ -2782,6 +2783,7 @@ private fun AdvancedPage(
     modifier: Modifier,
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
 ) {
+    val onComputer = LocalPlatform.current.isComputer
     SettingsPageScaffold(
         title = stringResource(Res.string.title_advanced),
         art = SettingsArts.Advanced,
@@ -2791,11 +2793,19 @@ private fun AdvancedPage(
     ) {
         SettingsGroup {
             SettingsSwitchRow(
-                title = stringResource(Res.string.title_pref_is_booted),
-                summary = stringResource(Res.string.summary_pref_is_booted),
+                title = stringResource(if (onComputer) Res.string.auto_connect_at_start_title else Res.string.title_pref_is_booted),
+                summary = stringResource(if (onComputer) Res.string.auto_connect_at_start_summary else Res.string.summary_pref_is_booted),
                 checked = s.autoConnectOnBoot,
                 onCheckedChange = { v -> onUpdate { it.copy(autoConnectOnBoot = v) } },
             )
+            if (onComputer) {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.start_in_tray_title),
+                    summary = stringResource(Res.string.start_in_tray_summary),
+                    checked = s.startInTray,
+                    onCheckedChange = { v -> onUpdate { it.copy(startInTray = v) } },
+                )
+            }
             SettingsEditRow(
                 title = stringResource(Res.string.title_pref_delay_test_url),
                 value = s.delayTestUrl,

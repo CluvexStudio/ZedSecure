@@ -545,6 +545,10 @@
     <string name="title_pref_fragment_maxsplit">حداکثر شکست Fragment</string>
     <string name="title_pref_is_booted">اتصال خودکار هنگام روشن شدن</string>
     <string name="summary_pref_is_booted">هنگام بوت به سرور انتخاب‌شده وصل می‌شود. ممکن است همیشه موفق نباشد</string>
+    <string name="auto_connect_at_start_title">اتصال با باز شدن برنامه</string>
+    <string name="auto_connect_at_start_summary">همین که برنامه باز شود به سرور انتخاب‌شده وصل می‌شود</string>
+    <string name="start_in_tray_title">شروع در سینی سیستم</string>
+    <string name="start_in_tray_summary">بدون پنجره باز می‌شود. برای دیدنش روی آیکن کنار ساعت بزنید</string>
     <string name="title_pref_delay_test_url">آدرس تست تأخیر واقعی</string>
     <string name="title_pref_real_ping_concurrency">تعداد تست‌های همزمان تأخیر واقعی</string>
     <string name="title_pref_ip_api_url">آدرس اطلاعات اتصال</string>
