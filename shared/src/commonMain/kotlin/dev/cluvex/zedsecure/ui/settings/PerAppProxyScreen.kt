@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -137,7 +140,14 @@ fun PerAppProxyScreen(
         onUpdate { it.copy(perAppPackages = next) }
     }
 
-    Column(modifier.fillMaxSize().padding(contentPadding)) {
+    val direction = LocalLayoutDirection.current
+    Column(
+        modifier.fillMaxSize().padding(
+            start = contentPadding.calculateStartPadding(direction),
+            top = contentPadding.calculateTopPadding(),
+            end = contentPadding.calculateEndPadding(direction),
+        ),
+    ) {
         Spacer(Modifier.height(8.dp))
         SettingsHeader(
             title = stringResource(Res.string.per_app_title),
@@ -194,6 +204,7 @@ fun PerAppProxyScreen(
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 item(key = "per-app-actions") {

@@ -1,10 +1,13 @@
 package dev.cluvex.zedsecure.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -71,15 +74,21 @@ fun TorBridgesScreen(
         scope.launch(Dispatchers.Default) { pings[b.line] = TorBridges.ping(b, s.torSnowflakeRendezvous) }
     }
 
-    Column(modifier.fillMaxSize().padding(contentPadding)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Spacer(Modifier.height(8.dp))
-            SettingsHeader(
-                title = stringResource(Res.string.tor_bridges_title),
-                subtitle = transport,
-                art = SettingsArts.Tor,
-            )
-            Spacer(Modifier.height(8.dp))
+    val direction = LocalLayoutDirection.current
+    Column(
+        modifier.fillMaxSize().padding(
+            start = contentPadding.calculateStartPadding(direction),
+            top = contentPadding.calculateTopPadding(),
+            end = contentPadding.calculateEndPadding(direction),
+        ),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        SettingsHeader(
+            title = stringResource(Res.string.tor_bridges_title),
+            subtitle = transport,
+            art = SettingsArts.Tor,
+        )
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
             Text(
                 stringResource(Res.string.tor_bridges_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -112,7 +121,11 @@ fun TorBridgesScreen(
             )
         } else {
             val listState = rememberLazyListState()
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).mouseDragScrollVertical(listState), state = listState) {
+            LazyColumn(
+                Modifier.fillMaxWidth().weight(1f).mouseDragScrollVertical(listState),
+                state = listState,
+                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+            ) {
                 items(bridges, key = { it.line }) { b ->
                     BridgeRow(
                         bridge = b,
