@@ -33,16 +33,20 @@ object SingBoxJson {
     )
 
     const val OPENVPN_TYPE = "openvpn-client"
+    const val IKEV2_TYPE = "ikev2-client"
+    const val MASQUE_TYPE = "masque-client"
 
     val ENDPOINT_TYPES = setOf(
-        "wireguard", "tailscale", OPENVPN_TYPE, "openconnect",
+        "wireguard", "tailscale", OPENVPN_TYPE, IKEV2_TYPE, MASQUE_TYPE, "openconnect",
 
         "openvpn",
     )
 
     val NON_SERVER_OUTBOUND_TYPES = setOf("direct", "block", "dns", "selector", "urltest", "bridge")
 
-    val UDP_TYPES = setOf("tuic", "hysteria", "hysteria2", "wireguard", "tailscale", OPENVPN_TYPE, "openvpn")
+    val UDP_TYPES = setOf(
+        "tuic", "hysteria", "hysteria2", "wireguard", "tailscale", OPENVPN_TYPE, "openvpn", IKEV2_TYPE, MASQUE_TYPE,
+    )
 
     val GROUP_TYPES = setOf("selector", "urltest")
 
@@ -134,9 +138,11 @@ object SingBoxJson {
         val port: Int?,
 
         val fragment: String,
+
+        val overTcp: Boolean = false,
     ) {
         val label: String get() = typeLabel(type)
-        val udp: Boolean get() = type in UDP_TYPES
+        val udp: Boolean get() = type in UDP_TYPES && !overTcp
     }
 
     fun servers(text: String): List<Server> {
@@ -190,9 +196,23 @@ object SingBoxJson {
                 address = address,
                 port = port,
                 fragment = prettyJson.encodeToString(JsonObject.serializer(), fragment),
+                overTcp = runsOverTcp(entry, type),
             )
         }
         return servers
+    }
+
+    private fun runsOverTcp(entry: JsonObject, type: String): Boolean = when (type) {
+        OPENVPN_TYPE, "openvpn" -> {
+            val own = entry.string("network") ?: "udp"
+            val remotes = (entry["servers"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+            (if (entry["server"] != null || remotes.isEmpty()) listOf(own) else emptyList())
+                .plus(remotes.map { it.string("network") ?: own })
+                .all { it.startsWith("tcp") }
+        }
+        IKEV2_TYPE -> entry.string("transport") == "tcp"
+        MASQUE_TYPE -> entry.int("version") in 1..2
+        else -> false
     }
 
     private fun isServerOutbound(entry: JsonObject, type: String): Boolean = when (type) {
@@ -303,6 +323,8 @@ object SingBoxJson {
         "wireguard" -> "WireGuard"
         "tailscale" -> "Tailscale"
         "openvpn", OPENVPN_TYPE -> "OpenVPN"
+        IKEV2_TYPE -> "IKEv2"
+        MASQUE_TYPE -> "MASQUE"
         "openconnect" -> "OpenConnect"
         else -> type.uppercase()
     }
