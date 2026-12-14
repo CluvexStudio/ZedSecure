@@ -1,8 +1,11 @@
 package dev.cluvex.zedsecure.desktop.platform
 
+import dev.cluvex.zedsecure.core.TrafficTags
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -13,7 +16,10 @@ class DesktopStats(private val metricsPort: Int) {
     }
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
-    private val meter = DesktopMeter(totals = { read()?.let { (up, down) -> down to up } })
+    private val meter = DesktopMeter(totals = ::read)
+    private val seen = HashMap<String, LongArray>()
+    private var down = 0L
+    private var up = 0L
 
     fun start() = meter.start()
 
@@ -29,18 +35,21 @@ class DesktopStats(private val metricsPort: Int) {
 
         latestAutoSelect = vars["autoselect"]?.toString()
         if (dev.cluvex.zedsecure.core.AutoSelect.session.value != null) dev.cluvex.zedsecure.core.AutoSelect.poll()
-        val outbound = vars["stats"]?.jsonObject
-            ?.get("outbound")?.jsonObject ?: return@runCatching 0L to 0L
-        var up = 0L; var down = 0L
-
-        val autoMembers = outbound.keys.any { dev.cluvex.zedsecure.domain.config.AutoSelectTags.isMember(it) }
-        outbound.forEach { (tag, v) ->
-            if (tag == "direct" || tag == "block") return@forEach
-            if (autoMembers && !dev.cluvex.zedsecure.domain.config.AutoSelectTags.isMember(tag)) return@forEach
-            val o = v.jsonObject
-            up += runCatching { o["uplink"]?.jsonPrimitive?.content?.toLong() ?: 0L }.getOrDefault(0L)
-            down += runCatching { o["downlink"]?.jsonPrimitive?.content?.toLong() ?: 0L }.getOrDefault(0L)
-        }
-        up to down
+        add(vars["stats"]?.jsonObject?.get("outbound")?.jsonObject.orEmpty())
     }.getOrNull()
+
+    internal fun add(outbounds: Map<String, JsonElement>): Pair<Long, Long> {
+        val moved = outbounds.mapValues { (tag, counters) ->
+            val now = longArrayOf(counters.count("downlink"), counters.count("uplink"))
+            val last = seen.put(tag, now)
+            LongArray(2) { i -> if (last == null || now[i] < last[i]) now[i] else now[i] - last[i] }
+        }
+        val (newDown, newUp) = TrafficTags.pick(moved)
+        down += newDown
+        up += newUp
+        return down to up
+    }
+
+    private fun JsonElement.count(name: String): Long =
+        ((this as? JsonObject)?.get(name) as? JsonPrimitive)?.content?.toLongOrNull() ?: 0L
 }

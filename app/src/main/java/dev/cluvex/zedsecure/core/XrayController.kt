@@ -98,38 +98,19 @@ object XrayController {
         trafficDeltaOf(runCatching { controller?.queryAllOutboundTrafficStats() }.getOrNull())
 
     fun trafficDeltaOf(stats: String?): Pair<Long, Long> {
-        val raw = stats ?: return 0L to 0L
-        var down = 0L
-        var up = 0L
-
         val byTag = HashMap<String, LongArray>()
-        for (entry in raw.split(';')) {
-            if (entry.isEmpty()) continue
+        for (entry in stats.orEmpty().split(';')) {
             val parts = entry.split(',')
             if (parts.size != 3) continue
             val value = parts[2].toLongOrNull() ?: continue
-            if (parts[0] !in NOT_A_METER) {
-                val slot = byTag.getOrPut(parts[0]) { LongArray(2) }
-                when (parts[1]) {
-                    "downlink" -> slot[0] += value
-                    "uplink" -> slot[1] += value
-                }
-            }
-
-            if (parts[0] != "proxy" && !dev.cluvex.zedsecure.domain.config.AutoSelectTags.isMember(parts[0])) continue
+            val slot = byTag.getOrPut(parts[0]) { LongArray(2) }
             when (parts[1]) {
-                "downlink" -> down += value
-                "uplink" -> up += value
+                "downlink" -> slot[0] += value
+                "uplink" -> slot[1] += value
             }
         }
-        if (down == 0L && up == 0L && byTag.isNotEmpty()) {
-            val busiest = byTag.values.maxByOrNull { it[0] + it[1] }
-            if (busiest != null) return busiest[0] to busiest[1]
-        }
-        return down to up
+        return TrafficTags.pick(byTag)
     }
-
-    private val NOT_A_METER = setOf("direct", "block", "blocked", "dns-out", "dns_out", "api", "fragment")
 
     fun measureDelay(url: String): Long =
         runCatching { ready()?.measureDelay(url) ?: -1L }.getOrDefault(-1L)
