@@ -1345,6 +1345,10 @@
     <string name="tour_replay_subtitle">Короткая прогулка по экранам с указанием на сами кнопки.</string>
     <string name="monitor_title">Монитор</string>
     <string name="ai_title">ИИ-ассистент</string>
+    <string name="ai_confirm_delete_title">Удалить этот сервер?</string>
+    <string name="ai_confirm_delete_text">Помощник хочет удалить «%1$s». Отменить это нельзя.</string>
+    <string name="ai_confirm_disconnect_title">Отключиться?</string>
+    <string name="ai_confirm_disconnect_text">Помощник хочет остановить VPN.</string>
     <string name="ai_subtitle">Поиск причин, замеры сети и правка настроек с вашим ключом Gemini, Claude или ChatGPT</string>
     <string name="ai_enable_title">Включить ассистента</string>
     <string name="ai_enable_sub">Выключено, пока вы его не включите. Работает на вашем ключе API и вашем аккаунте. Через нас ничего не проходит.</string>

@@ -1344,6 +1344,10 @@
     <string name="tour_replay_subtitle">Walk through the screens, pointing at the real buttons.</string>
     <string name="monitor_title">Live monitor</string>
     <string name="ai_title">AI assistant</string>
+    <string name="ai_confirm_delete_title">Delete this server?</string>
+    <string name="ai_confirm_delete_text">The assistant wants to delete “%1$s”. This cannot be undone.</string>
+    <string name="ai_confirm_disconnect_title">Disconnect?</string>
+    <string name="ai_confirm_disconnect_text">The assistant wants to stop the VPN.</string>
     <string name="ai_subtitle">Diagnose problems, measure your network and fix settings with your own Gemini, Claude or ChatGPT key</string>
     <string name="ai_enable_title">Turn the assistant on</string>
     <string name="ai_enable_sub">Off until you turn it on. It runs on your own API key and account. Nothing passes through us.</string>

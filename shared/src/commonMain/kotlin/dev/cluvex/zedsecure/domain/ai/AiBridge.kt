@@ -25,6 +25,8 @@ interface AiAppBridge {
 
     fun deleteServer(id: String): String
 
+    fun serverName(id: String): String? = null
+
     suspend fun createServer(kind: String, name: String, optionsJson: String): String
 
     fun protocolsJson(): String

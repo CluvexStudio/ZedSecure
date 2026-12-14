@@ -1345,6 +1345,10 @@
     <string name="tour_replay_subtitle">带你走一遍各个界面，直接指向真正的按钮。</string>
     <string name="monitor_title">实时监控</string>
     <string name="ai_title">AI 助手</string>
+    <string name="ai_confirm_delete_title">删除此服务器？</string>
+    <string name="ai_confirm_delete_text">助手想删除“%1$s”，此操作无法撤销。</string>
+    <string name="ai_confirm_disconnect_title">断开连接？</string>
+    <string name="ai_confirm_disconnect_text">助手想停止 VPN。</string>
     <string name="ai_subtitle">使用你自己的 Gemini、Claude 或 ChatGPT 密钥诊断问题、测量网络并修正设置</string>
     <string name="ai_enable_title">启用助手</string>
     <string name="ai_enable_sub">默认关闭，需你手动开启。使用你自己的 API 密钥和账户运行，不经过我们。</string>

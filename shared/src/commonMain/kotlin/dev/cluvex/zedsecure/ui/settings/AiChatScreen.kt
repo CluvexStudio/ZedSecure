@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,9 +41,17 @@ import dev.cluvex.zedsecure.domain.ai.AiClient
 import dev.cluvex.zedsecure.domain.ai.AiRole
 import dev.cluvex.zedsecure.domain.ai.AiSettings
 import dev.cluvex.zedsecure.domain.ai.AiSystemPrompt
+import dev.cluvex.zedsecure.domain.ai.AiTools
 import dev.cluvex.zedsecure.domain.ai.AiTurn
 import dev.cluvex.zedsecure.shared.resources.Res
+import dev.cluvex.zedsecure.shared.resources.action_cancel
+import dev.cluvex.zedsecure.shared.resources.action_delete
+import dev.cluvex.zedsecure.shared.resources.action_disconnect
 import dev.cluvex.zedsecure.shared.resources.ai_chat_hint
+import dev.cluvex.zedsecure.shared.resources.ai_confirm_delete_text
+import dev.cluvex.zedsecure.shared.resources.ai_confirm_delete_title
+import dev.cluvex.zedsecure.shared.resources.ai_confirm_disconnect_text
+import dev.cluvex.zedsecure.shared.resources.ai_confirm_disconnect_title
 import dev.cluvex.zedsecure.shared.resources.ai_example_fastest
 import dev.cluvex.zedsecure.shared.resources.ai_example_hot
 import dev.cluvex.zedsecure.shared.resources.ai_example_mtu
@@ -52,6 +61,10 @@ import dev.cluvex.zedsecure.shared.resources.ai_intro_readonly
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import dev.cluvex.zedsecure.ui.platform.mouseDragScrollVertical
+
+private class AiQuestion(val tool: String, val server: String?) {
+    val answer = kotlinx.coroutines.CompletableDeferred<Boolean>()
+}
 
 @Composable
 fun AiChatScreen(
@@ -70,6 +83,7 @@ fun AiChatScreen(
     val steps = remember { mutableStateListOf<String>() }
     var draft by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var question by remember { mutableStateOf<AiQuestion?>(null) }
     val listState = rememberLazyListState()
 
     val agent = remember(settings.provider, settings.model(), settings.allowChanges, languageName) {
@@ -86,6 +100,38 @@ fun AiChatScreen(
                 extra = settings.extraPrompt,
             ),
             allowChanges = settings.allowChanges,
+            confirm = { call ->
+                val asked = AiQuestion(call.name, bridge.serverName(AiTools.idOf(call)))
+                question = asked
+                try {
+                    asked.answer.await()
+                } finally {
+                    question = null
+                }
+            },
+        )
+    }
+    question?.let { asked ->
+        val deletes = asked.tool == "delete_server"
+        AlertDialog(
+            onDismissRequest = { asked.answer.complete(false) },
+            title = {
+                Text(stringResource(if (deletes) Res.string.ai_confirm_delete_title else Res.string.ai_confirm_disconnect_title))
+            },
+            text = {
+                Text(
+                    if (deletes) stringResource(Res.string.ai_confirm_delete_text, asked.server.orEmpty())
+                    else stringResource(Res.string.ai_confirm_disconnect_text),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { asked.answer.complete(true) }) {
+                    Text(stringResource(if (deletes) Res.string.action_delete else Res.string.action_disconnect))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { asked.answer.complete(false) }) { Text(stringResource(Res.string.action_cancel)) }
+            },
         )
     }
 

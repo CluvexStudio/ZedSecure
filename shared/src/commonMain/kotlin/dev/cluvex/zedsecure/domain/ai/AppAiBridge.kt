@@ -151,6 +151,8 @@ class AppAiBridge(
         )
     }
 
+    override fun serverName(id: String): String? = repository.profiles.value.firstOrNull { it.id == id }?.name
+
     override fun deleteServer(id: String): String {
         val profile = repository.profiles.value.firstOrNull { it.id == id } ?: return notFound(id)
         repository.remove(id)

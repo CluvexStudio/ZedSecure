@@ -6,6 +6,7 @@ class AiAgent(
     private val model: String,
     private val systemPrompt: String,
     private val allowChanges: Boolean,
+    private val confirm: suspend (AiToolCall) -> Boolean = { false },
 ) {
     private val maxRounds = 12
 
@@ -53,7 +54,11 @@ class AiAgent(
 
                     val results = turn.calls.map { call ->
                         onStep(Step.Calling(call.name, call.argumentsJson))
-                        val result = AiTools.run(call, bridge)
+                        val result = if (tools.any { it.name == call.name && it.destructive } && !confirm(call)) {
+                            AiToolResult(call.id, call.name, "the user said no, so nothing was changed", failed = true)
+                        } else {
+                            AiTools.run(call, bridge)
+                        }
                         onStep(Step.Called(result))
                         result
                     }

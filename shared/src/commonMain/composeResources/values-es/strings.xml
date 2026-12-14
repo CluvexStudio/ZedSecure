@@ -1298,6 +1298,10 @@
     <string name="tour_replay_subtitle">Recorre las pantallas, señalando los botones reales.</string>
     <string name="monitor_title">Monitor en vivo</string>
     <string name="ai_title">Asistente de IA</string>
+    <string name="ai_confirm_delete_title">¿Eliminar este servidor?</string>
+    <string name="ai_confirm_delete_text">El asistente quiere eliminar «%1$s». No se puede deshacer.</string>
+    <string name="ai_confirm_disconnect_title">¿Desconectar?</string>
+    <string name="ai_confirm_disconnect_text">El asistente quiere detener la VPN.</string>
     <string name="ai_subtitle">Diagnostica problemas, mide tu red y corrige ajustes con tu propia clave de Gemini, Claude o ChatGPT</string>
     <string name="ai_enable_title">Activar el asistente</string>
     <string name="ai_enable_sub">Desactivado hasta que lo actives. Funciona con tu propia clave de API y tu cuenta. Nada pasa por nosotros.</string>

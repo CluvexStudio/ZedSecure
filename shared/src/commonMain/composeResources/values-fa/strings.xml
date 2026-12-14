@@ -1337,6 +1337,10 @@
     <string name="tour_replay_subtitle">یک گشت کوتاه در صفحه‌ها، با اشاره به دکمه‌های واقعی.</string>
     <string name="monitor_title">مانیتور زنده</string>
     <string name="ai_title">دستیار هوش مصنوعی</string>
+    <string name="ai_confirm_delete_title">این سرور حذف شود؟</string>
+    <string name="ai_confirm_delete_text">دستیار می‌خواهد «%1$s» را حذف کند. این کار برگشت ندارد.</string>
+    <string name="ai_confirm_disconnect_title">اتصال قطع شود؟</string>
+    <string name="ai_confirm_disconnect_text">دستیار می‌خواهد VPN را قطع کند.</string>
     <string name="ai_subtitle">مشکل‌یابی، اندازه‌گیری شبکه و اصلاح تنظیمات با کلید خودتان از Gemini، Claude یا ChatGPT</string>
     <string name="ai_enable_title">روشن کردن دستیار</string>
     <string name="ai_enable_sub">تا خودتان روشن نکنید خاموش است. با کلید API و حساب خودتان کار می‌کند و چیزی از ما رد نمی‌شود.</string>

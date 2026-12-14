@@ -180,6 +180,10 @@ object AiTools {
         ),
     )
 
+    fun idOf(call: AiToolCall): String = runCatching {
+        aiJson.parseToJsonElement(call.argumentsJson).jsonObject["id"]?.jsonPrimitive?.contentOrNull
+    }.getOrNull().orEmpty()
+
     suspend fun run(call: AiToolCall, bridge: AiAppBridge): AiToolResult {
         val args = runCatching { aiJson.parseToJsonElement(call.argumentsJson).jsonObject }
             .getOrElse { JsonObject(emptyMap()) }
