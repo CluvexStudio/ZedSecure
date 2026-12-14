@@ -73,7 +73,7 @@ class PerAppTun(
         state = dir
         fun stage(withIpv6: Boolean) {
             File(dir, "engine.json").writeText(
-                config(socksPort, programs, include, physicalInterface, withIpv6, HevWindowsTun.ADAPTER, stack = "gvisor"),
+                config(socksPort, programs, include, physicalInterface, withIpv6, HevWindowsTun.ADAPTER),
             )
             File(dir, "tun.properties").writeText(HevWindowsTun.plan(bypassIps, dnsServers, withIpv6))
             File(dir, "engine.path").writeText(xray.absolutePath)
@@ -129,7 +129,6 @@ class PerAppTun(
             physicalInterface: String?,
             ipv6: Boolean,
             adapter: String,
-            stack: String = "mixed",
         ): String {
             val pick = if (include) "proxy" else "direct"
             val rest = if (include) "direct" else "proxy"
@@ -149,7 +148,6 @@ class PerAppTun(
                             if (ipv6) add(JsonPrimitive("${HevWindowsTun.ADDRESS6}/126"))
                         }
                         put("auto_route", false)
-                        put("stack", stack)
                     }
                 }
                 putJsonArray("outbounds") {

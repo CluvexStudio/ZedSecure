@@ -491,7 +491,7 @@ object LinuxBroker {
         |  addr='"172.19.0.1/30"'
         |  [ -n "${'$'}V6" ] && addr="${'$'}addr,\"fdfe:dcba:9876::1/126\""
         |  printf '{"log":{"level":"warn","timestamp":true},'
-        |  printf '"inbounds":[{"type":"tun","tag":"tun-in","interface_name":"%s","address":[%s],"auto_route":false,"stack":"mixed"}],' "${'$'}TUN" "${'$'}addr"
+        |  printf '"inbounds":[{"type":"tun","tag":"tun-in","interface_name":"%s","address":[%s],"auto_route":false}],' "${'$'}TUN" "${'$'}addr"
         |  printf '"outbounds":[{"type":"socks","tag":"proxy","server":"127.0.0.1","server_port":%s,"version":"5"},{"type":"direct","tag":"direct"}],' "${'$'}1"
         |  if [ -n "${'$'}3" ]; then printf '"route":{"find_process":true,"default_interface":"%s",' "${'$'}3"; else printf '"route":{"find_process":true,"auto_detect_interface":true,'; fi
         |  printf '"rules":[{"port":53,"outbound":"proxy"},{"process_path":[%s],"outbound":"%s"},{"process_name":[%s],"outbound":"%s"}],"final":"%s"}}\n' "${'$'}(app_list "${'$'}RUN/apps" path)" "${'$'}pick" "${'$'}(app_list "${'$'}RUN/apps" name)" "${'$'}pick" "${'$'}rest"
