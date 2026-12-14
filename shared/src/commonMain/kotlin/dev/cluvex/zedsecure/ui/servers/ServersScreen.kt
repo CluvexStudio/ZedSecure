@@ -395,7 +395,7 @@ fun ServersScreen(
 
     val spoofCandidates = servers.filter {
         it.rawPayload() != null && !it.isManagedTunnel && !it.isProxyChain &&
-            !it.isCrossChain && !it.isSniSpoof
+            !it.isCrossChain && !it.isSniSpoof && !it.isIkev2
     }
     val crossCarriers = servers.filter { it.canCarryChain && !it.isCrossChain }
     val crossExits = servers.filter { it.canDialThroughProxy && !it.isCrossChain }

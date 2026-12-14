@@ -1154,6 +1154,17 @@
     <string name="nav_style_minimal">مینیمال</string>
 
     <string name="ikev2_secret_stored">از قبل ذخیره شده. خالی بگذارید تا همان بماند، یا مقدار تازه بنویسید تا جایگزین شود.</string>
+    <string name="ikev2_engine">موتور</string>
+    <string name="ikev2_engine_android">اندروید</string>
+    <string name="ikev2_engine_computer">همین کامپیوتر</string>
+    <string name="ikev2_engine_singbox_note">در زنجیره، با قوانین مسیریابی، پروکسی هر برنامه و پینگ واقعی کار می‌کند.</string>
+    <string name="ikev2_file_none">فایلی انتخاب نشده</string>
+    <string name="ikev2_file_hint">یک فایل p12. یا pfx.، یا فایل PEM که گواهی و کلیدش را با هم دارد. همراه همین سرور نگه داشته می‌شود.</string>
+    <string name="ikev2_file_password">رمز فایل</string>
+    <string name="ikev2_file_open">باز کردن</string>
+    <string name="ikev2_file_wrong_password">این رمز فایل را باز نمی‌کند.</string>
+    <string name="ikev2_file_no_key">داخل این فایل کلید خصوصی نیست. یک فایل p12. یا pfx. بدهید، یا فایل PEM که گواهی و کلیدش را با هم دارد.</string>
+    <string name="ikev2_cert_needs_singbox">برای ورود با گواهی روی این دستگاه، موتور را روی sing-box بگذارید.</string>
     <string name="fault_heading_connect">وصل نشد</string>
     <string name="fault_heading_health">وصل شد، ولی ترافیک رد نمی‌شود</string>
     <string name="fault_open_logs">باز کردن لاگ</string>

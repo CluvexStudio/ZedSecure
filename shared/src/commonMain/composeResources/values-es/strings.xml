@@ -1116,6 +1116,17 @@
     <string name="nav_style_underline">Subrayado</string>
     <string name="nav_style_minimal">Minimalista</string>
     <string name="ikev2_secret_stored">Ya está guardado. Déjalo en blanco para conservarlo o escribe uno nuevo para reemplazarlo.</string>
+    <string name="ikev2_engine">Motor</string>
+    <string name="ikev2_engine_android">Android</string>
+    <string name="ikev2_engine_computer">Este equipo</string>
+    <string name="ikev2_engine_singbox_note">Funciona en cadenas, con reglas de enrutamiento, por aplicación y con ping real.</string>
+    <string name="ikev2_file_none">Sin archivo</string>
+    <string name="ikev2_file_hint">Un archivo .p12 o .pfx, o un PEM con el certificado y su clave. Se guarda con este servidor.</string>
+    <string name="ikev2_file_password">Contraseña del archivo</string>
+    <string name="ikev2_file_open">Abrir</string>
+    <string name="ikev2_file_wrong_password">Esa contraseña no abre el archivo.</string>
+    <string name="ikev2_file_no_key">Ese archivo no contiene la clave privada. Usa un .p12, un .pfx o un PEM con el certificado y su clave.</string>
+    <string name="ikev2_cert_needs_singbox">Para entrar con un certificado aquí, pon el motor en sing-box.</string>
     <string name="fault_heading_connect">No se pudo conectar</string>
     <string name="fault_heading_health">Conectado, pero el tráfico no pasa</string>
     <string name="fault_open_logs">Abrir registros</string>

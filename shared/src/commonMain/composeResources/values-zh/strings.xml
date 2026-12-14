@@ -1162,6 +1162,17 @@
     <string name="nav_style_minimal">极简</string>
 
     <string name="ikev2_secret_stored">已保存。留空即保持不变，输入新值则替换。</string>
+    <string name="ikev2_engine">引擎</string>
+    <string name="ikev2_engine_android">Android</string>
+    <string name="ikev2_engine_computer">本机系统</string>
+    <string name="ikev2_engine_singbox_note">可用于代理链，支持路由规则、分应用和真实延迟。</string>
+    <string name="ikev2_file_none">未选择文件</string>
+    <string name="ikev2_file_hint">.p12 或 .pfx 文件，或同时包含证书和密钥的 PEM 文件。随此服务器一起保存。</string>
+    <string name="ikev2_file_password">文件密码</string>
+    <string name="ikev2_file_open">打开</string>
+    <string name="ikev2_file_wrong_password">密码无法打开该文件。</string>
+    <string name="ikev2_file_no_key">该文件中没有私钥。请使用 .p12、.pfx，或同时包含证书和密钥的 PEM 文件。</string>
+    <string name="ikev2_cert_needs_singbox">要在此使用证书登录，请将引擎设为 sing-box。</string>
     <string name="fault_heading_connect">无法连接</string>
     <string name="fault_heading_health">已连接，但流量无法通过</string>
     <string name="fault_open_logs">打开日志</string>

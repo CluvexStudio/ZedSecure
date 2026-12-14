@@ -15,7 +15,7 @@ class DesktopIkev2(
         if (profile.server.isBlank()) return fail("The IKEv2 profile has no server")
         return when (profile.effectiveAuth) {
             Ikev2Auth.CERTIFICATE, Ikev2Auth.EAP_TLS ->
-                fail("Certificate sign-in lives in Android's key store; use a username and password or a pre-shared key on the desktop")
+                fail("This computer's own IKEv2 cannot sign in with a certificate here; set this server's engine to sing-box")
             else -> when (os) {
                 Os.WINDOWS -> windows()
                 Os.LINUX -> linux()
@@ -47,7 +47,7 @@ class DesktopIkev2(
 
     private fun windows(): Result<Unit> {
         if (profile.effectiveAuth == Ikev2Auth.PSK) {
-            return fail("Windows signs in to IKEv2 with a username and password, not a pre-shared key")
+            return fail("Windows signs in to IKEv2 with a username and password, not a pre-shared key; set this server's engine to sing-box")
         }
         val dir = workDir.also { it.mkdirs() }
         val ca = caFile(dir, "ikev2-ca.cer", der = true)
@@ -103,9 +103,9 @@ class DesktopIkev2(
     }
 
     private fun linux(): Result<Unit> {
-        if (!onPath("nmcli")) return fail("IKEv2 on Linux needs NetworkManager (nmcli)")
+        if (!onPath("nmcli")) return fail("IKEv2 on Linux needs NetworkManager (nmcli); or set this server's engine to sing-box")
         if (STRONGSWAN_PLUGIN.none { File(it).isFile }) {
-            return fail("Install NetworkManager-strongswan (network-manager-strongswan) to use IKEv2")
+            return fail("Install NetworkManager-strongswan (network-manager-strongswan), or set this server's engine to sing-box")
         }
         val store = File(System.getProperty("user.home"), ".local/share/zedsecure").apply { mkdirs() }
         val ca = caFile(store, "ikev2-ca.pem", der = false)
@@ -324,9 +324,6 @@ class DesktopIkev2(
         )
     }
 
-    private fun onPath(tool: String): Boolean =
-        System.getenv("PATH").orEmpty().split(File.pathSeparator).any { File(it, tool).canExecute() }
-
     private fun execWithEnv(cmd: List<String>, env: Map<String, String>, timeoutSec: Long, input: String? = null): Pair<Int, String> = try {
         val p = ProcessBuilder(cmd).redirectErrorStream(true).also { it.environment().putAll(env) }.start()
         p.outputStream.use { stdin -> input?.let { stdin.write(it.toByteArray(Charsets.UTF_8)) } }
@@ -345,6 +342,16 @@ class DesktopIkev2(
 
     companion object {
         const val NAME = "ZedSecure IKEv2"
+
+        fun availableHere(os: Os = Os.current): Boolean = when (os) {
+            Os.LINUX -> onPath("nmcli") && STRONGSWAN_PLUGIN.any { File(it).isFile }
+            Os.WINDOWS, Os.MACOS -> true
+            Os.OTHER -> false
+        }
+
+        private fun onPath(tool: String): Boolean =
+            System.getenv("PATH").orEmpty().split(File.pathSeparator).any { File(it, tool).canExecute() }
+
         private const val PAYLOAD_ID = "dev.cluvex.zedsecure.ikev2"
         private val STRONGSWAN_PLUGIN = listOf(
             "/usr/lib/NetworkManager/VPN/nm-strongswan-service.name",

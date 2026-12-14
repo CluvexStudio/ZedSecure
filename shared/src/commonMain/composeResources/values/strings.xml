@@ -1161,6 +1161,17 @@
     <string name="nav_style_minimal">Minimal</string>
 
     <string name="ikev2_secret_stored">Already saved. Leave blank to keep it, or type a new one to replace it.</string>
+    <string name="ikev2_engine">Engine</string>
+    <string name="ikev2_engine_android">Android</string>
+    <string name="ikev2_engine_computer">This computer</string>
+    <string name="ikev2_engine_singbox_note">Works in chains, with routing rules, per-app and a real ping.</string>
+    <string name="ikev2_file_none">No file</string>
+    <string name="ikev2_file_hint">A .p12 or .pfx file, or a PEM file with the certificate and its key. It is kept with this server.</string>
+    <string name="ikev2_file_password">File password</string>
+    <string name="ikev2_file_open">Open</string>
+    <string name="ikev2_file_wrong_password">That password does not open the file.</string>
+    <string name="ikev2_file_no_key">That file has no private key in it. Use a .p12 or .pfx file, or a PEM file that holds the certificate and its key.</string>
+    <string name="ikev2_cert_needs_singbox">Set the engine to sing-box to sign in with a certificate here.</string>
     <string name="fault_heading_connect">Could not connect</string>
     <string name="fault_heading_health">Connected, but traffic is not getting through</string>
     <string name="fault_open_logs">Open logs</string>

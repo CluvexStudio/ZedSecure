@@ -558,7 +558,7 @@
     <string name="oc_auth_title">Autenticación</string>
     <string name="oc_auth_connect">Continuar</string>
     <string name="oc_auth_cancel">Cancelar</string>
-    <string name="ikev2_requires_android11">IKEv2 requiere Android 11 o posterior</string>
+    <string name="ikev2_requires_android11">IKEv2 requiere Android 11 o posterior. Pon el motor de este servidor en sing-box para usarlo aquí.</string>
     <string name="core_start_failed">No se pudo iniciar el núcleo</string>
     <string name="core_start_failed_reason">No se pudo iniciar el núcleo: %1$s</string>
     <string name="core_geo_code_missing">Los datos de enrutamiento no incluyen “%1$s” en %2$s. Elige otra fuente geo o actualiza los archivos en Ajustes → Archivos de datos.</string>
@@ -592,7 +592,7 @@
     <string name="masterdns_no_resolver">Ninguno de los %1$d resolvedores pasó la prueba. Están bloqueados en esta red, o el dominio o la clave no coinciden con el servidor.</string>
     <string name="masterdns_session_refused">%1$d resolvedores funcionan, pero el servidor no aceptó una sesión (%2$s). Revisa la clave y el método de cifrado, o puede que el servidor esté caído.</string>
     <string name="masterdns_stalled">Se agotó el tiempo mientras se probaban los resolvedores (%1$d de %2$d revisados, %3$d utilizables). Usa una lista de resolvedores más corta o activa el conjunto de DNS.</string>
-    <string name="ikev2_requires_ipsec">Este dispositivo no admite VPN IKEv2/IPsec</string>
+    <string name="ikev2_requires_ipsec">Este dispositivo no trae IKEv2. Pon el motor de este servidor en sing-box para usarlo aquí.</string>
     <string name="ikev2_vpn_manager_unavailable">El servicio de VPN del sistema no está disponible</string>
     <string name="ikev2_cert_unavailable">No se pudo leer el certificado de cliente seleccionado. Vuelve a elegirlo en el perfil.</string>
     <string name="ikev2_cert_not_exportable">La clave privada de este certificado está respaldada por hardware y no se puede usar con IKEv2. Instala en su lugar un certificado respaldado por software.</string>

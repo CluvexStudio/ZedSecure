@@ -73,7 +73,7 @@
     <string name="oc_auth_title">Аутентификация</string>
     <string name="oc_auth_connect">Продолжить</string>
     <string name="oc_auth_cancel">Отмена</string>
-    <string name="ikev2_requires_android11">IKEv2 требует Android 11 или новее</string>
+    <string name="ikev2_requires_android11">IKEv2 требует Android 11 или новее. Выберите для этого сервера движок sing-box, и он заработает здесь.</string>
 
     <string name="core_start_failed">Не удалось запустить ядро</string>
     <string name="core_start_failed_reason">Не удалось запустить ядро: %1$s</string>
@@ -110,7 +110,7 @@
     <string name="masterdns_no_resolver">Ни один из %1$d резолверов не прошёл проверку. Они заблокированы в этой сети, либо домен или ключ не совпадают с сервером.</string>
     <string name="masterdns_session_refused">Резолверы работают (%1$d), но сервер не принял сессию (%2$s). Проверьте ключ и метод шифрования, или сервер недоступен.</string>
     <string name="masterdns_stalled">Время вышло, а резолверы ещё проверялись (проверено %1$d из %2$d, рабочих %3$d). Сократите список резолверов или включите пул DNS.</string>
-    <string name="ikev2_requires_ipsec">Это устройство не поддерживает VPN IKEv2/IPsec</string>
+    <string name="ikev2_requires_ipsec">На этом устройстве нет своего IKEv2. Выберите для этого сервера движок sing-box, и он заработает здесь.</string>
     <string name="ikev2_vpn_manager_unavailable">Системная служба VPN недоступна</string>
     <string name="ikev2_cert_unavailable">Не удалось прочитать выбранный клиентский сертификат. Выберите его заново.</string>
     <string name="ikev2_cert_not_exportable">Закрытый ключ этого сертификата аппаратный и не подходит для IKEv2. Установите программный сертификат.</string>

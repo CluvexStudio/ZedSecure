@@ -594,7 +594,7 @@
     <string name="oc_auth_title">Authentication</string>
     <string name="oc_auth_connect">Continue</string>
     <string name="oc_auth_cancel">Cancel</string>
-    <string name="ikev2_requires_android11">IKEv2 requires Android 11 or newer</string>
+    <string name="ikev2_requires_android11">IKEv2 requires Android 11 or newer. Set the engine of this server to sing-box to use it here.</string>
 
     <string name="core_start_failed">Core failed to start</string>
     <string name="core_start_failed_reason">Core failed to start: %1$s</string>
@@ -632,7 +632,7 @@
     <string name="masterdns_no_resolver">None of the %1$d resolvers passed the test. They are blocked on this network, or the domain or key does not match the server.</string>
     <string name="masterdns_session_refused">%1$d resolvers work, but the server did not accept a session (%2$s). Check the key and encryption method, or the server may be down.</string>
     <string name="masterdns_stalled">Time ran out while resolvers were still being tested (%1$d of %2$d checked, %3$d usable). Use a shorter resolver list, or turn on the DNS pool.</string>
-    <string name="ikev2_requires_ipsec">This device does not support IKEv2/IPsec VPNs</string>
+    <string name="ikev2_requires_ipsec">This device has no IKEv2 of its own. Set the engine of this server to sing-box to use it here.</string>
     <string name="ikev2_vpn_manager_unavailable">The system VPN service is unavailable</string>
     <string name="ikev2_cert_unavailable">The selected client certificate could not be read. Pick it again in the profile.</string>
     <string name="ikev2_cert_not_exportable">The private key of this certificate is hardware-backed and cannot be used for IKEv2. Install a software-backed certificate instead.</string>

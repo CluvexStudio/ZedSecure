@@ -562,6 +562,9 @@ internal fun wireDesktopServices(
 
     dev.cluvex.zedsecure.core.CoreProbe.measureDelay = { url -> DesktopProbe.measureDelay(url) }
 
+    dev.cluvex.zedsecure.ui.servers.Ikev2CertBridge.systemEngineAvailable = {
+        dev.cluvex.zedsecure.desktop.core.DesktopIkev2.availableHere()
+    }
     dev.cluvex.zedsecure.core.AutoSelect.readStatus = {
         dev.cluvex.zedsecure.desktop.platform.DesktopStats.latestAutoSelect
     }

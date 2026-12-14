@@ -115,6 +115,10 @@ data class VpnProfile(
 
     val isIkev2: Boolean get() = source is ProfileSource.Ikev2
 
+    val ikev2OnSingBox: Boolean get() = (source as? ProfileSource.Ikev2)?.settings?.onSingBox == true
+
+    val isSystemIkev2: Boolean get() = isIkev2 && !ikev2OnSingBox
+
     val isProxyChain: Boolean get() = source is ProfileSource.ProxyChain
 
     val isAutoSelect: Boolean get() = source is ProfileSource.AutoSelect
@@ -153,7 +157,7 @@ data class VpnProfile(
 
     val isManagedTunnel: Boolean
         get() = isPsiphon || isDnsTunnel || isMasterDns || isTor || isSsh || isSniSpoof ||
-            isOpenConnect || isIkev2 || isCrossChain || isSingBoxConfig
+            isOpenConnect || isSystemIkev2 || isCrossChain || isSingBoxConfig
 
     val isDnsBasedTunnel: Boolean get() = isDnsTunnel || isMasterDns
 
@@ -176,7 +180,7 @@ data class VpnProfile(
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.Sealed,
             is ProfileSource.ProxyChain, is ProfileSource.SingBox,
             is ProfileSource.Psiphon, is ProfileSource.Tor -> true
-            else -> false
+            else -> ikev2OnSingBox
         }
 
     val canDialThroughProxy: Boolean
@@ -184,14 +188,14 @@ data class VpnProfile(
             is ProfileSource.Tor, is ProfileSource.Psiphon -> true
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.Sealed,
             is ProfileSource.ProxyChain, is ProfileSource.SingBox -> true
-            else -> false
+            else -> ikev2OnSingBox
         }
 
     val carrierRelaysUdp: Boolean
         get() = when (source) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.Sealed,
             is ProfileSource.ProxyChain, is ProfileSource.SingBox, is ProfileSource.Psiphon -> true
-            else -> false
+            else -> ikev2OnSingBox
         }
 
     fun crossChainSettings(): Pair<String, String>? =
@@ -199,11 +203,16 @@ data class VpnProfile(
 
     val isEditable: Boolean get() = !isLocked
 
+    fun runnable(): VpnProfile {
+        val settings = (source as? ProfileSource.Ikev2)?.settings ?: return this
+        return if (settings.onSingBox) copy(source = Ikev2SingBox.source(settings)) else this
+    }
+
     fun unsealed(): VpnProfile {
-        val src = source as? ProfileSource.Sealed ?: return this
+        val src = source as? ProfileSource.Sealed ?: return runnable()
         val payload = runCatching { ZsxCrypto.open(Base64.decode(src.zsxBase64), password = null) }.getOrNull() ?: return this
         val inner = sourceOfPayload(payload) ?: return this
-        return copy(source = inner)
+        return copy(source = inner).runnable()
     }
 
     fun rawPayload(): String? = when (val src = source) {
@@ -262,7 +271,9 @@ data class VpnProfile(
         is ProfileSource.DnsTunnel -> throw IllegalStateException("DNS-tunnel profiles do not build Xray config")
         is ProfileSource.MasterDns -> throw IllegalStateException("MasterDNS profiles do not build Xray config")
         is ProfileSource.OpenConnect -> throw IllegalStateException("OpenConnect profiles do not build Xray config")
-        is ProfileSource.Ikev2 -> throw IllegalStateException("IKEv2 profiles do not build Xray config")
+        is ProfileSource.Ikev2 ->
+            if (src.settings.onSingBox) runnable().toXrayConfigJson(options, forSpeedtest)
+            else throw IllegalStateException("IKEv2 profiles do not build Xray config")
         is ProfileSource.Tor -> throw IllegalStateException("Tor profiles do not build Xray config")
         is ProfileSource.Ssh -> throw IllegalStateException("SSH profiles do not build Xray config")
 
@@ -309,6 +320,8 @@ data class VpnProfile(
         const val ENGINE_SINGBOX = "sing-box"
         const val ENGINE_CHAIN = "Chain"
         const val ENGINE_AUTO = "Auto"
+
+        private const val IKE_PORT = 500
 
         fun fromPsiphon(
             settings: PsiphonProfile,
@@ -386,8 +399,8 @@ data class VpnProfile(
             name = name.ifBlank { "IKEv2 ${settings.server}" },
             protocol = "IKEV2",
             address = settings.server,
-            port = 0,
-            transportLabel = "IKEv2",
+            port = if (settings.onSingBox) IKE_PORT else 0,
+            transportLabel = if (settings.onSingBox) "IKEv2 · sing-box" else "IKEv2",
             source = ProfileSource.Ikev2(settings),
             addedAt = addedAt,
         )
@@ -537,7 +550,7 @@ data class VpnProfile(
             is ProfileSource.MasterDns -> "MasterDNS"
             is ProfileSource.Ssh -> "SSH"
             is ProfileSource.OpenConnect -> "OpenConnect"
-            is ProfileSource.Ikev2 -> "IKEv2"
+            is ProfileSource.Ikev2 -> if (src.settings.onSingBox) ENGINE_SINGBOX else "IKEv2"
             is ProfileSource.SniSpoof -> "Xray · SNI"
             is ProfileSource.CrossChain -> ENGINE_CHAIN
             is ProfileSource.AutoSelect -> ENGINE_AUTO

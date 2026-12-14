@@ -35,8 +35,11 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
+import dev.cluvex.zedsecure.domain.config.CertFiles
 import dev.cluvex.zedsecure.domain.config.Ikev2Auth
+import dev.cluvex.zedsecure.domain.config.Ikev2Engine
 import dev.cluvex.zedsecure.domain.config.Ikev2Profile
+import dev.cluvex.zedsecure.domain.config.Ikev2SingBox
 import dev.cluvex.zedsecure.ui.components.PickerField
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
@@ -64,7 +67,18 @@ fun Ikev2Sheet(
     var caCertPem by remember { mutableStateOf(initial?.caCertPem ?: "") }
     var userCertAlias by remember { mutableStateOf(initial?.userCertAlias ?: "") }
 
-    var caCertLabel by remember { mutableStateOf("") }
+    var engine by remember {
+        mutableStateOf(
+            initial?.engine
+                ?: if (Ikev2CertBridge.systemEngineAvailable?.invoke() == false) Ikev2Engine.SING_BOX else Ikev2Engine.SYSTEM,
+        )
+    }
+    var userCertPem by remember { mutableStateOf(initial?.userCertPem ?: "") }
+    var userKeyPem by remember { mutableStateOf(initial?.userKeyPem ?: "") }
+    var lockedFile by remember { mutableStateOf<ByteArray?>(null) }
+    var filePassword by remember { mutableStateOf("") }
+
+    var caCertLabel by remember { mutableStateOf(initial?.caCertPem?.let(CertFiles::labelOfPem).orEmpty()) }
     var certError by remember { mutableStateOf<String?>(null) }
     var caError by remember { mutableStateOf<String?>(null) }
     var ikeProposal by remember { mutableStateOf(initial?.ikeProposal ?: "") }
@@ -74,16 +88,22 @@ fun Ikev2Sheet(
 
     val needsUser = authType == Ikev2Auth.EAP_MSCHAPV2
     val needsCert = authType == Ikev2Auth.CERTIFICATE
+    val onSingBox = engine == Ikev2Engine.SING_BOX
+    val systemTakesCerts = Ikev2CertBridge.pickClientCertAlias != null || CertImport.installToKeyChain != null
 
     val advancedIkeSupported = (Ikev2CertBridge.supportsAdvancedIke?.invoke() ?: true) &&
         authType != Ikev2Auth.EAP_MSCHAPV2
-    val validateProposal = Ikev2CertBridge.validateProposal
-    val ikeProposalBad = ikeProposal.isNotBlank() && validateProposal?.invoke(ikeProposal, false) == false
-    val espProposalBad = espProposal.isNotBlank() && validateProposal?.invoke(espProposal, true) == false
+    val proposalFits: (String, Boolean) -> Boolean = { spec, child ->
+        if (onSingBox) Ikev2SingBox.proposals(spec, child) != null
+        else Ikev2CertBridge.validateProposal?.invoke(spec, child) != false
+    }
+    val ikeProposalBad = ikeProposal.isNotBlank() && !proposalFits(ikeProposal, false)
+    val espProposalBad = espProposal.isNotBlank() && !proposalFits(espProposal, true)
     val valid = server.isNotBlank() && !ikeProposalBad && !espProposalBad && when (authType) {
         Ikev2Auth.EAP_MSCHAPV2 ->
             username.isNotBlank() && (password.isNotBlank() || initial?.password?.isNotBlank() == true)
-        Ikev2Auth.CERTIFICATE -> userCertAlias.isNotBlank()
+        Ikev2Auth.CERTIFICATE ->
+            if (onSingBox) userCertPem.isNotBlank() && userKeyPem.isNotBlank() else userCertAlias.isNotBlank()
         Ikev2Auth.EAP_TLS -> false
         Ikev2Auth.PSK -> psk.isNotBlank() || (initial?.psk?.isNotBlank() == true)
     }
@@ -120,6 +140,19 @@ fun Ikev2Sheet(
                 onSelect = { authType = it },
             )
 
+            PickerField(
+                label = stringResource(Res.string.ikev2_engine),
+                options = listOf(
+                    Ikev2Engine.SYSTEM to stringResource(
+                        if (platform.isComputer) Res.string.ikev2_engine_computer else Res.string.ikev2_engine_android,
+                    ),
+                    Ikev2Engine.SING_BOX to "sing-box",
+                ),
+                selected = engine,
+                onSelect = { engine = it },
+            )
+            if (onSingBox) Hint(stringResource(Res.string.ikev2_engine_singbox_note))
+
             if (needsUser) {
                 Field(username, Res.string.ikev2_username) { username = it }
             }
@@ -141,7 +174,60 @@ fun Ikev2Sheet(
                 ) { psk = it }
             }
 
-            if (needsCert) {
+            if (needsCert && onSingBox) {
+                val noKey = stringResource(Res.string.ikev2_file_no_key)
+                val wrongPassword = stringResource(Res.string.ikev2_file_wrong_password)
+                fun open(bytes: ByteArray, password: String) {
+                    when (val opened = CertFiles.open(bytes, password)) {
+                        is CertFiles.Opened.Ready -> {
+                            userCertPem = opened.identity.chainPem
+                            userKeyPem = opened.identity.keyPem
+                            lockedFile = null
+                            filePassword = ""
+                            certError = null
+                        }
+                        CertFiles.Opened.PasswordNeeded -> {
+                            lockedFile = bytes
+                            certError = wrongPassword.takeIf { password.isNotEmpty() }
+                        }
+                        CertFiles.Opened.NoKey -> {
+                            lockedFile = null
+                            certError = noKey
+                        }
+                    }
+                }
+                CertSourceRow(
+                    label = stringResource(Res.string.ikev2_user_cert),
+                    value = userCertPem.takeIf { it.isNotBlank() }
+                        ?.let { CertFiles.labelOfPem(it) ?: stringResource(Res.string.ikev2_ca_imported) },
+                    emptyLabel = stringResource(Res.string.ikev2_file_none),
+                    hint = stringResource(Res.string.ikev2_file_hint),
+                    error = certError,
+                    onImport = {
+                        scope.launch {
+                            certError = null
+                            platform.pickFileBytes()?.let { open(it.bytes, "") }
+                        }
+                    },
+                    onClear = { userCertPem = ""; userKeyPem = ""; lockedFile = null; certError = null },
+                )
+                lockedFile?.let { bytes ->
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Field(filePassword, Res.string.ikev2_file_password, isPassword = true) { filePassword = it }
+                        }
+                        OutlinedButton(onClick = { open(bytes, filePassword) }, enabled = filePassword.isNotEmpty()) {
+                            Text(stringResource(Res.string.ikev2_file_open))
+                        }
+                    }
+                }
+            } else if (needsCert && !systemTakesCerts) {
+                Hint(stringResource(Res.string.ikev2_cert_needs_singbox))
+            } else if (needsCert) {
                 val notCert = stringResource(Res.string.cert_error_not_credential)
                 val installFailed = stringResource(Res.string.cert_error_install_failed)
                 CertSourceRow(
@@ -189,7 +275,7 @@ fun Ikev2Sheet(
                     else -> stringResource(Res.string.ikev2_ca_imported)
                 },
                 emptyLabel = stringResource(Res.string.ikev2_ca_auto),
-                hint = if (CertImport.canInstallCaCert?.invoke() == false) {
+                hint = if (!onSingBox && CertImport.canInstallCaCert?.invoke() == false) {
                     stringResource(Res.string.cert_ca_file_only)
                 } else null,
                 error = caError,
@@ -197,14 +283,12 @@ fun Ikev2Sheet(
                     scope.launch {
                         caError = null
                         val file = platform.pickFileBytes() ?: return@launch
-                        val info = CertImport.inspect?.invoke(file.bytes, file.name)
-                        val pem = info?.pem
-                            ?: Ikev2CertBridge.readCaCertPem?.invoke(file.bytes)
+                        val pem = CertFiles.certificatesPem(file.bytes)
                         if (pem == null) {
                             caError = caNotCert
                         } else {
                             caCertPem = pem
-                            caCertLabel = info?.description.orEmpty()
+                            caCertLabel = CertFiles.labelOfPem(pem).orEmpty()
                         }
                     }
                 },
@@ -233,9 +317,13 @@ fun Ikev2Sheet(
                         Res.string.ikev2_client_identity,
                         supporting = stringResource(Res.string.ikev2_client_identity_hint),
                     ) { localId = it }
-                    if (!advancedIkeSupported) Hint(stringResource(Res.string.ikev2_advanced_scope))
+                    if (!onSingBox && !platform.isComputer && !advancedIkeSupported) {
+                        Hint(stringResource(Res.string.ikev2_advanced_scope))
+                    }
 
-                    Field(mtu, Res.string.ikev2_mtu_label, numeric = true) { mtu = it }
+                    if (!onSingBox && !platform.isComputer) {
+                        Field(mtu, Res.string.ikev2_mtu_label, numeric = true) { mtu = it }
+                    }
 
                     SectionLabel(stringResource(Res.string.ikev2_algorithms))
                     Hint(stringResource(Res.string.ikev2_algorithms_intro))
@@ -244,7 +332,7 @@ fun Ikev2Sheet(
                     Field(espProposal, Res.string.ikev2_esp_algorithms, placeholder = "aes256-sha256") { espProposal = it }
                     if (espProposalBad) Hint(stringResource(Res.string.ikev2_proposal_invalid), error = true)
 
-                    Hint(stringResource(Res.string.ikev2_platform_note))
+                    if (!onSingBox && !platform.isComputer) Hint(stringResource(Res.string.ikev2_platform_note))
                 }
             }
 
@@ -268,6 +356,9 @@ fun Ikev2Sheet(
                             espProposal = espProposal.trim(),
 
                             mtu = mtu.toIntOrNull()?.coerceIn(1280, 1500) ?: 1400,
+                            engine = engine,
+                            userCertPem = userCertPem,
+                            userKeyPem = Ikev2Profile.sealUserKey(userKeyPem),
                         ),
                     )
                 },

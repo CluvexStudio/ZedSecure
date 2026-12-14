@@ -73,7 +73,7 @@
     <string name="oc_auth_title">身份验证</string>
     <string name="oc_auth_connect">继续</string>
     <string name="oc_auth_cancel">取消</string>
-    <string name="ikev2_requires_android11">IKEv2 需要 Android 11 或更高版本</string>
+    <string name="ikev2_requires_android11">IKEv2 需要 Android 11 或更高版本。将此服务器的引擎设为 sing-box 即可在此使用。</string>
 
     <string name="core_start_failed">内核启动失败</string>
     <string name="core_start_failed_reason">内核启动失败：%1$s</string>
@@ -110,7 +110,7 @@
     <string name="masterdns_no_resolver">%1$d 个解析器均未通过测试。它们在此网络中被封锁，或域名、密钥与服务器不匹配。</string>
     <string name="masterdns_session_refused">%1$d 个解析器可用，但服务器未接受会话（%2$s）。请检查密钥和加密方式，或服务器已离线。</string>
     <string name="masterdns_stalled">超时时解析器仍在测试中（已检查 %1$d / %2$d，可用 %3$d）。请缩短解析器列表，或开启 DNS 池。</string>
-    <string name="ikev2_requires_ipsec">此设备不支持 IKEv2/IPsec VPN</string>
+    <string name="ikev2_requires_ipsec">此设备没有自带 IKEv2。将此服务器的引擎设为 sing-box 即可在此使用。</string>
     <string name="ikev2_vpn_manager_unavailable">系统 VPN 服务不可用</string>
     <string name="ikev2_cert_unavailable">无法读取所选的客户端证书。请在配置中重新选择。</string>
     <string name="ikev2_cert_not_exportable">该证书的私钥由硬件保护，无法用于 IKEv2。请改用软件证书。</string>

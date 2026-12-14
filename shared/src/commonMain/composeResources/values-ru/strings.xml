@@ -1162,6 +1162,17 @@
     <string name="nav_style_minimal">Минимализм</string>
 
     <string name="ikev2_secret_stored">Уже сохранено. Оставьте пустым, чтобы сохранить, или введите новое значение для замены.</string>
+    <string name="ikev2_engine">Движок</string>
+    <string name="ikev2_engine_android">Android</string>
+    <string name="ikev2_engine_computer">Этот компьютер</string>
+    <string name="ikev2_engine_singbox_note">Работает в цепочках, с правилами маршрутизации, по приложениям и с настоящим пингом.</string>
+    <string name="ikev2_file_none">Файл не выбран</string>
+    <string name="ikev2_file_hint">Файл .p12 или .pfx либо PEM с сертификатом и ключом. Хранится вместе с этим сервером.</string>
+    <string name="ikev2_file_password">Пароль файла</string>
+    <string name="ikev2_file_open">Открыть</string>
+    <string name="ikev2_file_wrong_password">Этот пароль не подходит к файлу.</string>
+    <string name="ikev2_file_no_key">В файле нет закрытого ключа. Нужен .p12, .pfx или PEM, где есть и сертификат, и ключ.</string>
+    <string name="ikev2_cert_needs_singbox">Чтобы входить по сертификату здесь, выберите движок sing-box.</string>
     <string name="fault_heading_connect">Не удалось подключиться</string>
     <string name="fault_heading_health">Подключено, но трафик не проходит</string>
     <string name="fault_open_logs">Открыть журнал</string>

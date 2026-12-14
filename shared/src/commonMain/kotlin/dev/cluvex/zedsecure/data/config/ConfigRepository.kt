@@ -641,7 +641,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             throw CrossChainUnsupportedException(CrossChainUnsupportedException.DIALER, inner.name)
         }
         udpMismatch(inner, outer)?.let { throw it }
-        return inner to outer
+        return inner.runnable() to outer.runnable()
     }
 
     fun udpMismatch(inner: VpnProfile, outer: VpnProfile): CrossChainUdpUnsupportedException? {
@@ -672,7 +672,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
         if (profile.source is ProfileSource.Sealed) return SEALED_UNKNOWN
 
-        (profile.source as? ProfileSource.SingBox)?.let { src ->
+        (profile.runnable().source as? ProfileSource.SingBox)?.let { src ->
             val server = SingBoxJson.servers(src.json).firstOrNull() ?: return null
             return server.label.takeIf { server.udp }
         }
@@ -703,7 +703,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                 return@mapNotNull null
             }
 
-            (member.source as? ProfileSource.SingBox)?.let { src ->
+            (member.runnable().source as? ProfileSource.SingBox)?.let { src ->
                 val server = SingBoxJson.servers(src.json).firstOrNull()
                     ?: run { missing += member.name; return@mapNotNull null }
                 return@mapNotNull XrayJsonBuilder.ChainHop.SingBox(src.json, src.carrier, server)
@@ -860,12 +860,12 @@ class ConfigRepository(private val store: KeyValueStore) {
     fun autoSelectMembers(subscriptionId: String?, excluded: Set<String> = emptySet()): List<VpnProfile> = _profiles.value.filter { p ->
         !p.isLocked &&
             (subscriptionId == null || p.subscriptionId == subscriptionId) &&
-            (p.source is ProfileSource.Link || p.source is ProfileSource.RawJson || p.source is ProfileSource.SingBox) &&
+            (p.source is ProfileSource.Link || p.source is ProfileSource.RawJson || p.source is ProfileSource.SingBox || p.ikev2OnSingBox) &&
             (excluded.isEmpty() || dev.cluvex.zedsecure.domain.config.ProfileCountry.of(p) !in excluded)
     }
 
     private fun autoMembersOf(members: List<VpnProfile>): List<AutoMember> = members.mapNotNull { p ->
-        when (val src = p.source) {
+        when (val src = p.runnable().source) {
             is ProfileSource.Link -> if (SingBoxLinks.handles(src.link)) {
                 runCatching { SingBoxLinks.parse(src.link) }.getOrNull()
                     ?.let { AutoMember.SingBox(p.id, it.fragment, it.name) }
