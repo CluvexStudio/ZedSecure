@@ -1,10 +1,10 @@
-zedcore      CluvexStudio/ZedSecure-Cores   zedcore-r11
-xray         CluvexStudio/ZedSecure-Cores   xray-r11
-dns-tunnels  CluvexStudio/ZedSecure-Cores   dns-tunnels-r10
+zedcore      CluvexStudio/ZedSecure-Cores   zedcore-r12
+xray         CluvexStudio/ZedSecure-Cores   xray-r12
+dns-tunnels  CluvexStudio/ZedSecure-Cores   dns-tunnels-r11
 psiphon      CluvexStudio/ZedSecure-Cores   psiphon-r10
-tor          CluvexStudio/ZedSecure-Cores   tor-r8
+tor          CluvexStudio/ZedSecure-Cores   tor-r9
 snispoof     CluvexStudio/ZedSecure-Cores   snispoof-r4
-hev          CluvexStudio/ZedSecure-Cores   hev-r5
+hev          CluvexStudio/ZedSecure-Cores   hev-r6
 openconnect  CluvexStudio/ZedSecure-Cores   openconnect-r4
 zedscan      CluvexStudio/ZedSecure-Cores   zedscan-r2
 geo          FDeghy/Iran-v2ray-rules        202612102003
