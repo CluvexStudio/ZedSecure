@@ -3,6 +3,11 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing tag to build the draft for"
+        required: true
 
 permissions:
   contents: write
@@ -16,9 +21,11 @@ jobs:
       - uses: actions/checkout@v7
       - name: The tag matches the version
         id: v
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           v=$(grep '^zedsecure.versionName=' gradle.properties | cut -d= -f2)
-          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME does not match zedsecure.versionName=$v"; exit 1; }
+          [ "v$v" = "$TAG" ] || { echo "::error::tag $TAG does not match zedsecure.versionName=$v"; exit 1; }
           echo "name=$v" >> "$GITHUB_OUTPUT"
 
   android:
@@ -42,6 +49,7 @@ jobs:
       - name: One draft with every platform
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -e
           V='${{ needs.version.outputs.name }}'
@@ -52,5 +60,5 @@ jobs:
                    "ZedSecure-$V-macos-arm64.dmg" "ZedSecure-$V-macos-x86_64.dmg"; do
             [ -f "dist/$f" ] || { echo "::error::$f is missing"; exit 1; }
           done
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "ZedSecure $V" --notes "" --draft
