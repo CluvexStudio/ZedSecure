@@ -4,6 +4,7 @@ import android.content.Context
 import dev.cluvex.zedsecure.core.AppLog as Log
 import dev.cluvex.zedsecure.platform.KeyValueStore
 import java.io.File
+import java.io.FileOutputStream
 
 class AndroidKeyValueStore(context: Context, prefsName: String) : KeyValueStore {
     private val app = context.applicationContext
@@ -47,7 +48,10 @@ class AndroidKeyValueStore(context: Context, prefsName: String) : KeyValueStore 
         if (!dir.isDirectory) dir.mkdirs()
         val target = fileOf(key)
         val tmp = File(dir, "${target.name}.tmp")
-        tmp.writeText(value)
+        FileOutputStream(tmp).use { out ->
+            out.write(value.encodeToByteArray())
+            out.fd.sync()
+        }
         if (!tmp.renameTo(target)) {
             target.delete()
             if (!tmp.renameTo(target)) {
