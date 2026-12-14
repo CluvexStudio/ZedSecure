@@ -1440,7 +1440,9 @@ object XrayJsonBuilder {
     private fun directOutbound() = buildJsonObject {
         put("tag", "direct")
         put("protocol", "freedom")
-        putJsonObject("settings") { put("domainStrategy", "UseIP") }
+        putJsonObject("streamSettings") {
+            putJsonObject("sockopt") { put("domainStrategy", "UseIP") }
+        }
     }
 
     private fun blockOutbound() = buildJsonObject {
@@ -1852,10 +1854,7 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
             }
             "ws", "websocket" -> putJsonObject("wsSettings") {
                 put("path", path)
-                if (hostHeader != null) {
-                    put("host", hostHeader)
-                    putJsonObject("headers") { put("Host", hostHeader) }
-                }
+                if (hostHeader != null) put("host", hostHeader)
             }
             "httpupgrade" -> putJsonObject("httpupgradeSettings") {
                 put("path", path)
@@ -2059,7 +2058,6 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
 
                 if (options.fragmentMaxSplit > 0) put("maxSplit", options.fragmentMaxSplit)
             }
-            put("domainStrategy", "AsIs")
         }
     }
 }
