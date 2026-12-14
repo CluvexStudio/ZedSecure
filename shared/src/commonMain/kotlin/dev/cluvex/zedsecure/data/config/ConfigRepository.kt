@@ -2,6 +2,7 @@
 
 package dev.cluvex.zedsecure.data.config
 
+import dev.cluvex.zedsecure.core.LogBus
 import dev.cluvex.zedsecure.platform.AppInfo
 import dev.cluvex.zedsecure.platform.KeyValueStore
 import dev.cluvex.zedsecure.platform.currentTimeMillis
@@ -1762,7 +1763,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     private fun loadProfiles(): List<VpnProfile> {
         val raw = store.getString(KEY_PROFILES) ?: return emptyList()
-        val loaded = runCatching { json.decodeFromString<List<VpnProfile>>(raw) }.getOrDefault(emptyList())
+        val loaded = runCatching { json.decodeFromString<List<VpnProfile>>(raw) }.getOrElse { salvage(raw, it) }
             .filterNot { it.subscriptionId.startsWith(STAGING) }
         return relabelCrossChains(repairOpenVpnType(loaded))
     }
@@ -1773,6 +1774,14 @@ class ConfigRepository(private val store: KeyValueStore) {
             val (innerId, outerId) = profile.crossChainSettings() ?: return@map profile
             profile.copy(transportLabel = VpnProfile.crossChainLabel(names[innerId].orEmpty(), names[outerId].orEmpty()))
         }
+    }
+
+    private fun salvage(raw: String, problem: Throwable): List<VpnProfile> {
+        store.putString(KEY_PROFILES_UNREAD, raw)
+        val entries = runCatching { json.parseToJsonElement(raw) as? JsonArray }.getOrNull().orEmpty()
+        val kept = entries.mapNotNull { runCatching { json.decodeFromJsonElement(VpnProfile.serializer(), it) }.getOrNull() }
+        LogBus.append("E/Servers ${entries.size - kept.size} of ${entries.size} saved servers could not be read: ${problem.message?.lineSequence()?.firstOrNull()}")
+        return kept
     }
 
     private fun repairOpenVpnType(profiles: List<VpnProfile>): List<VpnProfile> {
@@ -1805,6 +1814,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     companion object {
         private const val PREFS = "zed_configs"
         private const val KEY_PROFILES = "profiles"
+        private const val KEY_PROFILES_UNREAD = "profiles_unread"
         private const val KEY_SUBS = "subscriptions"
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
