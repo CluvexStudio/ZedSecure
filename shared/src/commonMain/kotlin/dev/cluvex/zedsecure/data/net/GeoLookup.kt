@@ -1,6 +1,7 @@
 package dev.cluvex.zedsecure.data.net
 
-import dev.cluvex.zedsecure.domain.config.LocalProxy
+import dev.cluvex.zedsecure.core.VpnManager
+import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.platform.httpGetViaSocks
 import dev.cluvex.zedsecure.platform.currentTimeMillis
 import dev.cluvex.zedsecure.platform.resolveHostAddress
@@ -32,9 +33,10 @@ object GeoLookup {
         val ip = withTimeoutOrNull(RESOLVE_TIMEOUT_MS) { resolveHostAddress(host) }
             ?: return null.also { rememberFailure(host) }
 
-        val body = runCatching { httpGetViaSocks("https://api.ip.sb/geoip/$ip", socksPort = null, connectTimeoutMs = 6_000, readTimeoutMs = 6_000) }.getOrNull()
-            ?: runCatching { httpGetViaSocks("https://api.ip.sb/geoip/$ip", socksPort = dev.cluvex.zedsecure.core.VpnManager.activeSocksPort ?: LocalProxy.SOCKS_PORT, connectTimeoutMs = 6_000, readTimeoutMs = 6_000) }.getOrNull()
-            ?: return null.also { rememberFailure(host) }
+        val tunnel = VpnManager.activeSocksPort.takeIf { VpnManager.status.value.state == ConnectionState.Connected }
+        val body = runCatching {
+            httpGetViaSocks("https://api.ip.sb/geoip/$ip", socksPort = tunnel, connectTimeoutMs = 6_000, readTimeoutMs = 6_000)
+        }.getOrNull() ?: return null.also { rememberFailure(host) }
 
         val code = runCatching {
             val obj = json.parseToJsonElement(body).jsonObject
