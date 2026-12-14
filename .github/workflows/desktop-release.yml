@@ -58,7 +58,9 @@ jobs:
           done
 
       - name: Build .deb, .rpm and the application directory
-        run: ./gradlew --warning-mode all :desktop:packageDeb :desktop:packageRpm :desktop:createDistributable
+        run: |
+          build() { ./gradlew --warning-mode all :desktop:packageDeb :desktop:packageRpm :desktop:createDistributable; }
+          build || build
 
       - name: Assemble the release files
         id: pack
@@ -140,7 +142,11 @@ jobs:
 
       - name: Take every engine from its own build
         shell: bash
-        run: ./tools/get-cores.sh ${{ matrix.target }}
+        run: |
+          for try in 1 2 3; do
+            ./tools/get-cores.sh ${{ matrix.target }} && exit 0
+          done
+          exit 1
 
       - name: Check the engines the desktop launches are all here
         shell: bash
@@ -158,7 +164,9 @@ jobs:
           done
 
       - name: Build the installer and the portable build
-        run: ./gradlew --no-configuration-cache --warning-mode all :desktop:packageMsi :desktop:createDistributable
+        run: >-
+          ./gradlew --no-configuration-cache --warning-mode all :desktop:packageMsi :desktop:createDistributable ||
+          ./gradlew --no-configuration-cache --warning-mode all :desktop:packageMsi :desktop:createDistributable
 
       - name: Assemble the release files
         shell: bash
@@ -219,7 +227,9 @@ jobs:
           done
 
       - name: Build the disk image
-        run: ./gradlew --warning-mode all :desktop:packageDmg
+        run: |
+          build() { ./gradlew --warning-mode all :desktop:packageDmg; }
+          build || build
 
       - name: Assemble the release files
         run: |

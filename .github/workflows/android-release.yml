@@ -78,7 +78,9 @@ jobs:
             echo "keyPassword=$KEY_PW"; echo "keyAlias=$ALIAS"; } > keystore.properties
 
       - name: Build
-        run: ./gradlew --warning-mode all :app:assembleRelease
+        run: |
+          build() { ./gradlew --warning-mode all :app:assembleRelease; }
+          build || build
 
       - name: Name them for people
         run: |
