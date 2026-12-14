@@ -64,6 +64,7 @@ fun ZedSecureTheme(
     uiScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
+    dev.cluvex.zedsecure.ui.format.isolateForRightToLeft(languageTag == "fa")
     val system = if (dynamicColor) dynamicColorSchemeOrNull(darkTheme) else null
     val bentoSeed = system?.primary ?: accentSeed(accentColor)
     val bentoColors = remember(bento.palette, darkTheme, bentoSeed, amoledBlack) {

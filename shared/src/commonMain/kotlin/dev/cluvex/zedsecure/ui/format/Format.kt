@@ -1,5 +1,9 @@
 package dev.cluvex.zedsecure.ui.format
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 fun formatRate(bytesPerSecond: Long): Pair<String, String> = when {
     bytesPerSecond <= 0 -> "%d".format(0) to "B/s"
     bytesPerSecond < 1_024 -> "%d".format(bytesPerSecond) to "B/s"
@@ -29,4 +33,10 @@ fun formatElapsed(totalSeconds: Int): String {
 private const val LRI = '⁦'
 private const val PDI = '⁩'
 
-fun ltrIsolate(text: String): String = if (text.isEmpty()) text else "$LRI$text$PDI"
+private var rightToLeft by mutableStateOf(false)
+
+fun isolateForRightToLeft(rtl: Boolean) {
+    rightToLeft = rtl
+}
+
+fun ltrIsolate(text: String): String = if (text.isEmpty() || !rightToLeft) text else "$LRI$text$PDI"

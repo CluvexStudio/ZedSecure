@@ -411,7 +411,7 @@ private fun HeroDigits(timer: String, ui: ConnectionUiState, room: Dp) {
                 fontSize = size.sp,
                 lineHeight = (size * 1.1f).sp,
                 fontWeight = FontWeight.Normal,
-                letterSpacing = (-size / 36f).sp,
+                letterSpacing = if (Glass.latin) (-size / 36f).sp else 0.sp,
             ),
             color = c.label,
             maxLines = 1,
@@ -719,7 +719,7 @@ private fun SpeedModule(
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
                     ltrIsolate(value),
-                    style = GlassType.largeTitle().copy(fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp),
+                    style = GlassType.largeTitle().copy(fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = if (Glass.latin) (-0.5).sp else 0.sp),
                     color = c.label,
                     maxLines = 1,
                 )

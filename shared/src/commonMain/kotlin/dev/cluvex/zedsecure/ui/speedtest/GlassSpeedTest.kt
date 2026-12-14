@@ -284,7 +284,7 @@ private fun Gauge(st: SpeedTestState) {
                 )
                 Text(
                     ltrIsolate(if (pinging) shown.roundToInt().toString() else glassMbps(shown.toDouble())),
-                    style = GlassType.largeTitle().copy(fontSize = 54.sp, lineHeight = 60.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.5).sp),
+                    style = GlassType.largeTitle().copy(fontSize = 54.sp, lineHeight = 60.sp, fontWeight = FontWeight.SemiBold, letterSpacing = if (Glass.latin) (-1.5).sp else 0.sp),
                     color = c.label,
                     maxLines = 1,
                     softWrap = false,
@@ -379,7 +379,7 @@ private fun ResultTile(label: String, icon: ImageVector, mbps: Double?, color: C
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(
                 ltrIsolate(mbps?.let(::glassMbps) ?: "—"),
-                style = GlassType.largeTitle().copy(fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp),
+                style = GlassType.largeTitle().copy(fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.SemiBold, letterSpacing = if (Glass.latin) (-0.5).sp else 0.sp),
                 color = c.label,
                 maxLines = 1,
             )
