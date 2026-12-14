@@ -42,11 +42,19 @@ fetch_geo() {
   printf '%s\n' "$dir/$asset"
 }
 
+extract() {
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q -o "$1" -d "$2"
+  else
+    "$(cygpath -S)/tar.exe" -xf "$1" -C "$2"
+  fi
+}
+
 unpack() {
   local zip=$1 dest=$2
   rm -rf "$dest"
   mkdir -p "$dest"
-  unzip -q -o "$zip" -d "$dest"
+  extract "$zip" "$dest"
 }
 
 tor_tree() {
@@ -70,7 +78,7 @@ case "$TARGET" in
     for abi in arm64-v8a armeabi-v7a x86 x86_64; do
       mkdir -p "$jni/$abi"
       for core in tor snispoof hev zedscan openconnect; do
-        unzip -q -o "$(fetch "$core" "$core-android-$abi.zip")" -d "$jni/$abi"
+        extract "$(fetch "$core" "$core-android-$abi.zip")" "$jni/$abi"
       done
     done
     unpack "$(fetch zeptun zeptun-android-jniLibs.zip)" "$CACHE/zeptun-android"
