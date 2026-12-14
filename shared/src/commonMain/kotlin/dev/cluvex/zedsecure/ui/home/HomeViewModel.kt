@@ -19,6 +19,17 @@ import kotlinx.coroutines.withContext
 
 enum class InfoFocus { Ping, Place }
 
+internal class ServerFlag(val country: String?, val locating: Boolean) {
+    val shown: Boolean get() = locating || country != null
+}
+
+internal fun serverFlagOf(info: NetworkInfo, serverCountry: String?, showExit: Boolean): ServerFlag =
+    if (showExit) {
+        ServerFlag(info.countryCode, locating = info.countryCode == null && (info.loading || info.placeLoading))
+    } else {
+        ServerFlag(serverCountry, locating = false)
+    }
+
 class HomeViewModel(
     private val repository: NetworkInfoRepository = NetworkInfoRepository(),
 ) : ViewModel() {
@@ -73,11 +84,12 @@ class HomeViewModel(
         }
     }
 
-    fun refresh(settleDelayMs: Long = 0L, force: Boolean = false) {
+    fun refresh(settleDelayMs: Long = 0L, force: Boolean = false, exitKey: String? = _info.value.exitKey) {
         job?.cancel()
         pingJob?.cancel()
         placeJob?.cancel()
-        _info.value = _info.value.copy(
+        val held = _info.value.takeIf { it.exitKey == exitKey } ?: NetworkInfo(exitKey = exitKey)
+        _info.value = held.copy(
             loading = true,
             pingLoading = true,
             placeLoading = true,
@@ -111,6 +123,7 @@ class HomeViewModel(
                 placeLoading = false,
                 pingMs = ping.await() ?: resolved.pingMs,
                 fault = if (h.ok) null else faultOf(h.error),
+                exitKey = exitKey,
             )
         }
     }

@@ -28,6 +28,8 @@ data class NetworkInfo(
     val viaTunnel: Boolean = false,
 
     val underVpn: Boolean = false,
+
+    val exitKey: String? = null,
 )
 
 class NetworkInfoRepository(
@@ -39,7 +41,7 @@ class NetworkInfoRepository(
 
         val tunnelActive = VpnManager.activeSocksPort != null ||
             VpnManager.status.value.state == ConnectionState.Connected
-        val exitAtStart = currentExit()
+        val exitAtStart = currentExitKey()
 
         val vpnAtStart = anyVpnNow()
         val v6 = async(Dispatchers.IO) { lookupV6() }
@@ -68,7 +70,7 @@ class NetworkInfoRepository(
             viaTunnel = tunnelActive,
             underVpn = vpnAtStart || vpnAtEnd,
         ).also {
-            if (vpnAtStart == vpnAtEnd && exitAtStart == currentExit()) store(it, exitAtStart)
+            if (vpnAtStart == vpnAtEnd && exitAtStart == currentExitKey()) store(it, exitAtStart)
         }
     }
 
@@ -160,14 +162,11 @@ class NetworkInfoRepository(
             VpnManager.status.value.state == ConnectionState.Connected ||
             VpnManager.deviceVpnActive()
 
-    private fun currentExit(): String =
-        "${VpnManager.status.value.sessionId}/${dev.cluvex.zedsecure.core.AutoSelect.exitGeneration()}"
-
     private fun cached(): NetworkInfo? {
         val hit = lastInfo ?: return null
         if (lastPort != VpnManager.activeSocksPort) return null
 
-        if (lastExit != currentExit()) return null
+        if (lastExit != currentExitKey()) return null
 
         if (lastVpn != anyVpnNow()) return null
         if (currentTimeMillis() - lastAt > CACHE_TTL_MS) return null
@@ -183,11 +182,22 @@ class NetworkInfoRepository(
     }
 
     companion object {
+        @kotlin.concurrent.Volatile
         private var lastInfo: NetworkInfo? = null
         private var lastPort: Int? = null
+
+        @kotlin.concurrent.Volatile
         private var lastExit: String? = null
         private var lastVpn: Boolean = false
         private var lastAt: Long = 0L
+
+        fun exitKey(sessionId: Int, generation: Int): String = "$sessionId/$generation"
+
+        fun currentExitKey(): String =
+            exitKey(VpnManager.status.value.sessionId, dev.cluvex.zedsecure.core.AutoSelect.exitGeneration())
+
+        fun exitCountry(): String? =
+            lastInfo?.takeIf { it.underVpn && lastExit == currentExitKey() }?.countryCode
 
         private const val CACHE_TTL_MS = 45_000L
         private const val GEO_TIMEOUT_MS = 5_000

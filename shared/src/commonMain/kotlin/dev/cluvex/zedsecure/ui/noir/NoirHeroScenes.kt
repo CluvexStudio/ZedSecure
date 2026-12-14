@@ -481,7 +481,7 @@ internal fun DrawScope.drawNoirFlag(
             var tr: Float
             var tg: Float
             var tb: Float
-            if (on && since > delay) {
+            if (on && since >= delay) {
                 if (flash && live && since < delay + 0.12f) {
                     tr = 1f
                     tg = 1f

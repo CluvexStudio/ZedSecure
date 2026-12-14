@@ -91,6 +91,8 @@ import dev.cluvex.zedsecure.ui.bento.BentoActiveServer
 import dev.cluvex.zedsecure.ui.bento.BentoFlag
 import dev.cluvex.zedsecure.ui.connection.ConnectionUiState
 import dev.cluvex.zedsecure.ui.format.ltrIsolate
+import dev.cluvex.zedsecure.ui.home.ServerFlag
+import dev.cluvex.zedsecure.ui.home.serverFlagOf
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -196,7 +198,11 @@ fun GlassHome(
                     .padding(horizontal = 20.dp)
                     .clickable(remember { MutableInteractionSource() }, null, onClick = onStatusTap),
             )
-            ServerLine(active, showLocation, onBrowseConfigs)
+            ServerLine(
+                active = active,
+                flag = serverFlagOf(info, active?.country, live && showConnectionInfo).takeIf { showLocation && it.shown },
+                onBrowse = onBrowseConfigs,
+            )
             if (!lockedNote.isNullOrBlank()) {
                 Text(
                     lockedNote,
@@ -255,7 +261,7 @@ fun GlassHome(
 }
 
 @Composable
-private fun ServerLine(active: BentoActiveServer?, showLocation: Boolean, onBrowse: () -> Unit) {
+private fun ServerLine(active: BentoActiveServer?, flag: ServerFlag?, onBrowse: () -> Unit) {
     val c = Glass.colors
     Row(
         Modifier
@@ -270,8 +276,8 @@ private fun ServerLine(active: BentoActiveServer?, showLocation: Boolean, onBrow
         if (active == null) {
             Text(stringResource(Res.string.glass_choose_server), style = GlassType.subhead().copy(fontWeight = FontWeight.SemiBold), color = c.tint, maxLines = 1)
         } else {
-            if (showLocation && active.country != null) {
-                BentoFlag(active.country, size = 17.dp, corner = 9.dp, container = c.fill2, content = c.label)
+            if (flag != null) {
+                BentoFlag(flag.country, size = 17.dp, corner = 9.dp, container = c.fill2, content = c.label)
             }
             Text(
                 active.name,

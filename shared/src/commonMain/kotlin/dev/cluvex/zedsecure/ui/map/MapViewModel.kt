@@ -30,6 +30,7 @@ class MapViewModel(
     var preferredIpApiUrl: String? = null
 
     private var job: Job? = null
+    private var exitKey: String? = null
 
     private val _details = MutableStateFlow(IpDetails())
     val details = _details.asStateFlow()
@@ -43,7 +44,10 @@ class MapViewModel(
 
     fun refresh(force: Boolean = false) {
         job?.cancel()
-        _info.value = _info.value.copy(loading = true, pingLoading = true, error = null)
+        val key = NetworkInfoRepository.currentExitKey()
+        val held = if (key == exitKey) _info.value else NetworkInfo()
+        exitKey = key
+        _info.value = held.copy(loading = true, pingLoading = true, error = null)
         job = viewModelScope.launch(Dispatchers.IO) {
             val ping = async {
                 if (VpnManager.status.value.state == ConnectionState.Connected) runCatching { repository.realDelay() }.getOrNull() else null
@@ -60,8 +64,9 @@ class MapViewModel(
         if (!force && key == detailsKey && shown.fetchedAt > 0 && currentTimeMillis() - shown.fetchedAt < DETAILS_TTL_MS) return
         if (!force && shown.loading && key == detailsKey) return
         detailsJob?.cancel()
+        val shownKey = detailsKey
         detailsKey = key
-        _details.value = shown.copy(loading = true, failed = false)
+        _details.value = (if (key == shownKey) shown else IpDetails()).copy(loading = true, failed = false)
         detailsJob = viewModelScope.launch(Dispatchers.IO) {
             val next = try {
                 detailsRepository.fetch()

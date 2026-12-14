@@ -74,6 +74,7 @@ import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.isRenderEffectSupported
 import com.kyant.backdrop.shadow.Shadow
 import dev.cluvex.zedsecure.data.net.NetworkInfo
+import dev.cluvex.zedsecure.data.net.NetworkInfoRepository
 import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.nav_home
@@ -85,6 +86,7 @@ import dev.cluvex.zedsecure.shared.resources.state_idle
 import dev.cluvex.zedsecure.shared.resources.state_reconnecting
 import dev.cluvex.zedsecure.ui.connection.ConnectionUiState
 import dev.cluvex.zedsecure.ui.glass.glassTabIcon
+import dev.cluvex.zedsecure.ui.home.serverFlagOf
 import dev.cluvex.zedsecure.ui.navigation.TopDestination
 import dev.cluvex.zedsecure.ui.onboarding.TourTargets
 import dev.cluvex.zedsecure.ui.onboarding.tourTarget
@@ -117,6 +119,9 @@ internal fun NoirDockChrome(
     info: StateFlow<NetworkInfo>,
     serverName: String?,
     serverCountry: String?,
+    exitGeneration: Int,
+    locatesExit: Boolean,
+    onLocate: (String) -> Unit,
     onOpenHome: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -132,6 +137,9 @@ internal fun NoirDockChrome(
                 info = info,
                 serverName = serverName,
                 serverCountry = serverCountry,
+                exitGeneration = exitGeneration,
+                locatesExit = locatesExit,
+                onLocate = onLocate,
                 backdrop = blurred,
                 onClick = onOpenHome,
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -260,6 +268,9 @@ private fun NoirStatusPill(
     info: StateFlow<NetworkInfo>,
     serverName: String?,
     serverCountry: String?,
+    exitGeneration: Int,
+    locatesExit: Boolean,
+    onLocate: (String) -> Unit,
     backdrop: Backdrop?,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -269,16 +280,21 @@ private fun NoirStatusPill(
     val motion = look.motion
     val haptics = rememberNoirHaptics()
     val status by ui.collectAsStateWithLifecycle()
-    val net by info.collectAsStateWithLifecycle()
+    val held by info.collectAsStateWithLifecycle()
     val state = status.state
     val live = state == ConnectionState.Connected
+    val exitKey = NetworkInfoRepository.exitKey(status.sessionId, exitGeneration)
+    val net = held.takeIf { live && it.exitKey == exitKey } ?: NetworkInfo()
+    LaunchedEffect(visible, live, exitKey, locatesExit) {
+        if (visible && live && locatesExit && held.exitKey != exitKey) onLocate(exitKey)
+    }
     val busy = state == ConnectionState.Connecting ||
         state == ConnectionState.Reconnecting ||
         state == ConnectionState.Disconnecting
     val stateText = dockStateLabel(state)
     val homeLabel = stringResource(Res.string.nav_home)
-    val title = (if (live) net.city?.takeIf { it.isNotBlank() } else null) ?: serverName ?: stateText
-    val code = (if (live) net.countryCode else null) ?: serverCountry
+    val title = net.city?.takeIf { it.isNotBlank() } ?: serverName ?: stateText
+    val flag = serverFlagOf(net, serverCountry, showExit = live && locatesExit)
     val dot = when {
         live -> c.accent
         busy -> c.amber
@@ -316,11 +332,11 @@ private fun NoirStatusPill(
                         onClick()
                     },
                 )
-                .padding(start = if (code != null) 8.dp else 18.dp, end = 14.dp),
+                .padding(start = if (flag.shown) 8.dp else 18.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (code != null) {
+            if (flag.shown) {
                 Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                     if (live) {
                         Box(
@@ -329,7 +345,7 @@ private fun NoirStatusPill(
                                 .border(2.dp, c.accent.copy(alpha = 0.7f), CircleShape),
                         )
                     }
-                    NoirFlag(code, size = 30.dp)
+                    NoirServerFlag(flag, size = 30.dp)
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {

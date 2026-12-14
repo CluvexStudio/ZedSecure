@@ -121,6 +121,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
+import dev.cluvex.zedsecure.data.net.NetworkInfo
+import dev.cluvex.zedsecure.data.net.NetworkInfoRepository
 import dev.cluvex.zedsecure.domain.model.ConnectButtonStyle
 import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.domain.model.AppDesign
@@ -190,13 +192,18 @@ fun HomeScreen(
 ) {
     val ui by connectionVm.ui.collectAsStateWithLifecycle()
     val live = ui.state == ConnectionState.Connected
-    val info by homeVm.info.collectAsStateWithLifecycle()
+    val held by homeVm.info.collectAsStateWithLifecycle()
     val infoExpanded by homeVm.expanded.collectAsStateWithLifecycle()
 
-    LaunchedEffect(live, ui.sessionId, exitGeneration, showConnectionInfo, ipApiUrl, delayTestUrl) {
+    val exitKey = NetworkInfoRepository.exitKey(ui.sessionId, exitGeneration)
+    val locating = live && showConnectionInfo
+    val blank = remember(locating) { NetworkInfo(loading = locating, pingLoading = locating, placeLoading = locating) }
+    val info = held.takeIf { it.exitKey == exitKey } ?: blank
+
+    LaunchedEffect(live, exitKey, showConnectionInfo, ipApiUrl, delayTestUrl) {
         homeVm.preferredIpApiUrl = ipApiUrl.ifBlank { null }
         homeVm.preferredDelayUrl = delayTestUrl.ifBlank { null }
-        if (live && showConnectionInfo) homeVm.refresh(settleDelayMs = 300) else homeVm.clear()
+        if (locating) homeVm.refresh(settleDelayMs = 300, exitKey = exitKey) else homeVm.clear()
     }
 
     var burst by remember { mutableIntStateOf(0) }

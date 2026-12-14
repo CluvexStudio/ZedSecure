@@ -16,6 +16,7 @@ import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
 import dev.cluvex.zedsecure.R
 import dev.cluvex.zedsecure.core.platform.LocaleManager
+import dev.cluvex.zedsecure.data.net.NetworkInfoRepository
 import dev.cluvex.zedsecure.data.settings.SettingsRepository
 import dev.cluvex.zedsecure.domain.model.AppDesign
 import dev.cluvex.zedsecure.domain.model.AppSettings
@@ -184,7 +185,9 @@ open class ZedWidgetProvider : AppWidgetProvider() {
                     },
                 ),
                 server = BidiText.auto(name),
-                flag = flagOf(profile?.countryCode),
+                flag = flagOf(
+                    NetworkInfoRepository.exitCountry().takeIf { s.state == ConnectionState.Connected } ?: profile?.countryCode,
+                ),
                 engine = profile?.engineLabel,
                 down = rate(s.downloadBps),
                 up = rate(s.uploadBps),

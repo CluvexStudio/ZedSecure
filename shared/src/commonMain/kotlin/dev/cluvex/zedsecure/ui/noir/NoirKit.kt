@@ -6,6 +6,7 @@
 package dev.cluvex.zedsecure.ui.noir
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -60,6 +61,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -129,6 +131,7 @@ import dev.cluvex.zedsecure.shared.resources.action_back
 import dev.cluvex.zedsecure.ui.bento.BentoFlag
 import dev.cluvex.zedsecure.ui.components.LocalPageBack
 import dev.cluvex.zedsecure.ui.glass.GlassIcons
+import dev.cluvex.zedsecure.ui.home.ServerFlag
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
@@ -1158,6 +1161,22 @@ fun NoirFlag(
         container = Noir.colors.raised3,
         content = Noir.colors.text2,
     )
+}
+
+@Composable
+internal fun NoirServerFlag(flag: ServerFlag, size: Dp) {
+    Crossfade(flag.country, animationSpec = Noir.motion.tween(260), label = "noir-server-flag") { code ->
+        if (code != null) {
+            NoirFlag(code, size = size)
+        } else {
+            Box(
+                Modifier.size(size).clip(CircleShape).background(Noir.colors.raised2),
+                contentAlignment = Alignment.Center,
+            ) {
+                NoirSpinner(size = size * 0.42f, color = Noir.colors.text2)
+            }
+        }
+    }
 }
 
 private val flagColorCache = HashMap<String, List<Color>>()

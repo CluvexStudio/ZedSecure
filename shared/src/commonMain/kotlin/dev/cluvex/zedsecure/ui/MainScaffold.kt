@@ -172,6 +172,7 @@ fun MainScaffold(
         activeId?.let { configRepository.profile(it) }
     }
     val autoSession by dev.cluvex.zedsecure.core.AutoSelect.session.collectAsStateWithLifecycle()
+    val exitGeneration = autoSession?.takeIf { it.profileId == activeProfile?.id }?.exitGeneration ?: 0
 
     val lockedNote = activeProfile?.takeIf { it.isLocked }?.note
 
@@ -353,7 +354,7 @@ fun MainScaffold(
                     connectionVm = connectionVm,
                     homeVm = homeVm,
                     activeConfigName = homeName,
-                    exitGeneration = autoSession?.takeIf { it.profileId == activeProfile?.id }?.exitGeneration ?: 0,
+                    exitGeneration = exitGeneration,
                     activeConfigDetail = homeDetail,
                     lockedNote = lockedNote,
                     localProxyAddress = if (settings.runMode == dev.cluvex.zedsecure.domain.model.RunMode.ProxyOnly) {
@@ -632,6 +633,9 @@ fun MainScaffold(
             serverCountry = activeProfile?.takeIf { settings.detectServerLocation }?.let {
                 dev.cluvex.zedsecure.domain.config.ProfileCountry.of(it)
             },
+            exitGeneration = exitGeneration,
+            locatesExit = activeProfile?.isDnsTunnel != true,
+            onLocate = { key -> homeVm.refresh(settleDelayMs = 300, exitKey = key) },
             onOpenHome = { current = TopDestination.Home },
             modifier = Modifier.fillMaxSize(),
         )

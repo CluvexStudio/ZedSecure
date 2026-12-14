@@ -105,8 +105,10 @@ import dev.cluvex.zedsecure.ui.components.NoteText
 import dev.cluvex.zedsecure.ui.connection.ConnectionUiState
 import dev.cluvex.zedsecure.ui.format.ltrIsolate
 import dev.cluvex.zedsecure.ui.glass.GlassIcons
+import dev.cluvex.zedsecure.ui.home.ServerFlag
 import dev.cluvex.zedsecure.ui.home.faultHint
 import dev.cluvex.zedsecure.ui.home.faultTitle
+import dev.cluvex.zedsecure.ui.home.serverFlagOf
 import dev.cluvex.zedsecure.ui.onboarding.TourTargets
 import dev.cluvex.zedsecure.ui.onboarding.tourTargetInPage
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
@@ -429,7 +431,7 @@ internal fun NoirHome(
                     }
                     ServerLine(
                         active = active,
-                        showLocation = showLocation,
+                        flag = serverFlagOf(info, active?.country, showInfo).takeIf { showLocation && it.shown },
                         onClick = onBrowseConfigs,
                         modifier = Modifier.rise(3).tourTargetInPage(TourTargets.CONFIG_CARD),
                     )
@@ -805,7 +807,7 @@ private fun ErrorCard(
 @Composable
 private fun ServerLine(
     active: BentoActiveServer?,
-    showLocation: Boolean,
+    flag: ServerFlag?,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
@@ -846,9 +848,7 @@ private fun ServerLine(
                 )
             }
         } else {
-            if (showLocation && active.country != null) {
-                NoirFlag(active.country, size = 40.dp)
-            }
+            if (flag != null) NoirServerFlag(flag, size = 40.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
