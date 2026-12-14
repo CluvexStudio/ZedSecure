@@ -191,7 +191,7 @@ fun CrossChainSheet(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            stringResource(Res.string.crosschain_summary, inner.name, outer.name),
+                            stringResource(Res.string.crosschain_summary, outer.name, inner.name),
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(12.dp),
                         )

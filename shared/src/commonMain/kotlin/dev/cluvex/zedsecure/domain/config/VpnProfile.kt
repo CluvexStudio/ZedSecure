@@ -503,12 +503,13 @@ data class VpnProfile(
             address = "cross",
             port = 0,
 
-            transportLabel = if (innerName.isNotBlank() && outerName.isNotBlank()) {
-                "$innerName \u2192 $outerName"
-            } else "Cross chain",
+            transportLabel = crossChainLabel(innerName, outerName),
             source = ProfileSource.CrossChain(innerId = innerId, outerId = outerId),
             addedAt = addedAt,
         )
+
+        fun crossChainLabel(innerName: String, outerName: String): String =
+            if (innerName.isNotBlank() && outerName.isNotBlank()) "$outerName \u2192 $innerName" else "Cross chain"
 
         fun fromSniSpoof(settings: SniSpoofProfile, id: String, addedAt: Long, name: String): VpnProfile {
             val custom = CustomConfig.looksLikeCustomJson(settings.link)

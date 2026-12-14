@@ -1764,7 +1764,15 @@ class ConfigRepository(private val store: KeyValueStore) {
         val raw = store.getString(KEY_PROFILES) ?: return emptyList()
         val loaded = runCatching { json.decodeFromString<List<VpnProfile>>(raw) }.getOrDefault(emptyList())
             .filterNot { it.subscriptionId.startsWith(STAGING) }
-        return repairOpenVpnType(loaded)
+        return relabelCrossChains(repairOpenVpnType(loaded))
+    }
+
+    private fun relabelCrossChains(profiles: List<VpnProfile>): List<VpnProfile> {
+        val names = profiles.associate { it.id to it.name }
+        return profiles.map { profile ->
+            val (innerId, outerId) = profile.crossChainSettings() ?: return@map profile
+            profile.copy(transportLabel = VpnProfile.crossChainLabel(names[innerId].orEmpty(), names[outerId].orEmpty()))
+        }
     }
 
     private fun repairOpenVpnType(profiles: List<VpnProfile>): List<VpnProfile> {
