@@ -30,7 +30,7 @@ object ClashYaml {
         val body = text.removePrefix("\uFEFF")
         val head = body.trimStart()
         if (head.startsWith("{") || head.startsWith("[")) return false
-        return PROXIES.containsMatchIn(body)
+        return PROXIES.containsMatchIn(body) && body.lineSequence().none { ConfigParser.isSupportedLink(it.trim()) }
     }
 
     fun parse(text: String): List<Item> {
