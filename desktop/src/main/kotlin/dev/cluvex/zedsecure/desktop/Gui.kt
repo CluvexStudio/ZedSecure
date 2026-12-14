@@ -97,7 +97,7 @@ import dev.cluvex.zedsecure.ui.theme.ZedSecureTheme
 import androidx.compose.ui.platform.LocalWindowInfo
 import java.awt.GraphicsEnvironment
 
-private val configRepository by lazy { ConfigRepository(DesktopKeyValueStore("configs")) }
+private val configRepository by lazy { ConfigRepository(DesktopKeyValueStore("configs", durable = true)) }
 private val desktopSettings by lazy { DesktopSettings(DesktopKeyValueStore("settings")) }
 
 private val WIN_W = 420.dp
@@ -133,7 +133,7 @@ fun main(args: Array<String>) {
     }
     AppInfo.versionName = BUILD_VERSION
     dev.cluvex.zedsecure.desktop.core.PrivateDirs.dropSharedLeftover()
-    dev.cluvex.zedsecure.core.SshHostKeys.attach(DesktopKeyValueStore("ssh-keys"))
+    dev.cluvex.zedsecure.core.SshHostKeys.attach(DesktopKeyValueStore("ssh-keys", durable = true))
     Runtime.getRuntime().addShutdownHook(Thread { runCatching { DesktopVpn.shutdown() } })
 
     val rendering = DesktopRendering.apply(
