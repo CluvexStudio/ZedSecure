@@ -1308,8 +1308,6 @@
     <string name="singbox_stack_auto">خودکار: پشتهٔ جدید و سریع خود sing-box، مگر کانفیگ پشتهٔ دیگری گفته باشد</string>
     <string name="title_singbox_strict_route">مسیر سخت‌گیرانه</string>
     <string name="summary_singbox_strict_route">جلوی ترافیکی که می‌خواهد از کنار تونل خارج شود را می‌گیرد</string>
-    <string name="title_singbox_nat">حفظ یک پورت برای هر برنامه (UDP)</string>
-    <string name="summary_singbox_nat">بازی و تماس به آن نیاز دارند؛ حافظه بیشتری می‌گیرد</string>
     <string name="title_singbox_cache">به خاطر سپردن بین اجراها</string>
     <string name="summary_singbox_cache">انتخاب‌ها و پاسخ‌های ذخیره‌شده‌ی کانفیگ را بعد از راه‌اندازی دوباره نگه می‌دارد</string>
     <string name="title_singbox_ntp">تنظیم ساعت از سرور</string>

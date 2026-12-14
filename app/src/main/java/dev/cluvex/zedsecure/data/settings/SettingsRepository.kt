@@ -170,7 +170,6 @@ class SettingsRepository(context: Context) {
             singBoxUdpOverTcp = prefs.getBoolean("sb_uot", d.singBoxUdpOverTcp),
             singBoxTunStack = prefs.enum("sb_stack", d.singBoxTunStack),
             singBoxStrictRoute = prefs.getBoolean("sb_strict_route", d.singBoxStrictRoute),
-            singBoxEndpointIndependentNat = prefs.getBoolean("sb_eim_nat", d.singBoxEndpointIndependentNat),
             singBoxStoreCache = prefs.getBoolean("sb_cache", d.singBoxStoreCache),
             singBoxNtpEnabled = prefs.getBoolean("sb_ntp", d.singBoxNtpEnabled),
             singBoxNtpServer = prefs.getString("sb_ntp_server", d.singBoxNtpServer) ?: d.singBoxNtpServer,
@@ -404,7 +403,6 @@ class SettingsRepository(context: Context) {
             putBoolean("sb_uot", s.singBoxUdpOverTcp)
             putString("sb_stack", s.singBoxTunStack.name)
             putBoolean("sb_strict_route", s.singBoxStrictRoute)
-            putBoolean("sb_eim_nat", s.singBoxEndpointIndependentNat)
             putBoolean("sb_cache", s.singBoxStoreCache)
             putBoolean("sb_ntp", s.singBoxNtpEnabled)
             putString("sb_ntp_server", s.singBoxNtpServer)

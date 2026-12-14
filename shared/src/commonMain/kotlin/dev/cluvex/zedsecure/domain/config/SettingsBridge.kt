@@ -112,7 +112,6 @@ fun AppSettings.singBoxTuning(): SingBoxTuning = SingBoxTuning(
 fun AppSettings.singBoxDeviceOptions(): SingBoxConfigs.DeviceOptions = SingBoxConfigs.DeviceOptions(
     stack = singBoxTunStack.value,
     strictRoute = singBoxStrictRoute,
-    endpointIndependentNat = singBoxEndpointIndependentNat,
     mtu = vpnMtu,
     storeCache = singBoxStoreCache,
     ntpServer = singBoxNtpServer.trim().takeIf { singBoxNtpEnabled } ?: "",

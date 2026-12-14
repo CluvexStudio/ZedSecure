@@ -412,8 +412,6 @@ data class AppSettings(
 
     val singBoxStrictRoute: Boolean = false,
 
-    val singBoxEndpointIndependentNat: Boolean = false,
-
     val singBoxStoreCache: Boolean = true,
 
     val singBoxNtpEnabled: Boolean = false,

@@ -2555,12 +2555,6 @@ private fun SingBoxPage(
                 onCheckedChange = { v -> onUpdate { it.copy(singBoxStrictRoute = v) } },
             )
             SettingsSwitchRow(
-                title = stringResource(Res.string.title_singbox_nat),
-                summary = stringResource(Res.string.summary_singbox_nat),
-                checked = s.singBoxEndpointIndependentNat,
-                onCheckedChange = { v -> onUpdate { it.copy(singBoxEndpointIndependentNat = v) } },
-            )
-            SettingsSwitchRow(
                 title = stringResource(Res.string.title_singbox_cache),
                 summary = stringResource(Res.string.summary_singbox_cache),
                 checked = s.singBoxStoreCache,

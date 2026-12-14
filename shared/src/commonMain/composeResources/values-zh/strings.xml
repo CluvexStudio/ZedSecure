@@ -1316,8 +1316,6 @@
     <string name="singbox_stack_auto">自动：使用 sing-box 新的内置协议栈，除非配置另有指定</string>
     <string name="title_singbox_strict_route">严格路由</string>
     <string name="summary_singbox_strict_route">阻止绕过隧道外发的流量</string>
-    <string name="title_singbox_nat">每个应用保留一个端口（UDP）</string>
-    <string name="summary_singbox_nat">游戏和通话需要它；更占内存</string>
     <string name="title_singbox_cache">在重启之间记住</string>
     <string name="summary_singbox_cache">重启后保留配置的选择与缓存结果</string>
     <string name="title_singbox_ntp">从服务器校时</string>

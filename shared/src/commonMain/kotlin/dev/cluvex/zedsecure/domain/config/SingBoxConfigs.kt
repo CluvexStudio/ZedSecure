@@ -181,7 +181,6 @@ object SingBoxConfigs {
 
         val stack: String = "",
         val strictRoute: Boolean = false,
-        val endpointIndependentNat: Boolean = false,
 
         val mtu: Int = 0,
 
@@ -202,14 +201,12 @@ object SingBoxConfigs {
         if (device.stack.isNotBlank()) put("stack", device.stack)
         if (device.mtu > 0) put("mtu", device.mtu)
         if (device.strictRoute) put("strict_route", true)
-        if (device.endpointIndependentNat) put("endpoint_independent_nat", true)
     }
 
     private fun withDeviceOptions(tun: JsonObject, device: DeviceOptions): JsonObject {
         val changes = buildMap<String, JsonElement> {
             if (device.stack.isNotBlank()) put("stack", JsonPrimitive(device.stack))
             if (device.strictRoute) put("strict_route", JsonPrimitive(true))
-            if (device.endpointIndependentNat) put("endpoint_independent_nat", JsonPrimitive(true))
         }
         return if (changes.isEmpty()) tun else JsonObject(tun + changes)
     }

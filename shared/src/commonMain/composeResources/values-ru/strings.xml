@@ -1316,8 +1316,6 @@
     <string name="singbox_stack_auto">Автоматически: новый встроенный стек sing-box, если конфигурация не задаёт другой</string>
     <string name="title_singbox_strict_route">Строгая маршрутизация</string>
     <string name="summary_singbox_strict_route">Не пропускает трафик мимо туннеля</string>
-    <string name="title_singbox_nat">Один порт на приложение (UDP)</string>
-    <string name="summary_singbox_nat">Нужно играм и звонкам; расходует память</string>
     <string name="title_singbox_cache">Помнить между запусками</string>
     <string name="summary_singbox_cache">Сохраняет выбор конфигурации и кэш ответов после перезапуска</string>
     <string name="title_singbox_ntp">Сверять время с сервером</string>

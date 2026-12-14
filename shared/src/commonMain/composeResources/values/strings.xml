@@ -1315,8 +1315,6 @@
     <string name="singbox_stack_auto">Automatic: sing-box's new built-in stack, unless the config sets one</string>
     <string name="title_singbox_strict_route">Strict route</string>
     <string name="summary_singbox_strict_route">Refuses traffic that tries to leave around the tunnel</string>
-    <string name="title_singbox_nat">Keep one port per app (UDP)</string>
-    <string name="summary_singbox_nat">Games and calls need it; it costs memory</string>
     <string name="title_singbox_cache">Remember between runs</string>
     <string name="summary_singbox_cache">Keeps a config's picks and cached answers after a restart</string>
     <string name="title_singbox_ntp">Set the time from a server</string>

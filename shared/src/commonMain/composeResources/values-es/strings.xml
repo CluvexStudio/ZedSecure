@@ -1270,8 +1270,6 @@
     <string name="singbox_stack_auto">Automático: la nueva pila integrada de sing-box, salvo que la configuración indique otra</string>
     <string name="title_singbox_strict_route">Ruta estricta</string>
     <string name="summary_singbox_strict_route">Rechaza el tráfico que intenta salir por fuera del túnel</string>
-    <string name="title_singbox_nat">Mantener un puerto por app (UDP)</string>
-    <string name="summary_singbox_nat">Lo necesitan los juegos y las llamadas; consume memoria</string>
     <string name="title_singbox_cache">Recordar entre sesiones</string>
     <string name="summary_singbox_cache">Conserva las selecciones de una configuración y las respuestas en caché tras un reinicio</string>
     <string name="title_singbox_ntp">Sincronizar la hora con un servidor</string>
