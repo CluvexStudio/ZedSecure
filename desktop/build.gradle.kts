@@ -77,7 +77,14 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "dev.cluvex.zedsecure.desktop.GuiKt"
-        jvmArgs += listOf("-XX:TieredStopAtLevel=1")
+        jvmArgs += listOf(
+            "-XX:TieredStopAtLevel=1",
+            "-Xms48m",
+            "-Xmx768m",
+            "-XX:+UseSerialGC",
+            "-XX:MinHeapFreeRatio=10",
+            "-XX:MaxHeapFreeRatio=25",
+        )
         if (System.getProperty("os.name").startsWith("Linux")) {
             jvmArgs += listOf("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
         }
