@@ -185,11 +185,20 @@ class SshController(
     }
 
     private fun acceptLoop(listener: ServerSocket) {
+        var failures = 0
         while (running.get()) {
             val client = try {
-                listener.accept()
+                listener.accept().also { failures = 0 }
             } catch (e: Exception) {
-                if (running.get()) continue else return
+                if (!running.get() || listener.isClosed) return
+                if (++failures >= MAX_ACCEPT_FAILURES) {
+                    lastError = e.message?.takeIf { it.isNotBlank() } ?: e.javaClass.simpleName
+                    LogBus.append("E/$TAG the local SOCKS server stopped taking connections: $lastError")
+                    stop()
+                    return
+                }
+                Thread.sleep(minOf(1_000L, 20L shl failures))
+                continue
             }
             Thread({ serveClient(client) }, "ssh-socks").apply { isDaemon = true }.start()
         }
@@ -332,6 +341,7 @@ class SshController(
         const val TAG = "Ssh"
         const val CONNECT_TIMEOUT_MS = 30_000
         const val PUMP_BUFFER = 16384
+        const val MAX_ACCEPT_FAILURES = 20
 
         const val SOCKS_VERSION = 0x05
         const val METHOD_NO_AUTH = 0x00
