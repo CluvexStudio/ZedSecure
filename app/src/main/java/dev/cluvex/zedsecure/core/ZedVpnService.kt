@@ -799,7 +799,6 @@ class ZedVpnService : VpnService() {
 
     private fun watchNetworkChanges() {
         if (networkWatch != null) return
-        val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return
         val callback = object : android.net.ConnectivityManager.NetworkCallback() {
             private var current: android.net.Network? = null
             private var pending: Job? = null
@@ -818,15 +817,13 @@ class ZedVpnService : VpnService() {
                 }
             }
         }
-        runCatching { cm.registerDefaultNetworkCallback(callback) }
+        UnderlyingNetwork.watch(this, callback)
             .onSuccess { networkWatch = callback }
             .onFailure { Log.w(TAG, "network watch unavailable", it) }
     }
 
     private fun stopAutoSelectSession() {
-        networkWatch?.let { cb ->
-            runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
-        }
+        networkWatch?.let { UnderlyingNetwork.unwatch(this, it) }
         networkWatch = null
         if (autoSelectSession) AutoSelect.end()
         autoSelectSession = false
@@ -1028,9 +1025,8 @@ class ZedVpnService : VpnService() {
     }
 
     private fun watchUnderlyingNetwork() {
-        if (underlyingWatch != null || kind != VpnManager.KIND_XRAY) return
-        if (!SettingsRepository(this).settings.value.reconnectOnNetworkChange) return
-        val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        if (underlyingWatch != null || (kind != VpnManager.KIND_XRAY && kind != VpnManager.KIND_CROSS_CHAIN)) return
+        val rebuilds = kind == VpnManager.KIND_XRAY && SettingsRepository(this).settings.value.reconnectOnNetworkChange
         underlyingNetwork = null
         val callback = object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: android.net.Network) {
@@ -1040,11 +1036,12 @@ class ZedVpnService : VpnService() {
                 underlyingJob?.cancel()
                 underlyingJob = scope.launch {
                     delay(NETWORK_SETTLE_MS)
-                    rebuildForNetworkChange()
+                    while (swappingCore) delay(SWAP_POLL_MS)
+                    if (rebuilds && !autoSelectSession) rebuildForNetworkChange() else moveSingBoxServers()
                 }
             }
         }
-        runCatching { cm.registerDefaultNetworkCallback(callback) }
+        UnderlyingNetwork.watch(this, callback)
             .onSuccess { underlyingWatch = callback }
             .onFailure { Log.w(TAG, "network change watch unavailable", it) }
     }
@@ -1052,19 +1049,19 @@ class ZedVpnService : VpnService() {
     private fun stopUnderlyingWatch() {
         underlyingJob?.cancel()
         underlyingJob = null
-        underlyingWatch?.let { cb ->
-            runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
-        }
+        underlyingWatch?.let { UnderlyingNetwork.unwatch(this, it) }
         underlyingWatch = null
         underlyingNetwork = null
     }
 
+    private fun moveSingBoxServers() {
+        if (!connected) return
+        val moved = runCatching { libv2ray.Libv2ray.networkChanged() }.getOrDefault(0L)
+        if (moved > 0) LogBus.append("I/Network: the network changed; moved $moved sing-box connections to the new one")
+    }
+
     private fun rebuildForNetworkChange() {
         if (!connected || kind != VpnManager.KIND_XRAY || swappingCore || killSwitchActive || reconnecting) return
-        if (autoSelectSession) {
-            LogBus.append("I/Network: the network changed; auto-select keeps its own connections")
-            return
-        }
         networkTypeJob?.cancel()
         val plan = StartPlanner(this).planActive(allowProxyOnly = proxyOnly)
         val sameSession = plan is StartPlanner.Plan.Start && plan.kind == VpnManager.KIND_XRAY &&
@@ -1076,7 +1073,11 @@ class ZedVpnService : VpnService() {
         }
         swappingCore = true
         val started = try {
-            (plan as StartPlanner.Plan.Start).let { XrayController.start(ported(it.configJson, it.socksPort)) }
+            val config = (plan as StartPlanner.Plan.Start).let { ported(it.configJson, it.socksPort) }
+            XrayController.start(config) || run {
+                Thread.sleep(SWAP_RETRY_MS)
+                XrayController.start(config)
+            }
         } finally {
             swappingCore = false
         }
@@ -1095,7 +1096,6 @@ class ZedVpnService : VpnService() {
         val dependent = dev.cluvex.zedsecure.domain.config.RoutingMigration.effectiveRulesets(settings)
             .any { it.enabled && it.networkType.isNotEmpty() }
         if (!dependent) return
-        val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return
         builtNetworkType = NetworkKind.current(this)
         val callback = object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) {
@@ -1108,7 +1108,7 @@ class ZedVpnService : VpnService() {
                 }
             }
         }
-        runCatching { cm.registerDefaultNetworkCallback(callback) }
+        UnderlyingNetwork.watch(this, callback)
             .onSuccess { networkTypeWatch = callback }
             .onFailure { Log.w(TAG, "network type watch unavailable", it) }
     }
@@ -1116,9 +1116,7 @@ class ZedVpnService : VpnService() {
     private fun stopNetworkTypeWatch() {
         networkTypeJob?.cancel()
         networkTypeJob = null
-        networkTypeWatch?.let { cb ->
-            runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
-        }
+        networkTypeWatch?.let { UnderlyingNetwork.unwatch(this, it) }
         networkTypeWatch = null
     }
 
@@ -2181,6 +2179,8 @@ class ZedVpnService : VpnService() {
         private const val PORT_RETRY_MS = 200L
 
         private const val NETWORK_SETTLE_MS = 1_500L
+        private const val SWAP_POLL_MS = 100L
+        private const val SWAP_RETRY_MS = 1_000L
         private const val RETRY_FIRST_MS = 3_000L
         private const val RECONNECT_ATTEMPT_MS = 150_000L
         private const val STALE_ATTEMPT_MS = 8_000L

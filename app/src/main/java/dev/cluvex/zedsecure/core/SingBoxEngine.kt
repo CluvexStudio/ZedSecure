@@ -376,9 +376,12 @@ class SingBoxEngine(
             }
         }
 
-        cm.registerDefaultNetworkCallback(callback)
-        networkCallback = callback
-        cm.activeNetwork?.let { report(cm, it, listener) }
+        cm.activeNetwork
+            ?.takeIf { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == false }
+            ?.let { report(cm, it, listener) }
+        UnderlyingNetwork.watch(service, callback)
+            .onSuccess { networkCallback = callback }
+            .onFailure { Log.w(TAG, "network watch unavailable", it) }
     }
 
     private fun report(cm: ConnectivityManager, network: Network, listener: InterfaceUpdateListener) {
@@ -393,7 +396,7 @@ class SingBoxEngine(
     private fun stopInterfaceMonitor() {
         val callback = networkCallback ?: return
         networkCallback = null
-        runCatching { service.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
+        UnderlyingNetwork.unwatch(service, callback)
     }
 
     @Suppress("DEPRECATION")
