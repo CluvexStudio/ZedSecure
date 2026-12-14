@@ -10,10 +10,10 @@
     flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        version = "3.2.0";
+        version = "3.3.0";
         tarball = {
-          x86_64-linux = { arch = "x86_64"; hash = "sha256-iHuEAmC1IBPSaN9IsDtGTJiXod9NgbZM80Lncvj9dEY="; };
-          aarch64-linux = { arch = "aarch64"; hash = "sha256-lIa/ZyRpnFV8rlekna7QjIjsPm/SuAM3369OU3Q8K50="; };
+          x86_64-linux = { arch = "x86_64"; hash = "sha256-zOMx1RKpzzam9Q0QMKFsRHctbzezdXauKmaCpljnfYw="; };
+          aarch64-linux = { arch = "aarch64"; hash = "sha256-FCIBvpohht9fZyxRapTt+OjwelKY85K9X7XQ+23rAPo="; };
         }.${system};
 
         zedsecure = pkgs.stdenv.mkDerivation {
