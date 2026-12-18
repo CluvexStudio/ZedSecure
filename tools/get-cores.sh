@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TARGET="${1:?android, linux, linux-arm64, windows, windows-arm64, macos-arm64 or macos-x86_64}"
+TARGET="${1:?android, ios, linux, linux-arm64, windows, windows-arm64, macos-arm64 or macos-x86_64}"
 CACHE="${CORES_CACHE:-$ROOT/build/cores}"
 
 digest() {
@@ -71,6 +71,14 @@ pick() {
 }
 
 case "$TARGET" in
+  ios)
+    dest="$ROOT/ios/Frameworks"
+    mkdir -p "$dest"
+    for fw in Zedcore Tor HevSocks5Tunnel; do
+      rm -rf "$dest/$fw.xcframework"
+      extract "$(fetch ios "$fw.xcframework.zip")" "$dest"
+    done
+    ;;
   android)
     jni="$ROOT/app/src/main/jniLibs"
     mkdir -p "$ROOT/app/libs" "$jni"
