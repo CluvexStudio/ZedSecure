@@ -22,7 +22,6 @@ settings:
     ARCHS: arm64
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
     CLANG_ENABLE_MODULES: YES
-    FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/Build/Kotlin/$(CONFIGURATION)/$(SDK_NAME)
 targets:
   ZedSecure:
     type: application
@@ -41,6 +40,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         OTHER_LDFLAGS: $(inherited) -framework ZedShared -lresolv -lz -lc++
+        FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/Build/Kotlin/$(CONFIGURATION)/$(SDK_NAME)
         LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks
     preBuildScripts:
       - name: Kotlin framework
