@@ -146,6 +146,7 @@ import dev.cluvex.zedsecure.ui.theme.ZedHotPink
 import dev.cluvex.zedsecure.ui.theme.ZedLime
 import dev.cluvex.zedsecure.ui.theme.ZedViolet
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -1901,7 +1902,7 @@ internal fun ParticleBurst(trigger: Int) {
         val cx = canvas.width / 2f
         val cy = canvas.height * 0.42f
         repeat(56) {
-            val angle = Random.nextFloat() * (2f * Math.PI.toFloat())
+            val angle = Random.nextFloat() * (2f * PI.toFloat())
             val speed = 8f + Random.nextFloat() * 20f
             particles += BurstParticle(
                 x = cx,

@@ -6,7 +6,6 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSError
-import platform.Foundation.NSHTTPCookieAcceptPolicyNever
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSOperationQueue
@@ -48,7 +47,7 @@ internal object IosHttp {
             URLCache = null
             requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData
             HTTPShouldSetCookies = false
-            HTTPCookieAcceptPolicy = NSHTTPCookieAcceptPolicyNever
+            HTTPCookieStorage = null
             timeoutIntervalForResource = 600.0
             waitsForConnectivity = false
         }
@@ -70,10 +69,12 @@ internal object IosHttp {
         timeoutMs: Int,
     ): NSMutableURLRequest {
         val target = NSURL.URLWithString(url) ?: throw IllegalArgumentException("not a web address: $url")
-        val request = NSMutableURLRequest.requestWithURL(target)
+        val request = NSMutableURLRequest.requestWithURL(
+            target,
+            NSURLRequestReloadIgnoringLocalCacheData,
+            timeoutMs.coerceAtLeast(1_000) / 1000.0,
+        )
         request.setHTTPMethod(method)
-        request.timeoutInterval = timeoutMs.coerceAtLeast(1_000) / 1000.0
-        request.cachePolicy = NSURLRequestReloadIgnoringLocalCacheData
         headers.forEach { (name, value) ->
             if (!name.equals("Connection", ignoreCase = true) && !name.equals("Host", ignoreCase = true)) {
                 request.setValue(value, forHTTPHeaderField = name)

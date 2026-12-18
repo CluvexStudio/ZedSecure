@@ -16,31 +16,27 @@ import platform.CoreFoundation.CFArrayGetCount
 import platform.CoreFoundation.CFArrayGetValueAtIndex
 import platform.CoreFoundation.CFArrayRef
 import platform.CoreFoundation.CFArrayRefVar
-import platform.CoreFoundation.CFBridgingRelease
 import platform.CoreFoundation.CFDataCreate
 import platform.CoreFoundation.CFDataRef
 import platform.CoreFoundation.CFDictionaryCreate
 import platform.CoreFoundation.CFDictionaryGetValue
 import platform.CoreFoundation.CFDictionaryRef
-import platform.CoreFoundation.CFEqual
 import platform.CoreFoundation.CFRelease
 import platform.CoreFoundation.CFStringCreateWithCString
 import platform.CoreFoundation.kCFStringEncodingUTF8
 import platform.CoreFoundation.kCFTypeDictionaryKeyCallBacks
 import platform.CoreFoundation.kCFTypeDictionaryValueCallBacks
+import platform.Foundation.CFBridgingRelease
 import platform.Security.SecCertificateCopyData
 import platform.Security.SecCertificateCopySubjectSummary
 import platform.Security.SecCertificateCreateWithData
 import platform.Security.SecCertificateRef
 import platform.Security.SecIdentityCopyPrivateKey
 import platform.Security.SecIdentityRef
-import platform.Security.SecKeyCopyAttributes
 import platform.Security.SecKeyCopyExternalRepresentation
 import platform.Security.SecKeyRefVar
 import platform.Security.SecPKCS12Import
 import platform.Security.errSecSuccess
-import platform.Security.kSecAttrKeyType
-import platform.Security.kSecAttrKeyTypeRSA
 import platform.Security.kSecImportExportPassphrase
 import platform.Security.kSecImportItemCertChain
 import platform.Security.kSecImportItemIdentity
@@ -136,14 +132,9 @@ internal actual fun readPkcs12(bytes: ByteArray, password: String): Pkcs12Read =
             val pkcs8 = try {
                 val external = SecKeyCopyExternalRepresentation(key, null)
                 val raw = external?.let { it.toByteArray().also { _ -> CFRelease(it) } }
-                val attributes = SecKeyCopyAttributes(key)
-                val rsa = attributes?.let { attrs ->
-                    val type = CFDictionaryGetValue(attrs, kSecAttrKeyType)
-                    (type != null && CFEqual(type, kSecAttrKeyTypeRSA)).also { CFRelease(attrs) }
-                } ?: false
                 when {
-                    raw == null -> null
-                    rsa -> Der.rsaPkcs8(raw)
+                    raw == null || raw.isEmpty() -> null
+                    raw[0] == 0x30.toByte() -> Der.rsaPkcs8(raw)
                     else -> Der.ecPkcs8(raw)
                 }
             } finally {
