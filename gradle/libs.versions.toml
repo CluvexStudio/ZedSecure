@@ -41,6 +41,7 @@ androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version =
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version = "1.5.3" }
 zxing-core = { module = "com.google.zxing:core", version = "3.5.3" }
 snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version = "2.10" }
+snakeyaml-engine-kmp = { module = "it.krzeminski:snakeyaml-engine-kmp", version = "4.0.1" }
 compose-native-tray = { module = "io.github.kdroidfilter:composenativetray", version = "1.3.3" }
 jna = { module = "net.java.dev.jna:jna", version = "5.19.1" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -63,6 +64,7 @@ compose-foundation = { group = "org.jetbrains.compose.foundation", name = "found
 compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
 compose-animation = { group = "org.jetbrains.compose.animation", name = "animation", version.ref = "composeMultiplatform" }
 compose-components-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }
+compose-ui-backhandler = { group = "org.jetbrains.compose.ui", name = "ui-backhandler", version.ref = "composeMultiplatform" }
 compose-material3-mp = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "material3Multiplatform" }
 lifecycle-viewmodel-compose-mp = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleMultiplatform" }
 lifecycle-runtime-compose-mp = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleMultiplatform" }

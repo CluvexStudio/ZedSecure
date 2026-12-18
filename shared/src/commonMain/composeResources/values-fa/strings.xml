@@ -2052,4 +2052,15 @@
     <string name="ssh_saved_keys_count">تعداد سرورهای دارای کلید: %1$d</string>
     <string name="ssh_saved_keys_forget_title">همهٔ کلیدهای ذخیره‌شده فراموش شوند؟</string>
     <string name="ssh_saved_keys_forget_body">کلید هر سرور در اتصال بعدی دوباره ذخیره می‌شود.</string>
+    <string name="crosschain_bad_carrier">%1$s نمی‌تواند حامل تونل دیگری باشد</string>
+    <string name="crosschain_bad_dialer">%1$s نمی‌تواند از داخل تونل دیگری وصل شود</string>
+    <string name="crosschain_outer_failed">تونل حامل نتوانست وصل شود</string>
+    <string name="crosschain_inner_failed">تونل خروجی نتوانست از داخل حامل وصل شود</string>
+    <string name="chain_member_missing">اعضای گم‌شدهٔ زنجیره: %1$s</string>
+    <string name="chain_udp_hop_unsupported">%1$s نمی‌تواند بعد از %2$s در زنجیره باشد، چون به UDP نیاز دارد</string>
+    <string name="auto_no_members">هیچ سروری در این گروه برای حالت خودکار قابل استفاده نیست</string>
+    <string name="auto_all_excluded">همهٔ سرورهای این گروه در کشورهایی هستند که از حالت خودکار کنار گذاشته‌اید. خودتان سروری انتخاب کنید یا فهرست کشورهای کنارگذاشته را تغییر دهید.</string>
+    <string name="chain_serverless_not_first">کانفیگ سرورلس فقط می‌تواند حلقهٔ اول زنجیره باشد</string>
+    <string name="chain_serverless_no_server">بعد از کانفیگ سرورلس یک سرور اضافه کنید</string>
+    <string name="chain_serverless_no_direct">کانفیگ سرورلس خروجی مستقیمی برای رسیدن به سرور بعدی ندارد</string>
 </resources>

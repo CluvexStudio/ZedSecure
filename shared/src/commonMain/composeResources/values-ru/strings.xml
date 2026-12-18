@@ -2060,4 +2060,15 @@
     <string name="ssh_saved_keys_count">Серверов с сохранённым ключом: %1$d</string>
     <string name="ssh_saved_keys_forget_title">Забыть все сохранённые ключи?</string>
     <string name="ssh_saved_keys_forget_body">Ключ каждого сервера сохранится снова при следующем подключении.</string>
+    <string name="crosschain_bad_carrier">%1$s не может нести другой туннель</string>
+    <string name="crosschain_bad_dialer">%1$s не может подключаться через другой туннель</string>
+    <string name="crosschain_outer_failed">Не удалось подключить несущий туннель</string>
+    <string name="crosschain_inner_failed">Выходной туннель не смог подключиться через несущий</string>
+    <string name="chain_member_missing">В цепочке отсутствуют: %1$s</string>
+    <string name="chain_udp_hop_unsupported">%1$s не может идти после %2$s в цепочке: нужен UDP</string>
+    <string name="auto_no_members">В этой группе нет серверов, которые может использовать «Авто»</string>
+    <string name="auto_all_excluded">Все серверы этой группы находятся в странах, исключённых из «Авто». Выберите сервер вручную или измените список исключённых стран.</string>
+    <string name="chain_serverless_not_first">Безсерверный конфиг может быть только первым звеном цепочки</string>
+    <string name="chain_serverless_no_server">Добавьте сервер после безсерверного конфига</string>
+    <string name="chain_serverless_no_direct">У безсерверного конфига нет прямого выхода для подключения к следующему серверу</string>
 </resources>

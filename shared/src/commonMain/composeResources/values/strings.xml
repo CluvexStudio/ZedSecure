@@ -2059,4 +2059,15 @@
     <string name="ssh_saved_keys_count">Servers with a saved key: %1$d</string>
     <string name="ssh_saved_keys_forget_title">Forget all saved keys?</string>
     <string name="ssh_saved_keys_forget_body">Each server's key is saved again on the next connection.</string>
+    <string name="crosschain_bad_carrier">%1$s cannot carry another tunnel</string>
+    <string name="crosschain_bad_dialer">%1$s cannot dial through another tunnel</string>
+    <string name="crosschain_outer_failed">The carrier tunnel could not connect</string>
+    <string name="crosschain_inner_failed">The exit tunnel could not connect through the carrier</string>
+    <string name="chain_member_missing">Proxy chain is missing: %1$s</string>
+    <string name="chain_udp_hop_unsupported">%1$s cannot follow %2$s in a chain because it needs UDP</string>
+    <string name="auto_no_members">No server in this group can be used by Auto</string>
+    <string name="auto_all_excluded">Every server in this group is in a country excluded from Auto. Pick a server yourself or change Excluded countries.</string>
+    <string name="chain_serverless_not_first">A serverless config can only be the first link of a chain</string>
+    <string name="chain_serverless_no_server">Add a server after the serverless config</string>
+    <string name="chain_serverless_no_direct">The serverless config has no direct outbound to reach the next server through</string>
 </resources>

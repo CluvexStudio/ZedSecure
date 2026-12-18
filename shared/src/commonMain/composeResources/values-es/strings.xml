@@ -2013,4 +2013,15 @@
     <string name="ssh_saved_keys_count">Servidores con clave guardada: %1$d</string>
     <string name="ssh_saved_keys_forget_title">¿Olvidar todas las claves guardadas?</string>
     <string name="ssh_saved_keys_forget_body">La clave de cada servidor se guarda de nuevo en la próxima conexión.</string>
+    <string name="crosschain_bad_carrier">%1$s no puede transportar otro túnel</string>
+    <string name="crosschain_bad_dialer">%1$s no puede conectarse a través de otro túnel</string>
+    <string name="crosschain_outer_failed">El túnel portador no pudo conectarse</string>
+    <string name="crosschain_inner_failed">El túnel de salida no pudo conectarse a través del portador</string>
+    <string name="chain_member_missing">Falta un elemento de la cadena de proxy: %1$s</string>
+    <string name="chain_udp_hop_unsupported">%1$s no puede ir después de %2$s en una cadena porque necesita UDP</string>
+    <string name="auto_no_members">Ningún servidor de este grupo se puede usar con Auto</string>
+    <string name="auto_all_excluded">Todos los servidores de este grupo están en países excluidos de Auto. Elige un servidor manualmente o cambia la opción Países excluidos.</string>
+    <string name="chain_serverless_not_first">Una configuración sin servidor solo puede ser el primer eslabón de una cadena</string>
+    <string name="chain_serverless_no_server">Añade un servidor después de la configuración sin servidor</string>
+    <string name="chain_serverless_no_direct">La configuración sin servidor no tiene una salida directa para llegar al siguiente servidor</string>
 </resources>

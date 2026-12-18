@@ -2060,4 +2060,15 @@
     <string name="ssh_saved_keys_count">已保存密钥的服务器：%1$d</string>
     <string name="ssh_saved_keys_forget_title">忘记所有已保存的密钥？</string>
     <string name="ssh_saved_keys_forget_body">下次连接时会重新保存每个服务器的密钥。</string>
+    <string name="crosschain_bad_carrier">%1$s 无法承载其他隧道</string>
+    <string name="crosschain_bad_dialer">%1$s 无法通过其他隧道连接</string>
+    <string name="crosschain_outer_failed">承载隧道无法连接</string>
+    <string name="crosschain_inner_failed">出口隧道无法通过承载隧道连接</string>
+    <string name="chain_member_missing">代理链缺少：%1$s</string>
+    <string name="chain_udp_hop_unsupported">%1$s 需要 UDP，不能排在 %2$s 之后</string>
+    <string name="auto_no_members">该组中没有可供自动模式使用的服务器</string>
+    <string name="auto_all_excluded">该组中的所有服务器都位于已从自动模式中排除的国家/地区。请手动选择服务器，或修改排除的国家/地区。</string>
+    <string name="chain_serverless_not_first">无服务器配置只能作为链的第一环</string>
+    <string name="chain_serverless_no_server">请在无服务器配置后添加一个服务器</string>
+    <string name="chain_serverless_no_direct">该无服务器配置没有可用于连接下一个服务器的直连出站</string>
 </resources>

@@ -19,7 +19,7 @@ object PlayStore {
     const val SIGNING_CERT_SHA256 = "4a54234609158a2cbb07b30f024751c236dbcf55242aed7b0fd1cd3a7d0d98ec"
 }
 
-enum class Distribution { PlayStore, GitHub }
+enum class Distribution { PlayStore, GitHub, AppStore }
 
 object GitHubReleases {
     const val REPO = "CluvexStudio/ZedSecure"
@@ -57,6 +57,7 @@ object UpdateChecker {
     ): UpdateInfo? = when (distribution) {
         Distribution.PlayStore -> fetchFromPlay(socksPort, lang)
         Distribution.GitHub -> fetchFromGitHub(abis, socksPort)
+        Distribution.AppStore -> null
     }
 
     private suspend fun fetchFromGitHub(abis: List<String>, socksPort: Int?): UpdateInfo? = runCatching {
