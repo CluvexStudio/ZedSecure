@@ -109,7 +109,8 @@ final class TorEngine: TunnelEngine {
 
         guard let configuration = tor_main_configuration_new() else { throw TunnelError.message("Tor init failed") }
         control = tor_main_configuration_setup_control_socket(configuration)
-        arguments = ["tor", "-f", torrcPath, "--ignore-missing-torrc"].map { strdup($0) }
+        let command: [String] = ["tor", "-f", torrcPath, "--ignore-missing-torrc"]
+        arguments = command.map { strdup($0) }
         arguments.withUnsafeMutableBufferPointer { buffer in
             _ = tor_main_configuration_set_command_line(configuration, Int32(buffer.count), buffer.baseAddress)
         }
@@ -210,7 +211,7 @@ final class PsiphonProvider: NSObject, PsiPsiphonProviderProtocol {
         0
     }
 
-    func bind(toDevice fileDescriptor: Int) throws -> String {
+    func bind(toDevice fileDescriptor: Int, error: NSErrorPointer) -> String {
         ""
     }
 

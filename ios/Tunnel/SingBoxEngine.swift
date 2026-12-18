@@ -263,11 +263,11 @@ extension SingBoxEngine: LibboxPlatformInterfaceProtocol {
         nil
     }
 
-    func usePlatformAutoDetectInterfaceControl() -> Bool {
+    func usePlatformAutoDetectControl() -> Bool {
         true
     }
 
-    func autoDetectInterfaceControl(_ fd: Int32) throws {}
+    func autoDetectControl(_ fd: Int32) throws {}
 
     func openTun(_ options: LibboxTunOptionsProtocol?, ret0_: UnsafeMutablePointer<Int32>?) throws {
         guard let options, let ret0_ else { throw TunnelError.message("openTun called without options") }
@@ -375,12 +375,14 @@ extension SingBoxEngine: LibboxPlatformInterfaceProtocol {
         throw TunnelError.message("user lookup not supported on iOS")
     }
 
-    func lookupSFTPServer() throws -> String {
-        throw TunnelError.message("SFTP server not supported on iOS")
+    func lookupSFTPServer(_ error: NSErrorPointer) -> String {
+        error?.pointee = TunnelError.message("SFTP server not supported on iOS") as NSError
+        return ""
     }
 
-    func readSystemSSHHostKey() throws -> String {
-        throw TunnelError.message("SSH host key not available on iOS")
+    func readSystemSSHHostKey(_ error: NSErrorPointer) -> String {
+        error?.pointee = TunnelError.message("SSH host key not available on iOS") as NSError
+        return ""
     }
 
     func tailscaleHostname() -> String {
