@@ -1,0 +1,7 @@
+ZED_TEAM_ID =
+ZED_BUNDLE_ID = dev.cluvex.zedsecure
+ZED_APP_GROUP = group.dev.cluvex.zedsecure
+ZED_VERSION = 3.3.0
+ZED_BUILD = 41
+
+#include? "Local.xcconfig"

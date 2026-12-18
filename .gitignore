@@ -56,3 +56,9 @@ __pycache__/
 /app/src/androidTest/
 /desktop/src/test/
 /shared/src/*Test/
+/ios/Frameworks/
+/ios/Build/
+/ios/Prebuilt/
+/ios/ZedSecure.xcodeproj/
+/ios/Config/Local.xcconfig
+/ios/build/

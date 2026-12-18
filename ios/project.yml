@@ -1,0 +1,119 @@
+name: ZedSecure
+options:
+  bundleIdPrefix: dev.cluvex
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    DEVELOPMENT_TEAM: $(ZED_TEAM_ID)
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: $(ZED_VERSION)
+    CURRENT_PROJECT_VERSION: $(ZED_BUILD)
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_BITCODE: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ARCHS: arm64
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+    CLANG_ENABLE_MODULES: YES
+    FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/Build/Kotlin/$(CONFIGURATION)/$(SDK_NAME)
+targets:
+  ZedSecure:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - Info.plist
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_NAME: ZedSecure
+        PRODUCT_BUNDLE_IDENTIFIER: $(ZED_BUNDLE_ID)
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/ZedSecure.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        OTHER_LDFLAGS: $(inherited) -framework ZedShared -lresolv -lz -lc++
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks
+    preBuildScripts:
+      - name: Kotlin framework
+        path: Scripts/kotlin-framework.sh
+        basedOnDependencyAnalysis: false
+    dependencies:
+      - target: Tunnel
+      - framework: Frameworks/Zedcore.xcframework
+        embed: false
+      - framework: Frameworks/Tor.xcframework
+        link: false
+        embed: true
+        codeSign: true
+      - sdk: NetworkExtension.framework
+      - sdk: CoreFoundation.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreText.framework
+      - sdk: CoreImage.framework
+      - sdk: CoreMotion.framework
+      - sdk: AVFoundation.framework
+      - sdk: PhotosUI.framework
+      - sdk: Security.framework
+      - sdk: CFNetwork.framework
+      - sdk: Network.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: MobileCoreServices.framework
+      - sdk: UniformTypeIdentifiers.framework
+      - sdk: CoreTelephony.framework
+      - sdk: CryptoTokenKit.framework
+      - sdk: LocalAuthentication.framework
+  Tunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Tunnel
+        excludes:
+          - Info.plist
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_NAME: Tunnel
+        PRODUCT_BUNDLE_IDENTIFIER: $(ZED_BUNDLE_ID).tunnel
+        INFOPLIST_FILE: Tunnel/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Tunnel/Tunnel.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Tunnel/Tunnel-Bridging-Header.h
+        OTHER_LDFLAGS: $(inherited) -lresolv -lz -lc++
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+    dependencies:
+      - framework: Frameworks/Zedcore.xcframework
+        embed: false
+      - framework: Frameworks/HevSocks5Tunnel.xcframework
+        embed: false
+      - framework: Frameworks/Tor.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+      - sdk: CoreFoundation.framework
+      - sdk: Security.framework
+      - sdk: CFNetwork.framework
+      - sdk: Network.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: MobileCoreServices.framework
+      - sdk: UniformTypeIdentifiers.framework
+      - sdk: CoreTelephony.framework
+      - sdk: CryptoTokenKit.framework
+      - sdk: LocalAuthentication.framework
+      - sdk: UIKit.framework
+schemes:
+  ZedSecure:
+    build:
+      targets:
+        ZedSecure: all
+        Tunnel: all
+    run:
+      config: Debug
+    archive:
+      config: Release
