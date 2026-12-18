@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.core.ConnectionFault
 import dev.cluvex.zedsecure.data.net.NetworkInfo
 import dev.cluvex.zedsecure.domain.model.ConnectionState
+import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.action_retry
 import dev.cluvex.zedsecure.shared.resources.app_name
@@ -423,7 +424,7 @@ private fun ServerCard(
                     val ping = info.pingMs
                     Box(Modifier.clip(RoundedCornerShape(15.dp)).clickable(role = Role.Button, onClick = onRefreshInfo)) {
                         BentoPill(
-                            text = ping?.let { ltrIsolate("%d ms".format(it)) } ?: "…",
+                            text = ping?.let { ltrIsolate("%d ms".fmt(it)) } ?: "…",
                             container = c.chipOnStage,
                             content = tone.content,
                             dot = when {
@@ -599,7 +600,7 @@ private fun PickRow(pick: BentoServerPick, index: Int, count: Int, onClick: () -
         }
         pick.pingMs?.let { ms ->
             Spacer(Modifier.width(8.dp))
-            Text(if (ms > 0) ltrIsolate("%d ms".format(ms)) else "—", style = BentoType.number(13.5.sp), color = c.pingColor(ms))
+            Text(if (ms > 0) ltrIsolate("%d ms".fmt(ms)) else "—", style = BentoType.number(13.5.sp), color = c.pingColor(ms))
         }
     }
 }

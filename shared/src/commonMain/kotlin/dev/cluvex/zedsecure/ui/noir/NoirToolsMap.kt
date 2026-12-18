@@ -39,6 +39,11 @@ import dev.cluvex.zedsecure.data.net.IpRegistry
 import dev.cluvex.zedsecure.data.net.IpUsage
 import dev.cluvex.zedsecure.data.net.NetworkInfo
 import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.deviceZoneId
+import dev.cluvex.zedsecure.platform.fmtLatin
+import dev.cluvex.zedsecure.platform.localOffsetMillis
+import dev.cluvex.zedsecure.platform.wallTime
+import dev.cluvex.zedsecure.platform.zoneOffsetMillis
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.format.ltrIsolate
 import dev.cluvex.zedsecure.ui.glass.GlassIcons
@@ -47,9 +52,6 @@ import dev.cluvex.zedsecure.ui.map.MapPoint
 import dev.cluvex.zedsecure.ui.map.WorldMapCanvas
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import java.util.Calendar
-import java.util.Locale
-import java.util.TimeZone
 
 @Composable
 internal fun NoirToolsMapLayout(
@@ -448,10 +450,10 @@ private fun IpLocation(details: IpDetails) {
 @Composable
 private fun IpTimezoneNote(timezone: String?) {
     val c = Noir.colors
-    val device = remember { TimeZone.getDefault() }
+    val device = remember { deviceZoneId() }
     val zone = ipZoneOf(timezone) ?: return
     val now = currentTimeMillis()
-    if (zone.getOffset(now) == device.getOffset(now)) return
+    if (zoneOffsetMillis(zone, now) == localOffsetMillis(now)) return
     NoirCard(
         modifier = Modifier.fillMaxWidth(),
         shape = NoirShapes.row(),
@@ -462,7 +464,7 @@ private fun IpTimezoneNote(timezone: String?) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(GlassIcons.Timer, contentDescription = null, tint = c.warn, modifier = Modifier.size(18.dp))
             Text(
-                stringResource(Res.string.ipd_tz_mismatch, ltrIsolate(device.id)),
+                stringResource(Res.string.ipd_tz_mismatch, ltrIsolate(device)),
                 style = NoirType.body(14.sp),
                 color = c.text,
             )
@@ -483,7 +485,7 @@ private fun IpNetwork(details: IpDetails) {
         val lat = details.latitude
         val lon = details.longitude
         if (lat != null && lon != null) {
-            add(Triple(stringResource(Res.string.ipd_coords), "%.4f, %.4f".format(Locale.ROOT, lat, lon), true))
+            add(Triple(stringResource(Res.string.ipd_coords), "%.4f, %.4f".fmtLatin(lat, lon), true))
         }
     }
     NoirCard(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -633,12 +635,13 @@ private fun ipCountryLabel(code: String?, fallback: String?): String {
     return localized ?: fallback ?: iso ?: "—"
 }
 
-private fun ipZoneOf(id: String?): TimeZone? {
+private fun ipZoneOf(id: String?): String? {
     val clean = id?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    return TimeZone.getTimeZone(clean).takeIf { it.id == clean }
+    return clean.takeIf { zoneOffsetMillis(it, 0L) != null }
 }
 
-private fun ipClockIn(zone: TimeZone): String {
-    val now = Calendar.getInstance(zone)
-    return "%02d:%02d".format(Locale.ROOT, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
+private fun ipClockIn(zone: String): String {
+    val now = currentTimeMillis()
+    val time = wallTime(now, zoneOffsetMillis(zone, now) ?: 0)
+    return "%02d:%02d".fmtLatin(time.hour, time.minute)
 }

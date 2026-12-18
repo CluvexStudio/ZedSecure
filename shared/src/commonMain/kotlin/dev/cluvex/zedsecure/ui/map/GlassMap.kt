@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.cluvex.zedsecure.data.map.WorldMap
 import dev.cluvex.zedsecure.data.net.NetworkInfo
+import dev.cluvex.zedsecure.platform.fmtLatin
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.bento.BentoFlag
@@ -116,7 +117,7 @@ internal fun GlassMapLayout(
                 )
                 val ping = info.pingMs
                 if (connected && ping != null) {
-                    MapChip(ltrIsolate(String.format(java.util.Locale.US, "%d ms", ping)), dot = c.pingColor(ping))
+                    MapChip(ltrIsolate("%d ms".fmtLatin(ping)), dot = c.pingColor(ping))
                 }
             }
             if (info.loading) {
@@ -145,7 +146,7 @@ internal fun GlassMapLayout(
                 if (connected) {
                     InfoRow(
                         stringResource(Res.string.map_ping),
-                        info.pingMs?.let { ltrIsolate(String.format(java.util.Locale.US, "%d ms", it)) } ?: "—",
+                        info.pingMs?.let { ltrIsolate("%d ms".fmtLatin(it)) } ?: "—",
                         IosColors.orange(false),
                         GlassIcons.Bolt,
                     )

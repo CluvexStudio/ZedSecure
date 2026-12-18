@@ -31,6 +31,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.cluvex.zedsecure.platform.fmtLatin
+import dev.cluvex.zedsecure.platform.localWallTime
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -232,4 +234,4 @@ private fun AssetCard(asset: GeoAsset, onImport: () -> Unit) {
 }
 
 private fun assetDate(ms: Long): String =
-    if (ms <= 0L) "" else java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(ms))
+    if (ms <= 0L) "" else localWallTime(ms).let { "%04d-%02d-%02d".fmtLatin(it.year, it.month, it.day) }

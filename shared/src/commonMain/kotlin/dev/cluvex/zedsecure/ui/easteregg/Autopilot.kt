@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.ui.easteregg
 
+import dev.cluvex.zedsecure.platform.fmt
 import kotlin.math.min
 import kotlin.math.sign
 
@@ -86,7 +87,7 @@ class Autopilot(private val ship: Spacecraft, private val universe: Universe) : 
                 ship.thrust = vecFromAngle(ship.angle, decel)
             }
         }
-        detail = "DV=%.0f D=%.0f T%+.1f".format(closingSpeed, altitude, timeToTarget)
+        detail = "DV=%.0f D=%.0f T%+.1f".fmt(closingSpeed, altitude, timeToTarget)
 
         if (strategy != previous) nextStrategyTime = sim.now + STRATEGY_MIN_TIME
     }

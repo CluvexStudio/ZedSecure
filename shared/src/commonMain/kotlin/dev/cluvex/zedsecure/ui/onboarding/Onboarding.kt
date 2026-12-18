@@ -68,6 +68,8 @@ import dev.cluvex.zedsecure.domain.model.BentoConnect
 import dev.cluvex.zedsecure.domain.model.RoutingPresets
 import dev.cluvex.zedsecure.domain.model.RulesetItem
 import dev.cluvex.zedsecure.domain.model.ThemeMode
+import dev.cluvex.zedsecure.platform.isoCountries
+import dev.cluvex.zedsecure.platform.systemRegion
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.bento.Bento
@@ -96,7 +98,7 @@ private data class RegionGuess(val code: String, val source: RegionSource)
 private fun localGuesses(platform: dev.cluvex.zedsecure.ui.platform.Platform): List<RegionGuess> = buildList {
     platform.simCountry?.let { add(RegionGuess(it, RegionSource.Sim)) }
     platform.mobileNetworkCountry?.let { add(RegionGuess(it, RegionSource.MobileNetwork)) }
-    java.util.Locale.getDefault().country.uppercase()
+    systemRegion().uppercase()
         .takeIf { it.length == 2 && it.all { ch -> ch in 'A'..'Z' } }
         ?.let { add(RegionGuess(it, RegionSource.Language)) }
 }
@@ -389,7 +391,7 @@ private fun regionSourceLabel(source: RegionSource): String = stringResource(
 private fun RegionStep(region: String, detectedBy: RegionSource?, guesses: List<RegionGuess>, onPick: (String) -> Unit) {
     val c = Bento.colors
     var query by rememberSaveable { mutableStateOf("") }
-    val all = remember { java.util.Locale.getISOCountries().toList() }
+    val all = remember { isoCountries() }
     val named = remember(all) { all.map { it to dev.cluvex.zedsecure.ui.servers.countryName(it) }.sortedBy { it.second.lowercase() } }
     val needle = query.trim().lowercase()
     val shown = if (needle.isEmpty()) named else named.filter { (code, name) -> name.lowercase().contains(needle) || code.lowercase() == needle }

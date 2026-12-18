@@ -43,12 +43,12 @@ import dev.cluvex.zedsecure.data.net.SpeedScores
 import dev.cluvex.zedsecure.data.net.SpeedTestEngine
 import dev.cluvex.zedsecure.data.net.SpeedTestPhase
 import dev.cluvex.zedsecure.data.net.SpeedTestState
+import dev.cluvex.zedsecure.platform.fmtLatin
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.format.ltrIsolate
 import dev.cluvex.zedsecure.ui.glass.GlassIcons
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.log10
@@ -483,7 +483,7 @@ private fun SpeedSmallResult(caption: String, ms: Double?, modifier: Modifier) {
     ) {
         Text(caption, style = NoirType.caption(12.5.sp), color = c.text2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            ltrIsolate(ms?.let { "%.1f ms".format(Locale.ROOT, it) } ?: "—"),
+            ltrIsolate(ms?.let { "%.1f ms".fmtLatin(it) } ?: "—"),
             style = NoirType.mono(20.sp, FontWeight.SemiBold),
             color = c.text,
             maxLines = 1,
@@ -624,8 +624,8 @@ private fun speedPhaseLabel(phase: SpeedTestPhase): StringResource = when (phase
 
 private fun speedMbpsLabel(value: Double): String = when {
     value >= 100 -> value.roundToInt().toString()
-    value >= 10 -> "%.1f".format(Locale.ROOT, value)
-    else -> "%.2f".format(Locale.ROOT, value)
+    value >= 10 -> "%.1f".fmtLatin(value)
+    else -> "%.2f".fmtLatin(value)
 }
 
 private fun speedSizeLabel(bytes: Long): String = when {
@@ -633,4 +633,4 @@ private fun speedSizeLabel(bytes: Long): String = when {
     else -> "${bytes / 1_000} KB"
 }
 
-private fun megabytes(bytes: Long): String = "%.1f".format(Locale.ROOT, bytes / 1_000_000.0)
+private fun megabytes(bytes: Long): String = "%.1f".fmtLatin(bytes / 1_000_000.0)

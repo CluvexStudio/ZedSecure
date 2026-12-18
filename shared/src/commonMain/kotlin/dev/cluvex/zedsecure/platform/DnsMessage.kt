@@ -130,16 +130,18 @@ object DnsParser {
     }
 
     private fun readTxt(rdata: ByteArray): ByteArray {
-        val out = java.io.ByteArrayOutputStream(rdata.size)
+        val out = ByteArray(rdata.size)
+        var size = 0
         var i = 0
         while (i < rdata.size) {
             val n = rdata[i].toInt() and 0xFF
             i++
             if (i + n > rdata.size) break
-            out.write(rdata, i, n)
+            rdata.copyInto(out, size, i, i + n)
+            size += n
             i += n
         }
-        return out.toByteArray()
+        return out.copyOf(size)
     }
 
     fun readName(bytes: ByteArray, length: Int, start: Int): Pair<String, Int>? {
@@ -172,7 +174,7 @@ object DnsParser {
                     if (off + 1 + len > length) return null
                     total += len + 1
                     if (total > MAX_DNS_NAME + 2) return null
-                    labels += String(bytes, off + 1, len, Charsets.ISO_8859_1)
+                    labels += buildString(len) { for (k in off + 1 until off + 1 + len) append((bytes[k].toInt() and 0xFF).toChar()) }
                     off += 1 + len
                 }
             }

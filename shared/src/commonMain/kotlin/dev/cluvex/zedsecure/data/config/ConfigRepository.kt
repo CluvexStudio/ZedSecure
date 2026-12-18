@@ -49,6 +49,7 @@ import dev.cluvex.zedsecure.domain.config.XrayJsonBuilder
 import kotlin.io.encoding.Base64
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -1416,7 +1417,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         for (tier in 0..2) {
             previous.forEach { old ->
                 val k = keys(old).getOrNull(tier) ?: return@forEach
-                byKey.putIfAbsent(k, old)
+                if (k !in byKey) byKey[k] = old
             }
         }
         return fresh.map { p ->

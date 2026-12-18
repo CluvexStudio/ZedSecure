@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.domain.config.Subscription
+import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.bento_sub_meta
 import dev.cluvex.zedsecure.shared.resources.bento_updated_days
@@ -128,7 +129,7 @@ fun BentoServerRow(
         if (showPing && pingMs != null) {
             Spacer(Modifier.width(8.dp))
             Text(
-                if (pingMs > 0) dev.cluvex.zedsecure.ui.format.ltrIsolate("%d ms".format(pingMs)) else "—",
+                if (pingMs > 0) dev.cluvex.zedsecure.ui.format.ltrIsolate("%d ms".fmt(pingMs)) else "—",
                 style = BentoType.number(13.5.sp),
                 color = c.pingColor(pingMs),
                 maxLines = 1,

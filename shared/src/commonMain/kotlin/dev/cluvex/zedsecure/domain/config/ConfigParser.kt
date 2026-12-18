@@ -638,7 +638,7 @@ object ConfigParser {
             out.addAll(c.toString().encodeToByteArray().toList())
             i++
         }
-        return out.toByteArray().toString(Charsets.UTF_8)
+        return out.toByteArray().decodeToString()
     }
 
     @OptIn(ExperimentalEncodingApi::class)
@@ -649,7 +649,7 @@ object ConfigParser {
             3 -> "$cleaned="
             else -> cleaned
         }
-        return Base64.Default.decode(padded).toString(Charsets.UTF_8)
+        return Base64.Default.decode(padded).decodeToString()
     }
 
     private fun kotlinx.serialization.json.JsonPrimitive.contentOrNull(): String? =

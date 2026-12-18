@@ -1,6 +1,7 @@
 package dev.cluvex.zedsecure.core
 
 import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.localOffsetMillis
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +28,7 @@ object LogBus {
 
     private val ansi = Regex("\u001B\\[[0-9;]*[A-Za-z]")
 
-    private val legacy = Regex("^([VDIWEF])/([^:\\s]+):?\\s?(.*)$", RegexOption.DOT_MATCHES_ALL)
+    private val legacy = Regex("(?s)^([VDIWEF])/([^:\\s]+):?\\s?(.*)$")
 
     fun noteOwnTag(tag: String) {
         if (tag !in _ownTags.value) _ownTags.update { it + tag }
@@ -119,7 +120,7 @@ object LogBus {
     fun render(entry: LogEntry): String = "${clock(entry.time)} ${entry.level}/${entry.source.name}: ${entry.text}"
 
     fun clock(time: Long): String {
-        val local = time + java.util.TimeZone.getDefault().getOffset(time)
+        val local = time + localOffsetMillis(time)
         val day = ((local % 86_400_000L) + 86_400_000L) % 86_400_000L
         val h = day / 3_600_000L
         val m = day / 60_000L % 60

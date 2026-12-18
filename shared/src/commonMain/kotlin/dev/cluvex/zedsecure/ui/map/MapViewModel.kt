@@ -11,6 +11,7 @@ import dev.cluvex.zedsecure.platform.currentTimeMillis
 import dev.cluvex.zedsecure.core.VpnManager
 import dev.cluvex.zedsecure.domain.model.ConnectionState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

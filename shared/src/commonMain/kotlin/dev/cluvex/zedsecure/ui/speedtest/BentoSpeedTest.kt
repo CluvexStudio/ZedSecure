@@ -43,6 +43,7 @@ import dev.cluvex.zedsecure.data.net.SpeedGrade
 import dev.cluvex.zedsecure.data.net.SpeedTestEngine
 import dev.cluvex.zedsecure.data.net.SpeedTestPhase
 import dev.cluvex.zedsecure.data.net.SpeedTestState
+import dev.cluvex.zedsecure.platform.fmtLatin
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.map_ip
 import dev.cluvex.zedsecure.shared.resources.map_network
@@ -360,7 +361,7 @@ private fun SmallStat(caption: String, ms: Double?, modifier: Modifier) {
     val c = Bento.colors
     BentoCard(tone = c.surfaceTone, modifier = modifier, shape = BentoShapes.small(), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(caption, style = BentoType.body().copy(fontSize = 12.5.sp), color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(ltrIsolate(ms?.let { "%.1f ms".format(java.util.Locale.ROOT, it) } ?: "—"), style = BentoType.number(22.sp), color = c.ink, maxLines = 1)
+        Text(ltrIsolate(ms?.let { "%.1f ms".fmtLatin(it) } ?: "—"), style = BentoType.number(22.sp), color = c.ink, maxLines = 1)
     }
 }
 
@@ -491,8 +492,8 @@ private fun ActionPill(st: SpeedTestState, onStart: () -> Unit, onStop: () -> Un
 
 private fun mbps(value: Double): String = when {
     value >= 100 -> value.roundToInt().toString()
-    value >= 10 -> "%.1f".format(java.util.Locale.ROOT, value)
-    else -> "%.2f".format(java.util.Locale.ROOT, value)
+    value >= 10 -> "%.1f".fmtLatin(value)
+    else -> "%.2f".fmtLatin(value)
 }
 
 private fun size(bytes: Long): String = when {
@@ -500,6 +501,6 @@ private fun size(bytes: Long): String = when {
     else -> "${bytes / 1_000} KB"
 }
 
-private fun mb(bytes: Long): String = "%.1f".format(java.util.Locale.ROOT, bytes / 1_000_000.0)
+private fun mb(bytes: Long): String = "%.1f".fmtLatin(bytes / 1_000_000.0)
 
 private fun seconds(ms: Long): String = "${ms / 1000} s"

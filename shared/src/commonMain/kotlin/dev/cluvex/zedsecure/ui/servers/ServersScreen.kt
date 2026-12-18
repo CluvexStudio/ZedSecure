@@ -6,6 +6,7 @@
 
 package dev.cluvex.zedsecure.ui.servers
 
+import dev.cluvex.zedsecure.platform.currentTimeMillis
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.background
@@ -146,7 +147,7 @@ fun ServersScreen(
 ) {
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
-    val entranceStart = remember { System.currentTimeMillis() }
+    val entranceStart = remember { currentTimeMillis() }
     val design = dev.cluvex.zedsecure.ui.theme.LocalAppDesign.current
     val bento = design == dev.cluvex.zedsecure.domain.model.AppDesign.Bento
     val glass = design == dev.cluvex.zedsecure.domain.model.AppDesign.Glass
@@ -1413,7 +1414,7 @@ fun ServersScreen(
                 }
 
                 val gridState = rememberLazyGridState()
-                val noirEntrance = remember(groupIndex) { System.currentTimeMillis() }
+                val noirEntrance = remember(groupIndex) { currentTimeMillis() }
                 var order by remember { mutableStateOf(shown) }
                 LaunchedEffect(shown) { order = shown }
                 val reorderState = rememberReorderableLazyGridState(gridState) { from, to ->
@@ -3022,7 +3023,7 @@ private data class OvpnPrompt(val text: String, val name: String)
 
 @Composable
 private fun Modifier.springEntrance(index: Int, startedAt: Long, enabled: Boolean): Modifier {
-    if (!enabled || System.currentTimeMillis() - startedAt > ENTRANCE_WINDOW_MS) return this
+    if (!enabled || currentTimeMillis() - startedAt > ENTRANCE_WINDOW_MS) return this
     val reveal = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(index.coerceAtMost(ENTRANCE_STAGGER_LIMIT) * ENTRANCE_STEP_MS)

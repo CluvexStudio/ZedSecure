@@ -57,6 +57,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import dev.cluvex.zedsecure.data.net.NetworkInfo
+import dev.cluvex.zedsecure.platform.countryDisplayName
+import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.action_close
 import dev.cluvex.zedsecure.shared.resources.action_copy
@@ -228,7 +230,7 @@ private fun PingTile(info: NetworkInfo, refreshLabel: String, onRefresh: () -> U
         Row(verticalAlignment = Alignment.Bottom) {
             if (ping != null) {
                 RollingText(
-                    "%d".format(ping),
+                    "%d".fmt(ping),
                     MaterialTheme.typography.titleLargeEmphasized,
                     if (slow) cs.error else goodPingColor(cs.primaryContainer),
                 )
@@ -420,8 +422,7 @@ private fun TileBadge(loading: Boolean, shape: RoundedPolygon, color: Color, con
 
 internal fun localCountry(code: String?): String? {
     val iso = code?.trim()?.takeIf { it.length == 2 } ?: return null
-    val name = runCatching { java.util.Locale.Builder().setRegion(iso).build() }.getOrNull()
-        ?.getDisplayCountry(java.util.Locale.getDefault()) ?: return null
+    val name = countryDisplayName(iso) ?: return null
     return name.takeIf { it.isNotBlank() && !it.equals(iso, ignoreCase = true) }
 }
 

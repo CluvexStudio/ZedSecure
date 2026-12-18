@@ -10,6 +10,7 @@ import dev.cluvex.zedsecure.platform.httpTimedTransfer
 import dev.cluvex.zedsecure.platform.tcpConnectMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.joinAll

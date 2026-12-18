@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.data.config.ConfigRepository
 import dev.cluvex.zedsecure.domain.config.VpnProfile
 import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.fmtLatin
 import dev.cluvex.zedsecure.scan.DnsPack
 import dev.cluvex.zedsecure.scan.DnsScanHub
 import dev.cluvex.zedsecure.scan.E2ePlan
@@ -86,13 +87,13 @@ import dev.cluvex.zedsecure.ui.platform.BackHandler
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import dev.cluvex.zedsecure.ui.platform.Platform
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 
 @Serializable
 internal data class ScanForm(
@@ -1032,12 +1033,12 @@ private fun ScanChip(label: String, selected: Boolean, onClick: () -> Unit) {
     )
 }
 
-private fun count(v: Long): String = String.format(Locale.US, "%,d", v)
+private fun count(v: Long): String = "%,d".fmtLatin(v)
 
 private fun duration(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
-    return if (s >= 3600) String.format(Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
-    else String.format(Locale.US, "%d:%02d", s / 60, s % 60)
+    return if (s >= 3600) "%d:%02d:%02d".fmtLatin(s / 3600, s / 60 % 60, s % 60)
+    else "%d:%02d".fmtLatin(s / 60, s % 60)
 }
 
 @Composable

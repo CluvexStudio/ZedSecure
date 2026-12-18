@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.domain.config
 
+import dev.cluvex.zedsecure.platform.fmt
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -59,7 +60,7 @@ data class MasterDnsProfile(
             '\n' -> append("\\n")
             '\r' -> append("\\r")
             '\t' -> append("\\t")
-            else -> if (c.code < 0x20) append("\\u%04X".format(c.code)) else append(c)
+            else -> if (c.code < 0x20) append("\\u%04X".fmt(c.code)) else append(c)
         }
         append('"')
     }

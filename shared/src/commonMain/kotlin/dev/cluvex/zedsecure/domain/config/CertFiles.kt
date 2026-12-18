@@ -1,10 +1,11 @@
 package dev.cluvex.zedsecure.domain.config
 
-import java.io.ByteArrayInputStream
-import java.security.KeyStore
-import java.security.cert.CertificateFactory
-import java.security.cert.X509Certificate
-import java.util.Base64
+import dev.cluvex.zedsecure.platform.Pkcs12Read
+import dev.cluvex.zedsecure.platform.readPkcs12
+import dev.cluvex.zedsecure.platform.x509Der
+import dev.cluvex.zedsecure.platform.x509Label
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 object CertFiles {
     data class Identity(val chainPem: String, val keyPem: String, val label: String)
@@ -19,25 +20,16 @@ object CertFiles {
 
     private val PRIVATE_KEY = Regex("-----BEGIN ([A-Z0-9 ]*PRIVATE KEY)-----[\\s\\S]*?-----END \\1-----")
 
-    fun certificates(bytes: ByteArray): List<X509Certificate> {
+    private fun certificates(bytes: ByteArray): List<ByteArray> {
         val blocks = certificateBlocks(bytes)
-        val factory = CertificateFactory.getInstance("X.509")
         val sources = blocks.ifEmpty { listOf(bytes) }
-        return sources.mapNotNull {
-            runCatching { factory.generateCertificate(ByteArrayInputStream(it)) as? X509Certificate }.getOrNull()
-        }
+        return sources.mapNotNull { x509Der(it) }
     }
 
     fun certificatesPem(bytes: ByteArray): String? =
-        certificates(bytes).takeIf { it.isNotEmpty() }?.joinToString("") { pem("CERTIFICATE", it.encoded) }
+        certificates(bytes).takeIf { it.isNotEmpty() }?.joinToString("") { pem("CERTIFICATE", it) }
 
-    fun labelOf(certificate: X509Certificate): String {
-        val name = certificate.subjectX500Principal.name
-        return name.split(',').map { it.trim() }.firstOrNull { it.startsWith("CN=", ignoreCase = true) }
-            ?.substringAfter('=')?.trim()?.takeIf { it.isNotEmpty() } ?: name
-    }
-
-    fun labelOfPem(pem: String): String? = certificates(pem.encodeToByteArray()).firstOrNull()?.let(::labelOf)
+    fun labelOfPem(pem: String): String? = certificates(pem.encodeToByteArray()).firstOrNull()?.let(::x509Label)
 
     fun open(bytes: ByteArray, password: String): Opened {
         val text = bytes.decodeToString()
@@ -45,28 +37,31 @@ object CertFiles {
             val chain = certificates(bytes)
             val key = PRIVATE_KEY.find(text)?.value
             if (chain.isEmpty() || key == null || "ENCRYPTED" in key) return Opened.NoKey
-            return Opened.Ready(Identity(chain.joinToString("") { pem("CERTIFICATE", it.encoded) }, key + "\n", labelOf(chain.first())))
+            return Opened.Ready(
+                Identity(chain.joinToString("") { pem("CERTIFICATE", it) }, key + "\n", x509Label(chain.first()).orEmpty()),
+            )
         }
         if (bytes.isEmpty() || bytes[0] != 0x30.toByte() || certificates(bytes).isNotEmpty()) return Opened.NoKey
-        val secret = password.toCharArray()
-        val store = KeyStore.getInstance("PKCS12")
-        runCatching { store.load(ByteArrayInputStream(bytes), secret) }.getOrElse { return Opened.PasswordNeeded }
-        val alias = store.aliases().toList().firstOrNull { store.isKeyEntry(it) } ?: return Opened.NoKey
-        val key = runCatching { store.getKey(alias, secret) }.getOrElse { return Opened.PasswordNeeded }
-        val chain = store.getCertificateChain(alias)?.filterIsInstance<X509Certificate>().orEmpty()
-        val encoded = key?.encoded
-        if (chain.isEmpty() || encoded == null) return Opened.NoKey
-        return Opened.Ready(
-            Identity(chain.joinToString("") { pem("CERTIFICATE", it.encoded) }, pem("PRIVATE KEY", encoded), labelOf(chain.first())),
-        )
+        return when (val read = readPkcs12(bytes, password)) {
+            Pkcs12Read.WrongPassword -> Opened.PasswordNeeded
+            Pkcs12Read.NoKey -> Opened.NoKey
+            is Pkcs12Read.Found -> Opened.Ready(
+                Identity(
+                    read.chain.joinToString("") { pem("CERTIFICATE", it) },
+                    pem("PRIVATE KEY", read.key),
+                    x509Label(read.chain.first()).orEmpty(),
+                ),
+            )
+        }
     }
 
     private fun certificateBlocks(bytes: ByteArray): List<ByteArray> =
         Regex("-----BEGIN CERTIFICATE-----[\\s\\S]*?-----END CERTIFICATE-----")
             .findAll(bytes.decodeToString()).map { (it.value + "\n").encodeToByteArray() }.toList()
 
+    @OptIn(ExperimentalEncodingApi::class)
     private fun pem(type: String, der: ByteArray): String =
         "-----BEGIN $type-----\n" +
-            Base64.getMimeEncoder(64, "\n".encodeToByteArray()).encodeToString(der) +
+            Base64.Default.encode(der).chunked(64).joinToString("\n") +
             "\n-----END $type-----\n"
 }

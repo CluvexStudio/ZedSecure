@@ -1,5 +1,7 @@
 package dev.cluvex.zedsecure.core
 
+import kotlin.concurrent.Volatile
+
 object CoreProbe {
     @Volatile
     var measureDelay: (url: String) -> Long = { -1L }

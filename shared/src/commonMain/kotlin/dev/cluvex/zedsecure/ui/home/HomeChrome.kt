@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import dev.cluvex.zedsecure.domain.model.ConnectionState
+import dev.cluvex.zedsecure.platform.currentTimeMillis
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import org.jetbrains.compose.resources.painterResource
@@ -109,7 +110,7 @@ internal fun PortalTopBar(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) {
-                    val now = System.currentTimeMillis()
+                    val now = currentTimeMillis()
                     taps = if (now - lastTap < PORTAL_TAP_WINDOW_MS) taps + 1 else 1
                     lastTap = now
                     if (taps >= PORTAL_TAPS_TO_UNLOCK) {

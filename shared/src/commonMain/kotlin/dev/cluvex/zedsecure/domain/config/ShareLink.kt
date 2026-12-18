@@ -58,7 +58,7 @@ object ShareLink {
         val creds = if (s.username.isBlank() && s.userId.isBlank()) {
             ""
         } else {
-            Base64.encode("${s.username}:${s.userId}".toByteArray()) + "@"
+            Base64.encode("${s.username}:${s.userId}".encodeToByteArray()) + "@"
         }
         val query = commonStreamParams(s)
             .filterNot { it.first == "type" && it.second == "tcp" }
@@ -125,7 +125,7 @@ object ShareLink {
             if (s.runOnSingBox) put("core", "singbox")
         }
         val payload = Json.encodeToString(JsonObject.serializer(), obj)
-        return "vmess://" + Base64.encode(payload.toByteArray())
+        return "vmess://" + Base64.encode(payload.encodeToByteArray())
     }
 
     private fun commonStreamParams(s: ServerConfig): List<Pair<String, String>> = buildList {
@@ -188,7 +188,7 @@ object ShareLink {
     }
 
     private fun buildShadowsocks(s: ServerConfig): String {
-        val creds = Base64.encode("${s.shadowsocksMethod ?: "aes-256-gcm"}:${s.userId}".toByteArray())
+        val creds = Base64.encode("${s.shadowsocksMethod ?: "aes-256-gcm"}:${s.userId}".encodeToByteArray())
         val host = if (s.address.contains(":")) "[${s.address}]" else s.address
         val fragment = if (s.remark.isBlank()) "" else "#${enc(s.remark)}"
 

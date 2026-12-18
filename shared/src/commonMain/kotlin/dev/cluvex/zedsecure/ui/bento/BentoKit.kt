@@ -73,6 +73,7 @@ import coil3.request.ImageRequest
 import dev.cluvex.zedsecure.domain.model.BentoCorners
 import dev.cluvex.zedsecure.domain.model.BentoDensity
 import dev.cluvex.zedsecure.domain.model.BentoTitle
+import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.action_clear
 import dev.cluvex.zedsecure.shared.resources.action_back
@@ -580,7 +581,7 @@ fun BentoFlag(
 @Composable
 fun BentoIndex(index: Int, color: Color = LocalContentColor.current, modifier: Modifier = Modifier) {
     Text(
-        "%02d".format(index),
+        "%02d".fmt(index),
         style = BentoType.number(12.sp, FontWeight.Medium),
         color = color.copy(alpha = color.alpha * 0.7f),
         modifier = modifier,

@@ -148,7 +148,7 @@ object SingBoxConvert {
         return pins.map { hex ->
             if (hex.length != 64 || !hex.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }) return null
             val bytes = ByteArray(32) { i -> hex.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
-            java.util.Base64.getEncoder().encodeToString(bytes)
+            kotlin.io.encoding.Base64.Default.encode(bytes)
         }
     }
 

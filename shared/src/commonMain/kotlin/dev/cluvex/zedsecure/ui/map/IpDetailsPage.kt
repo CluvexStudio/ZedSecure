@@ -45,6 +45,11 @@ import dev.cluvex.zedsecure.data.net.IpFlags
 import dev.cluvex.zedsecure.data.net.IpRegistry
 import dev.cluvex.zedsecure.data.net.IpUsage
 import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.deviceZoneId
+import dev.cluvex.zedsecure.platform.fmtLatin
+import dev.cluvex.zedsecure.platform.localOffsetMillis
+import dev.cluvex.zedsecure.platform.wallTime
+import dev.cluvex.zedsecure.platform.zoneOffsetMillis
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.bento.Bento
@@ -60,9 +65,6 @@ import dev.cluvex.zedsecure.ui.format.ltrIsolate
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import java.util.Calendar
-import java.util.Locale
-import java.util.TimeZone
 
 @Composable
 internal fun IpDetailsPage(
@@ -213,12 +215,12 @@ private fun LocationRow(details: IpDetails) {
 @Composable
 private fun TimezoneNote(timezone: String?) {
     val c = Bento.colors
-    val device = remember { TimeZone.getDefault() }
+    val device = remember { deviceZoneId() }
     val zone = zoneOf(timezone) ?: return
     val now = currentTimeMillis()
-    if (zone.getOffset(now) == device.getOffset(now)) return
+    if (zoneOffsetMillis(zone, now) == localOffsetMillis(now)) return
     BentoCard(tone = c.coral, shape = BentoShapes.small(), contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
-        Text(stringResource(Res.string.ipd_tz_mismatch, ltrIsolate(device.id)), style = BentoType.body(), color = c.coral.content)
+        Text(stringResource(Res.string.ipd_tz_mismatch, ltrIsolate(device)), style = BentoType.body(), color = c.coral.content)
     }
 }
 
@@ -236,7 +238,7 @@ private fun NetworkCard(details: IpDetails) {
         val lat = details.latitude
         val lon = details.longitude
         if (lat != null && lon != null) {
-            add(stringResource(Res.string.ipd_coords) to ("%.4f, %.4f".format(Locale.ROOT, lat, lon) to true))
+            add(stringResource(Res.string.ipd_coords) to ("%.4f, %.4f".fmtLatin(lat, lon) to true))
         }
     }
     BentoCard(tone = c.surfaceTone, shape = BentoShapes.small(), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -390,12 +392,13 @@ private fun countryLabel(code: String?, fallback: String?): String {
     return localized ?: fallback ?: iso ?: "—"
 }
 
-private fun zoneOf(id: String?): TimeZone? {
+private fun zoneOf(id: String?): String? {
     val clean = id?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    return TimeZone.getTimeZone(clean).takeIf { it.id == clean }
+    return clean.takeIf { zoneOffsetMillis(it, 0L) != null }
 }
 
-private fun clockIn(zone: TimeZone): String {
-    val now = Calendar.getInstance(zone)
-    return "%02d:%02d".format(Locale.ROOT, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
+private fun clockIn(zone: String): String {
+    val now = currentTimeMillis()
+    val time = wallTime(now, zoneOffsetMillis(zone, now) ?: 0)
+    return "%02d:%02d".fmtLatin(time.hour, time.minute)
 }

@@ -1,6 +1,7 @@
 package dev.cluvex.zedsecure.scan
 
 import dev.cluvex.zedsecure.shared.resources.Res
+import kotlin.concurrent.Volatile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 

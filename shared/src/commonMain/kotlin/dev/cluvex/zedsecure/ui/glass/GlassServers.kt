@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.bento_sub_meta
 import dev.cluvex.zedsecure.shared.resources.config_active
@@ -161,7 +162,7 @@ fun GlassServerRow(
         }
         if (pingMs != null) {
             Text(
-                if (pingMs > 0) ltrIsolate("%d ms".format(pingMs)) else stringResource(Res.string.glass_timeout),
+                if (pingMs > 0) ltrIsolate("%d ms".fmt(pingMs)) else stringResource(Res.string.glass_timeout),
                 style = GlassType.subhead(),
                 color = c.pingColor(pingMs),
                 maxLines = 1,

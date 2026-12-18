@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.RoundedPolygon
+import dev.cluvex.zedsecure.platform.currentTimeMillis
 import dev.cluvex.zedsecure.ui.bento.Bento
 import dev.cluvex.zedsecure.ui.bento.BentoCard
 import dev.cluvex.zedsecure.ui.bento.BentoTone
@@ -552,7 +553,7 @@ private fun CreateLockedSheet(
                     val chosen = sources.filter { it.id in selected }
                     val days = expiryDays.toIntOrNull() ?: 0
                     val expiresAt = if (days > 0) {
-                        System.currentTimeMillis() + days * 86_400_000L
+                        currentTimeMillis() + days * 86_400_000L
                     } else {
                         null
                     }

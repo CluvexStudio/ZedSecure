@@ -46,6 +46,7 @@ import dev.cluvex.zedsecure.domain.ai.AiClient
 import dev.cluvex.zedsecure.domain.ai.AiModel
 import dev.cluvex.zedsecure.domain.ai.AiProvider
 import dev.cluvex.zedsecure.domain.ai.AiSettings
+import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.ai_allow_sub
 import dev.cluvex.zedsecure.shared.resources.ai_allow_title
@@ -182,7 +183,7 @@ fun AiAssistantPage(
                                 models = list
                                 modelsKey = keyDraft
                                 failed = false
-                                status = connectedLabel.format(list.size)
+                                status = connectedLabel.fmt(list.size)
                                 var next = saved
 
                                 if (list.none { it.id == next.model() }) {

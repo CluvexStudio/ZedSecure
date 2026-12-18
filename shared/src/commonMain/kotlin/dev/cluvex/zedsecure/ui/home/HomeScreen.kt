@@ -5,6 +5,7 @@
 
 package dev.cluvex.zedsecure.ui.home
 
+import dev.cluvex.zedsecure.platform.currentTimeMillis
 import org.jetbrains.compose.resources.DrawableResource
 
 import org.jetbrains.compose.resources.StringResource
@@ -237,7 +238,7 @@ fun HomeScreen(
                     onRefreshInfo = { homeVm.refresh(force = true) },
                     onShowLogs = { showLogs = true },
                     onStatusTap = {
-                        val now = System.currentTimeMillis()
+                        val now = currentTimeMillis()
                         statusTaps = if (now - statusLastTap < TAP_WINDOW_MS) statusTaps + 1 else 1
                         statusLastTap = now
                         if (statusTaps >= 3) {
@@ -272,7 +273,7 @@ fun HomeScreen(
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onStatusTap = {
-                        val now = System.currentTimeMillis()
+                        val now = currentTimeMillis()
                         statusTaps = if (now - statusLastTap < TAP_WINDOW_MS) statusTaps + 1 else 1
                         statusLastTap = now
                         if (statusTaps >= 3) {
@@ -315,7 +316,7 @@ fun HomeScreen(
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onStatusTap = {
-                        val now = System.currentTimeMillis()
+                        val now = currentTimeMillis()
                         statusTaps = if (now - statusLastTap < TAP_WINDOW_MS) statusTaps + 1 else 1
                         statusLastTap = now
                         if (statusTaps >= 3) {
@@ -354,7 +355,7 @@ fun HomeScreen(
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     onStatusTap = {
-                        val now = System.currentTimeMillis()
+                        val now = currentTimeMillis()
                         statusTaps = if (now - statusLastTap < TAP_WINDOW_MS) statusTaps + 1 else 1
                         statusLastTap = now
                         if (statusTaps >= 3) {
@@ -497,7 +498,7 @@ fun HomeScreen(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                         ) {
-                            val now = System.currentTimeMillis()
+                            val now = currentTimeMillis()
                             statusTaps = if (now - statusLastTap < TAP_WINDOW_MS) statusTaps + 1 else 1
                             statusLastTap = now
                             if (statusTaps >= 3) {
@@ -888,7 +889,7 @@ private fun BrandHeader(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) {
-                    val now = System.currentTimeMillis()
+                    val now = currentTimeMillis()
                     taps = if (now - lastTap < TAP_WINDOW_MS) taps + 1 else 1
                     lastTap = now
                     if (taps >= TAPS_TO_UNLOCK) {

@@ -113,6 +113,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import dev.cluvex.zedsecure.core.ConnectionFault
 import dev.cluvex.zedsecure.data.net.NetworkInfo
 import dev.cluvex.zedsecure.domain.model.ConnectionState
+import dev.cluvex.zedsecure.platform.fmt
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.components.FlagBadge
@@ -614,7 +615,7 @@ private fun PixelFacts(info: NetworkInfo, onOpen: (InfoFocus) -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        info.pingMs?.let { FactChip({ onOpen(InfoFocus.Ping) }) { Text(dev.cluvex.zedsecure.ui.format.ltrIsolate("%d ms".format(it)), maxLines = 1) } }
+        info.pingMs?.let { FactChip({ onOpen(InfoFocus.Ping) }) { Text(dev.cluvex.zedsecure.ui.format.ltrIsolate("%d ms".fmt(it)), maxLines = 1) } }
         info.ipv4?.let { FactChip({ onOpen(InfoFocus.Place) }) { Text(ltrIsolate(it), maxLines = 1) } }
     }
 }

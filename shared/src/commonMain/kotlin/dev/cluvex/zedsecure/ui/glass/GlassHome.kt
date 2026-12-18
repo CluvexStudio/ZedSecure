@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.data.net.NetworkInfo
 import dev.cluvex.zedsecure.domain.model.ConnectionState
 import dev.cluvex.zedsecure.domain.model.GlassConnect
+import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.fmtLatin
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.action_connect
 import dev.cluvex.zedsecure.shared.resources.action_disconnect
@@ -443,14 +445,14 @@ private fun ConnectionCard(
     val c = Glass.colors
     val testing = live && (info.loading || info.pingLoading || info.placeLoading)
     var updatedAt by remember { mutableLongStateOf(0L) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(currentTimeMillis()) }
     LaunchedEffect(testing, info.ipv4, info.pingMs) {
-        if (!testing && live && (info.ipv4 != null || info.pingMs != null)) updatedAt = System.currentTimeMillis()
+        if (!testing && live && (info.ipv4 != null || info.pingMs != null)) updatedAt = currentTimeMillis()
     }
     LaunchedEffect(live) {
         if (!live) updatedAt = 0L
         while (live) {
-            now = System.currentTimeMillis()
+            now = currentTimeMillis()
             delay(30_000)
         }
     }
@@ -620,7 +622,7 @@ private fun PingLine(live: Boolean, ms: Int?, failed: Boolean, loading: Boolean,
             loading -> Skeleton(animate, width = 54.dp)
             value == null -> Text("—", style = GlassType.subhead().copy(fontWeight = FontWeight.SemiBold), color = c.label3)
             value <= 0 -> Text(stringResource(Res.string.glass_timeout), style = GlassType.subhead().copy(fontWeight = FontWeight.SemiBold), color = c.red, maxLines = 1)
-            else -> Text(ltrIsolate(String.format(java.util.Locale.US, "%d ms", value)), style = GlassType.subhead().copy(fontWeight = FontWeight.SemiBold), color = c.pingColor(value), maxLines = 1)
+            else -> Text(ltrIsolate("%d ms".fmtLatin(value)), style = GlassType.subhead().copy(fontWeight = FontWeight.SemiBold), color = c.pingColor(value), maxLines = 1)
         }
     }
 }
@@ -730,22 +732,20 @@ private fun SpeedModule(
 }
 
 fun glassRate(bytesPerSecond: Long): Pair<String, String> {
-    val us = java.util.Locale.US
     return when {
-        bytesPerSecond < 1_024 -> String.format(us, "%d", bytesPerSecond.coerceAtLeast(0)) to "B/s"
+        bytesPerSecond < 1_024 -> "%d".fmtLatin(bytesPerSecond.coerceAtLeast(0)) to "B/s"
         bytesPerSecond < 1_048_576 -> {
             val kb = bytesPerSecond / 1024.0
-            (if (kb < 10) String.format(us, "%.1f", kb) else String.format(us, "%d", kb.toInt())) to "KB/s"
+            (if (kb < 10) "%.1f".fmtLatin(kb) else "%d".fmtLatin(kb.toInt())) to "KB/s"
         }
-        bytesPerSecond < 1_073_741_824 -> String.format(us, "%.1f", bytesPerSecond / 1_048_576.0) to "MB/s"
-        else -> String.format(us, "%.2f", bytesPerSecond / 1_073_741_824.0) to "GB/s"
+        bytesPerSecond < 1_073_741_824 -> "%.1f".fmtLatin(bytesPerSecond / 1_048_576.0) to "MB/s"
+        else -> "%.2f".fmtLatin(bytesPerSecond / 1_073_741_824.0) to "GB/s"
     }
 }
 
 fun glassElapsed(totalSeconds: Int): String {
-    val us = java.util.Locale.US
     val h = totalSeconds / 3600
     val m = (totalSeconds % 3600) / 60
     val sec = totalSeconds % 60
-    return if (h > 0) String.format(us, "%d:%02d:%02d", h, m, sec) else String.format(us, "%02d:%02d", m, sec)
+    return if (h > 0) "%d:%02d:%02d".fmtLatin(h, m, sec) else "%02d:%02d".fmtLatin(m, sec)
 }

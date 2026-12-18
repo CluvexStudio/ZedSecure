@@ -1,9 +1,14 @@
 package dev.cluvex.zedsecure.scan
 
 import dev.cluvex.zedsecure.domain.config.VpnProfile
+import dev.cluvex.zedsecure.platform.AtomicCounter
+import dev.cluvex.zedsecure.platform.ConcurrentMap
+import dev.cluvex.zedsecure.platform.ConcurrentSet
 import dev.cluvex.zedsecure.platform.currentTimeMillis
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
@@ -19,8 +24,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 
 interface ScanBackend {
@@ -235,12 +238,12 @@ object DnsScanHub {
     var onFinished: ((List<ResolverResult>) -> Unit)? = null
     var onCheckpoint: ((ScanCheckpoint?) -> Unit)? = null
 
-    private val results = ConcurrentHashMap<String, ResolverResult>()
-    private val probes = ConcurrentHashMap<String, TunnelProbe>()
+    private val results = ConcurrentMap<String, ResolverResult>()
+    private val probes = ConcurrentMap<String, TunnelProbe>()
     private var e2eQueue: Channel<String>? = null
-    private val e2eQueued = AtomicInteger()
-    private val e2eDone = AtomicInteger()
-    private val e2eSeen = ConcurrentHashMap.newKeySet<String>()
+    private val e2eQueued = AtomicCounter()
+    private val e2eDone = AtomicCounter()
+    private val e2eSeen = ConcurrentSet<String>()
 
     private val order = compareByDescending<ResolverResult> { it.score }.thenBy { it.rtt }
 

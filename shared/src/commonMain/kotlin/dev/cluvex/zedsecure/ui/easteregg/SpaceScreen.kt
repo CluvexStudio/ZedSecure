@@ -1,5 +1,8 @@
 package dev.cluvex.zedsecure.ui.easteregg
 
+import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.fmt
+import dev.cluvex.zedsecure.platform.localWallTime
 import dev.cluvex.zedsecure.ui.platform.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
@@ -62,8 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.util.Calendar
-import java.util.GregorianCalendar
 import kotlin.math.absoluteValue
 import kotlin.math.cos
 import kotlin.math.exp
@@ -171,7 +172,7 @@ private class GameState(seed: Long) {
             appendLine("  STAR: ${universe.star.name.uppercase()} (ZED-${universe.seed % 100_000})")
             appendLine(" CLASS: ${universe.star.cls.name}")
             appendLine("RADIUS: ${universe.star.radius.roundToInt()}")
-            appendLine("  MASS: %.3g".format(universe.star.mass))
+            appendLine("  MASS: %.3g".fmt(universe.star.mass))
             appendLine("BODIES: ${universe.exploredCount} / ${universe.planets.size}")
             universe.planets.filter { it.explored }.forEach {
                 appendLine()
@@ -186,9 +187,9 @@ private class GameState(seed: Long) {
         val flight = listOfNotNull(
             ship.landing?.let { "LND: ${it.planet.name.uppercase()}\nJOB: ${it.activity}" }
                 ?: altitude.takeIf { it < 10_000 }?.let { "ALT: $it" },
-            "THR: %.0f%%".format(ship.thrust.mag() * 100f),
-            "POS: %+7.0f %+7.0f".format(ship.pos.x, ship.pos.y),
-            "VEL: %.0f".format(ship.velocity.mag()),
+            "THR: %.0f%%".fmt(ship.thrust.mag() * 100f),
+            "POS: %+7.0f %+7.0f".fmt(ship.pos.x, ship.pos.y),
+            "VEL: %.0f".fmt(ship.velocity.mag()),
         ).joinToString("\n")
 
         val fresh = universe.now - discoveredAt < DISCOVERY_BANNER_SECONDS
@@ -213,8 +214,8 @@ private data class HudModel(
     val discovery: String?,
 )
 
-private fun dailySeed(): Long = with(GregorianCalendar()) {
-    get(Calendar.YEAR) * 10_000L + get(Calendar.MONTH) * 100L + get(Calendar.DAY_OF_MONTH)
+private fun dailySeed(): Long = with(localWallTime(currentTimeMillis())) {
+    year * 10_000L + (month - 1) * 100L + day
 }
 
 @Composable

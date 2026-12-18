@@ -97,6 +97,7 @@ import dev.cluvex.zedsecure.domain.model.NoirBlock
 import dev.cluvex.zedsecure.domain.model.NoirDensity
 import dev.cluvex.zedsecure.domain.model.NoirHero
 import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.fmtLatin
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.ui.bento.BentoActiveServer
 import dev.cluvex.zedsecure.ui.bento.BentoServerPick
@@ -133,11 +134,10 @@ private val RiseEase = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
 private val HomeMark: Path by lazy { PathParser().parsePathString(GlassIcons.ZedMark).toPath() }
 
 internal object NoirHomeFormat {
-    private val us = java.util.Locale.US
 
     fun elapsed(seconds: Int): String {
         val s = seconds.coerceAtLeast(0)
-        return String.format(us, "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+        return "%02d:%02d:%02d".fmtLatin(s / 3600, (s % 3600) / 60, s % 60)
     }
 
     fun rate(bps: Long): Pair<String, String> = when {
@@ -145,18 +145,18 @@ internal object NoirHomeFormat {
         bps < 1_024L -> bps.toString() to "B/s"
         bps < 1_048_576L -> {
             val kb = bps / 1024.0
-            (if (kb < 10) String.format(us, "%.1f", kb) else kb.toInt().toString()) to "KB/s"
+            (if (kb < 10) "%.1f".fmtLatin(kb) else kb.toInt().toString()) to "KB/s"
         }
-        bps < 1_073_741_824L -> String.format(us, "%.1f", bps / 1_048_576.0) to "MB/s"
-        else -> String.format(us, "%.2f", bps / 1_073_741_824.0) to "GB/s"
+        bps < 1_073_741_824L -> "%.1f".fmtLatin(bps / 1_048_576.0) to "MB/s"
+        else -> "%.2f".fmtLatin(bps / 1_073_741_824.0) to "GB/s"
     }
 
     fun bytes(b: Long): String = when {
         b <= 0L -> "0 B"
         b < 1_024L -> "$b B"
-        b < 1_048_576L -> String.format(us, "%.1f KB", b / 1024.0)
-        b < 1_073_741_824L -> String.format(us, "%.1f MB", b / 1_048_576.0)
-        else -> String.format(us, "%.2f GB", b / 1_073_741_824.0)
+        b < 1_048_576L -> "%.1f KB".fmtLatin(b / 1024.0)
+        b < 1_073_741_824L -> "%.1f MB".fmtLatin(b / 1_048_576.0)
+        else -> "%.2f GB".fmtLatin(b / 1_073_741_824.0)
     }
 
     fun ms(v: Int): String = "$v ms"

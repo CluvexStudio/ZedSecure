@@ -1,7 +1,9 @@
 package dev.cluvex.zedsecure.data.net
 
 import dev.cluvex.zedsecure.core.LogBus
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
 enum class MtuVerdict {

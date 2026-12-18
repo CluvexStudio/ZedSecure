@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.cluvex.zedsecure.platform.countryDisplayName
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,7 +38,6 @@ import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.*
 import dev.cluvex.zedsecure.domain.config.PsiphonRegions
 import dev.cluvex.zedsecure.ui.components.FlagBadge
-import java.util.Locale
 import dev.cluvex.zedsecure.ui.platform.mouseDragScrollVertical
 import androidx.compose.foundation.lazy.rememberLazyListState
 
@@ -195,7 +195,6 @@ private fun CountryRow(
 }
 
 internal fun countryName(code: String): String {
-    val name = runCatching { Locale.Builder().setRegion(code).build() }.getOrNull()
-        ?.getDisplayCountry(Locale.getDefault()).orEmpty()
+    val name = countryDisplayName(code).orEmpty()
     return name.ifBlank { code }
 }

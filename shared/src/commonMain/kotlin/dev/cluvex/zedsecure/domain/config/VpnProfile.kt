@@ -3,6 +3,7 @@
 package dev.cluvex.zedsecure.domain.config
 
 import dev.cluvex.zedsecure.crypto.ZsxCrypto
+import dev.cluvex.zedsecure.platform.ConcurrentMap
 import kotlin.io.encoding.Base64
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -559,7 +560,7 @@ data class VpnProfile(
             is ProfileSource.RawJson, is ProfileSource.ProxyChain -> ENGINE_XRAY
         }
 
-        private val sealedLabels = java.util.concurrent.ConcurrentHashMap<String, String>()
+        private val sealedLabels = ConcurrentMap<String, String>()
 
         private fun sealedEngineLabel(zsx: String): String = sealedLabels.getOrPut(zsx) {
             val payload = runCatching { ZsxCrypto.open(Base64.decode(zsx), password = null) }.getOrNull()

@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.cluvex.zedsecure.domain.model.NoirBoard
+import dev.cluvex.zedsecure.platform.countryDisplayName
+import dev.cluvex.zedsecure.platform.decomposeNfd
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.max
@@ -103,7 +105,7 @@ internal object NoirBoardText {
 
     fun fold(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
-        val decomposed = java.text.Normalizer.normalize(raw.trim(), java.text.Normalizer.Form.NFD)
+        val decomposed = decomposeNfd(raw.trim())
         val out = StringBuilder()
         for (ch in decomposed) {
             when {
@@ -122,9 +124,7 @@ internal object NoirBoardText {
     fun country(code: String?): String? {
         val cc = code?.trim()?.uppercase()?.takeIf { it.length == 2 && it.all { ch -> ch in 'A'..'Z' } } ?: return null
         short[cc]?.let { return it }
-        val name = runCatching {
-            java.util.Locale.Builder().setRegion(cc).build().getDisplayCountry(java.util.Locale.ENGLISH)
-        }.getOrNull()
+        val name = countryDisplayName(cc, english = true)
         return fold(name)
     }
 

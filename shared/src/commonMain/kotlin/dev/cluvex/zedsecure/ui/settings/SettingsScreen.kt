@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import dev.cluvex.zedsecure.ui.motion.transitionDecoration
 import dev.cluvex.zedsecure.ui.onboarding.TourTargets

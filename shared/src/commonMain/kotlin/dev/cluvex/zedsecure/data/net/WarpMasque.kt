@@ -5,18 +5,20 @@ import dev.cluvex.zedsecure.domain.config.SecurityConfig
 import dev.cluvex.zedsecure.domain.config.ServerConfig
 import dev.cluvex.zedsecure.domain.config.TransportConfig
 import dev.cluvex.zedsecure.domain.config.XrayJsonBuilder
+import dev.cluvex.zedsecure.platform.currentTimeMillis
+import dev.cluvex.zedsecure.platform.fmtLatin
+import dev.cluvex.zedsecure.platform.generateP256KeyPair
 import dev.cluvex.zedsecure.platform.httpJson
 import dev.cluvex.zedsecure.platform.httpPatchJson
+import dev.cluvex.zedsecure.platform.localOffsetMillis
+import dev.cluvex.zedsecure.platform.secureRandomBytes
+import dev.cluvex.zedsecure.platform.wallTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import java.security.KeyPairGenerator
-import java.security.SecureRandom
-import java.security.spec.ECGenParameterSpec
-import java.util.TimeZone
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -37,18 +39,15 @@ object WarpMasque {
 
     @OptIn(ExperimentalEncodingApi::class)
     suspend fun register(socksPort: Int? = null): ServerConfig {
-        val random = SecureRandom()
-        val keys = KeyPairGenerator.getInstance("EC").apply {
-            initialize(ECGenParameterSpec("secp256r1"), random)
-        }.generateKeyPair()
+        val keys = generateP256KeyPair()
 
-        val placeholderKey = ByteArray(32).also { random.nextBytes(it) }
-        val serial = ByteArray(8).also { random.nextBytes(it) }.joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+        val placeholderKey = secureRandomBytes(32)
+        val serial = secureRandomBytes(8).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
         val registration = buildJsonObject {
             put("key", Base64.encode(placeholderKey))
             put("install_id", "")
             put("fcm_token", "")
-            put("tos", cloudflareTime(System.currentTimeMillis()))
+            put("tos", cloudflareTime(currentTimeMillis()))
             put("model", "PC")
             put("serial_number", serial)
             put("os_version", "")
@@ -63,7 +62,7 @@ object WarpMasque {
         val token = account.text("token") ?: throw WarpRegistrationException("Cloudflare sent no device token")
 
         val enrollment = buildJsonObject {
-            put("key", Base64.encode(keys.public.encoded))
+            put("key", Base64.encode(keys.publicDer))
             put("key_type", "secp256r1")
             put("tunnel_type", "masque")
             put("name", "ZedSecure")
@@ -75,7 +74,7 @@ object WarpMasque {
             socksPort = socksPort,
         )
         if (enrolled.code !in 200..299) throw WarpRegistrationException(errorOf(enrolled.code, enrolled.body))
-        return serverFrom(parse(enrolled.body), Base64.encode(keys.private.encoded))
+        return serverFrom(parse(enrolled.body), Base64.encode(keys.privateDer))
     }
 
     fun serverFrom(account: JsonObject, privateKey: String): ServerConfig {
@@ -122,12 +121,13 @@ object WarpMasque {
             .filterNot { it.isWhitespace() }
 
     fun cloudflareTime(millis: Long): String {
-        val zone = TimeZone.getDefault()
-        val offsetMinutes = zone.getOffset(millis) / 60_000
-        val format = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", java.util.Locale.US).apply { timeZone = zone }
+        val offset = localOffsetMillis(millis)
+        val offsetMinutes = offset / 60_000
+        val t = wallTime(millis, offset)
+        val stamp = "%04d-%02d-%02dT%02d:%02d:%02d.%03d".fmtLatin(t.year, t.month, t.day, t.hour, t.minute, t.second, t.millis)
         val sign = if (offsetMinutes < 0) "-" else "+"
         val abs = kotlin.math.abs(offsetMinutes)
-        return format.format(java.util.Date(millis)) + sign + (abs / 60).toString().padStart(2, '0') + ":" + (abs % 60).toString().padStart(2, '0')
+        return stamp + sign + (abs / 60).toString().padStart(2, '0') + ":" + (abs % 60).toString().padStart(2, '0')
     }
 
     private fun parse(body: String): JsonObject =

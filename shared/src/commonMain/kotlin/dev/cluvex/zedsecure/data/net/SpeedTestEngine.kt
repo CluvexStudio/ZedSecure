@@ -1,5 +1,6 @@
 package dev.cluvex.zedsecure.data.net
 
+import dev.cluvex.zedsecure.platform.Guard
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -108,6 +109,7 @@ class SpeedTestEngine(
     private class SetResult(val upload: Boolean, val bytes: Long) {
         val samples = ArrayList<Sample>()
         val side = ArrayList<Double>()
+        val sideGuard = Guard()
     }
 
     private val idlePings = ArrayList<Double>()
@@ -259,7 +261,7 @@ class SpeedTestEngine(
             val during = if (m.upload) "upload" else "download"
             while (isActive && !stopped) {
                 val ping = latency(probe, during, count = false)
-                if (ping != null) synchronized(set.side) { set.side += ping }
+                if (ping != null) set.sideGuard.locked { set.side += ping }
                 delay(LOADED_THROTTLE_MS)
             }
         }
@@ -352,7 +354,7 @@ class SpeedTestEngine(
 
     private fun loadedPoints(upload: Boolean): List<Double> =
         sets.filter { it.upload == upload && it.samples.isNotEmpty() && it.samples.minOf { s -> s.durationMs } >= LOADED_MIN_REQUEST_MS }
-            .flatMap { synchronized(it.side) { it.side.toList() } }
+            .flatMap { it.sideGuard.locked { it.side.toList() } }
             .takeLast(LOADED_MAX_POINTS)
 
     private fun publishLoaded() {
