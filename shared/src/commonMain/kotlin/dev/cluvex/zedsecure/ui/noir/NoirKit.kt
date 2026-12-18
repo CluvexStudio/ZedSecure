@@ -1184,7 +1184,7 @@ private val flagColorCache = HashMap<String, List<Color>>()
 @Composable
 fun rememberFlagColors(countryCode: String?): List<Color> {
     val code = countryCode?.trim()?.lowercase()?.takeIf { it.length == 2 && it.all { ch -> ch in 'a'..'z' } }
-    var colors by remember(code) { mutableStateOf(code?.let { flagColorCache[it] } ?: emptyList()) }
+    var colors by remember(code) { mutableStateOf<List<Color>>(code?.let { flagColorCache[it] } ?: emptyList()) }
     LaunchedEffect(code) {
         if (code == null) {
             colors = emptyList()
