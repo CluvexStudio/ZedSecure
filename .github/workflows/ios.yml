@@ -75,10 +75,25 @@ jobs:
           ./tools/get-cores.sh ios
           ls ios/Frameworks
 
-      - name: Project
+      - name: Gradle memory
         run: |
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
-          cd ios && xcodegen generate
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8\n' >> ~/.gradle/gradle.properties
+
+      - name: Project
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gen=""
+          if gh release download 2.49.1 --repo yonaskolb/XcodeGen --pattern xcodegen.zip --dir "$RUNNER_TEMP" \
+            && unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"; then
+            gen=$(find "$RUNNER_TEMP/xcodegen" -type f -name xcodegen -perm -u+x | head -1)
+          fi
+          if [ -z "$gen" ] || ! "$gen" --version; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+            gen=xcodegen
+          fi
+          cd ios && "$gen" generate
 
       - name: Version
         id: version
