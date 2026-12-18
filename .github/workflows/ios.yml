@@ -131,6 +131,17 @@ jobs:
           ( cd dist && ditto -c -k --sequesterRsrc --keepParent ZedSecure-ios "ZedSecure-$v-ios-project.zip" && rm -rf ZedSecure-ios )
           mkdir -p work/Payload
           cp -R "$app" work/Payload/
+          group=$(sed -n 's/^ZED_APP_GROUP *= *//p' ios/Config/Signing.xcconfig)
+          sed "s/\$(ZED_APP_GROUP)/$group/" ios/App/ZedSecure.entitlements > "$RUNNER_TEMP/app.entitlements"
+          sed "s/\$(ZED_APP_GROUP)/$group/" ios/Tunnel/Tunnel.entitlements > "$RUNNER_TEMP/tunnel.entitlements"
+          payload=work/Payload/ZedSecure.app
+          for fw in "$payload"/Frameworks/*.framework; do
+            if [ -d "$fw" ]; then codesign -f -s - "$fw"; fi
+          done
+          codesign -f -s - --entitlements "$RUNNER_TEMP/tunnel.entitlements" "$payload/PlugIns/Tunnel.appex"
+          codesign -f -s - --entitlements "$RUNNER_TEMP/app.entitlements" "$payload"
+          codesign -d --entitlements - "$payload/PlugIns/Tunnel.appex"
+          codesign -d --entitlements - "$payload"
           ( cd work && zip -qry "../dist/ZedSecure-$v-ios-unsigned.ipa" Payload )
           ( cd "$(dirname "$sim")" && ditto -c -k --sequesterRsrc --keepParent ZedSecure.app "$GITHUB_WORKSPACE/dist/ZedSecure-$v-ios-simulator.zip" )
           ( cd ios/build && ditto -c -k --sequesterRsrc --keepParent ZedSecure.xcarchive "$GITHUB_WORKSPACE/dist/ZedSecure-$v-ios.xcarchive.zip" )
