@@ -38,13 +38,35 @@ struct TunnelRequest: Codable {
 }
 
 enum AppGroup {
-    static var identifier: String {
-        Bundle.main.object(forInfoDictionaryKey: "ZedAppGroup") as? String ?? ""
-    }
+    static let identifier: String = {
+        let declared = Bundle.main.object(forInfoDictionaryKey: "ZedAppGroup") as? String ?? ""
+        let candidates = [declared] + AppGroup.provisionedGroups()
+        return candidates.first {
+            !$0.isEmpty && FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
+        } ?? declared
+    }()
 
-    static var container: URL {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier)
-            ?? FileManager.default.temporaryDirectory
+    static let container: URL = {
+        if let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppGroup.identifier) {
+            return shared
+        }
+        let local = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("ZedSecure", isDirectory: true)
+        try? FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
+        return local
+    }()
+
+    private static func provisionedGroups() -> [String] {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let start = data.range(of: Data("<?xml".utf8)),
+              let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex),
+              let plist = try? PropertyListSerialization.propertyList(
+                  from: data.subdata(in: start.lowerBound..<end.upperBound), options: [], format: nil
+              ) as? [String: Any],
+              let entitlements = plist["Entitlements"] as? [String: Any],
+              let groups = entitlements["com.apple.security.application-groups"] as? [String] else { return [] }
+        return groups
     }
 
     static var tunnelDirectory: URL { container.appendingPathComponent("tunnel", isDirectory: true) }
