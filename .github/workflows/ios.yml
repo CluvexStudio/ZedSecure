@@ -16,6 +16,10 @@ on:
         description: earlier ios run whose cores artifacts to reuse
         type: string
         default: ""
+      simulator:
+        description: also build for the iOS simulator
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,9 +43,19 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
+
+      - name: Kotlin framework from an earlier build
+        id: kotlin
+        uses: actions/cache@v6
+        with:
+          path: ios/Prebuilt
+          key: ios-kotlin-${{ inputs.simulator }}-${{ hashFiles('shared/src/commonMain/**', 'shared/src/iosMain/**', 'shared/*.gradle.kts', '*.gradle.kts', 'gradle/libs.versions.toml', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+
       - uses: actions/setup-java@v6
+        if: ${{ steps.kotlin.outputs.cache-hit != 'true' }}
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@v5
+        if: ${{ steps.kotlin.outputs.cache-hit != 'true' }}
 
       - name: Cores from a run
         if: ${{ inputs.cores == '' }}
@@ -76,6 +90,7 @@ jobs:
           ls ios/Frameworks
 
       - name: Gradle memory
+        if: ${{ steps.kotlin.outputs.cache-hit != 'true' }}
         run: |
           mkdir -p ~/.gradle
           printf 'org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8\n' >> ~/.gradle/gradle.properties
@@ -110,6 +125,7 @@ jobs:
             ZED_VERSION=${{ steps.version.outputs.name }} ZED_BUILD=${{ steps.version.outputs.code }}
 
       - name: Simulator build
+        if: ${{ inputs.simulator }}
         working-directory: ios
         run: |
           xcodebuild -project ZedSecure.xcodeproj -scheme ZedSecure -configuration Release \
@@ -123,10 +139,18 @@ jobs:
           v=${{ steps.version.outputs.name }}
           app=ios/build/ZedSecure.xcarchive/Products/Applications/ZedSecure.app
           sim=ios/build/sim/Build/Products/Release-iphonesimulator/ZedSecure.app
-          mkdir -p ios/Prebuilt/iphoneos ios/Prebuilt/iphonesimulator dist
-          cp -R "$(ls -d ios/Build/Kotlin/Release/iphoneos*/ZedShared.framework | head -1)" ios/Prebuilt/iphoneos/
-          cp -R "$(ls -d ios/Build/Kotlin/Release/iphonesimulator*/ZedShared.framework | head -1)" ios/Prebuilt/iphonesimulator/
-          cp -R "$app/compose-resources" ios/Prebuilt/compose-resources
+          mkdir -p dist
+          if [ ! -d ios/Prebuilt/iphoneos/ZedShared.framework ]; then
+            mkdir -p ios/Prebuilt/iphoneos
+            cp -R "$(ls -d ios/Build/Kotlin/Release/iphoneos*/ZedShared.framework | head -1)" ios/Prebuilt/iphoneos/
+          fi
+          if [ -d "$sim" ] && [ ! -d ios/Prebuilt/iphonesimulator/ZedShared.framework ]; then
+            mkdir -p ios/Prebuilt/iphonesimulator
+            cp -R "$(ls -d ios/Build/Kotlin/Release/iphonesimulator*/ZedShared.framework | head -1)" ios/Prebuilt/iphonesimulator/
+          fi
+          if [ ! -d ios/Prebuilt/compose-resources ]; then
+            cp -R "$app/compose-resources" ios/Prebuilt/compose-resources
+          fi
           rsync -a --exclude build --exclude Build ios/ dist/ZedSecure-ios/
           ( cd dist && ditto -c -k --sequesterRsrc --keepParent ZedSecure-ios "ZedSecure-$v-ios-project.zip" && rm -rf ZedSecure-ios )
           mkdir -p work/Payload
@@ -143,7 +167,9 @@ jobs:
           codesign -d --entitlements - "$payload/PlugIns/Tunnel.appex"
           codesign -d --entitlements - "$payload"
           ( cd work && zip -qry "../dist/ZedSecure-$v-ios-unsigned.ipa" Payload )
-          ( cd "$(dirname "$sim")" && ditto -c -k --sequesterRsrc --keepParent ZedSecure.app "$GITHUB_WORKSPACE/dist/ZedSecure-$v-ios-simulator.zip" )
+          if [ -d "$sim" ]; then
+            ( cd "$(dirname "$sim")" && ditto -c -k --sequesterRsrc --keepParent ZedSecure.app "$GITHUB_WORKSPACE/dist/ZedSecure-$v-ios-simulator.zip" )
+          fi
           ( cd ios/build && ditto -c -k --sequesterRsrc --keepParent ZedSecure.xcarchive "$GITHUB_WORKSPACE/dist/ZedSecure-$v-ios.xcarchive.zip" )
           ( cd dist && shasum -a 256 * > SHA256SUMS )
           ls -la dist
