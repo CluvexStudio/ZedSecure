@@ -1767,13 +1767,14 @@ fun ServersScreen(
     }
 
     if (showWarp) {
-        WarpDialog(
+        AetherSheet(
+            profiles = profiles,
+            sessionUsesAether = aetherSessionActive(profiles, activeId),
             onDismiss = { showWarp = false },
-            onRegistered = { link ->
+            onSave = { name, settings ->
                 showWarp = false
-                repository.importText(link)
-                    .onSuccess { toastRes(Res.string.warp_added) }
-                    .onFailure { toastImportFailure(it) }
+                repository.addAether(settings, name)
+                toastRes(Res.string.warp_added)
             },
         )
     }
@@ -2042,6 +2043,20 @@ fun ServersScreen(
                 )
             }
 
+            target.isAether -> {
+                AetherSheet(
+                    initial = target.aetherSettings(),
+                    initialName = target.name,
+                    profiles = profiles.filter { it.id != target.id },
+                    sessionUsesAether = aetherSessionActive(profiles, activeId),
+                    onDismiss = { editTarget = null },
+                    onSave = { name, settings ->
+                        repository.addAether(settings, name, id = target.id)
+                        toastRes(Res.string.saved)
+                        editTarget = null
+                    },
+                )
+            }
             target.isPsiphon -> {
                 PsiphonSheet(
                     initial = target.psiphonSettings(),
@@ -3130,4 +3145,13 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
         destructive = true,
         onClick = { close(); onDelete() },
     )
+}
+
+internal fun aetherSessionActive(profiles: List<dev.cluvex.zedsecure.domain.config.VpnProfile>, activeId: String?): Boolean {
+    val state = dev.cluvex.zedsecure.core.VpnManager.status.value.state
+    if (!state.isActive && !state.isTransitioning) return false
+    val active = profiles.firstOrNull { it.id == activeId } ?: return false
+    if (active.isAether) return true
+    val (inner, outer) = active.crossChainSettings() ?: return false
+    return profiles.any { (it.id == inner || it.id == outer) && it.isAether }
 }

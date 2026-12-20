@@ -103,6 +103,8 @@ interface Platform {
 
     val tunnelTester: dev.cluvex.zedsecure.scan.TunnelTester? get() = null
 
+    val aetherTools: dev.cluvex.zedsecure.core.AetherTools? get() = null
+
     fun systemDnsServers(): List<String> = emptyList()
 
     fun otherVpnActive(): Boolean = false

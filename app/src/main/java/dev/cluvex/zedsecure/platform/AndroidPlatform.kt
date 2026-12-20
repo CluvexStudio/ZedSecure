@@ -292,6 +292,16 @@ class AndroidPlatform(
 
     override val tunnelTester: dev.cluvex.zedsecure.scan.TunnelTester get() = tester
 
+    private val aether by lazy {
+        dev.cluvex.zedsecure.core.JvmAetherTools(
+            binary = { dev.cluvex.zedsecure.core.AetherController.binary(context) },
+            directory = java.io.File(context.filesDir, "aether"),
+            environment = mapOf("TMPDIR" to context.cacheDir.absolutePath),
+        )
+    }
+
+    override val aetherTools: dev.cluvex.zedsecure.core.AetherTools get() = aether
+
     private fun underlyingNetworks(): List<Pair<android.net.Network, android.net.NetworkCapabilities>> = runCatching {
         val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
         @Suppress("DEPRECATION")

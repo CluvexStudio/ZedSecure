@@ -48,6 +48,16 @@ object DesktopPlatform : Platform {
 
     override val dnsScanner: dev.cluvex.zedsecure.scan.ScanBackend? get() = scanner
 
+    private val aether by lazy {
+        val work = dev.cluvex.zedsecure.desktop.core.PrivateDirs.work
+        dev.cluvex.zedsecure.core.JvmAetherTools(
+            binary = { dev.cluvex.zedsecure.desktop.core.BundledBinary.extract(work, "aether", "aether.exe") },
+            directory = java.io.File(work, "aether"),
+        )
+    }
+
+    override val aetherTools: dev.cluvex.zedsecure.core.AetherTools get() = aether
+
     override fun systemDnsServers(): List<String> = runCatching {
         if (Os.current != Os.LINUX) return@runCatching emptyList()
         listOf("/run/systemd/resolve/resolv.conf", "/etc/resolv.conf")
