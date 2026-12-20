@@ -68,7 +68,7 @@ object PingService {
     }
 
     private suspend fun probeActiveConnection(url: String): CoreProbe.DelayOutcome {
-        if (runsXrayCore(VpnManager.activeKind.value)) {
+        if (runsXrayCore(VpnManager.activeKind.value) && (CoreProbe.coreCarries() || VpnManager.activeSocksPort == null)) {
             return runCatching { CoreProbe.measureDelayDetailed(url) }
                 .getOrElse { CoreProbe.DelayOutcome(-1L, it.message) }
         }
@@ -102,7 +102,19 @@ object PingService {
             if (viaSecond > 0) return@withContext viaSecond
         }
 
-        if (VpnManager.activeSocksPort != null) return@withContext -1L
+        VpnManager.activeSocksPort?.let { socks ->
+            return@withContext runCatching {
+                val timing = httpTimedTransfer(
+                    url,
+                    socksPort = socks,
+                    upload = false,
+                    uploadBytes = 0,
+                    connectTimeoutMs = REQUEST_PROBE_TIMEOUT_MS,
+                    readTimeoutMs = REQUEST_PROBE_TIMEOUT_MS,
+                )
+                (timing.ttfbNanos / 1_000_000).coerceAtLeast(1)
+            }.getOrDefault(-1L)
+        }
         val host = url.substringAfter("://", url).substringBefore('/').substringBefore(':')
         val port = if (url.startsWith("http://", true)) 80 else 443
         if (host.isBlank()) -1L else runCatching { tcpConnectMillis(host, port, TCP_TIMEOUT_MS) }

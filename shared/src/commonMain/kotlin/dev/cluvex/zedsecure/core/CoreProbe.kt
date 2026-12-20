@@ -14,5 +14,8 @@ object CoreProbe {
     var measureDelayDetailed: (url: String) -> DelayOutcome = { DelayOutcome(measureDelay(it), null) }
 
     @Volatile
+    var coreCarries: () -> Boolean = { true }
+
+    @Volatile
     var measureOutboundDelay: (configJson: String, url: String) -> Long = { _, _ -> -1L }
 }

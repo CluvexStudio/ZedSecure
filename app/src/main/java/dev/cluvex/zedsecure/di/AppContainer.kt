@@ -45,6 +45,7 @@ class AppContainer(context: Context) {
         VpnManager.deviceVpnProbe = { connectivity != null && anyVpnNetwork(connectivity) }
         CoreProbe.measureDelay = { url -> XrayController.measureDelay(url) }
         CoreProbe.measureDelayDetailed = { url -> XrayController.measureDelayDetailed(url) }
+        CoreProbe.coreCarries = { XrayController.isRunning }
         CoreProbe.measureOutboundDelay = { cfg, url ->
             runCatching { Libv2ray.measureOutboundDelay(cfg, url) }.getOrDefault(-1L)
         }

@@ -100,7 +100,12 @@ class HomeViewModel(
         job = viewModelScope.launch {
             if (settleDelayMs > 0) delay(settleDelayMs)
 
-            val health = async(Dispatchers.IO) { repository.health(preferredDelayUrl) }
+            val health = async(Dispatchers.IO) {
+                repository.health(preferredDelayUrl).takeIf { it.ok } ?: run {
+                    delay(HEALTH_RETRY_MS)
+                    repository.health(preferredDelayUrl)
+                }
+            }
             val ping = async(Dispatchers.IO) { health.await().ms.takeIf { it > 0 }?.toInt() }
             val info = async(Dispatchers.IO) {
                 var r = repository.fetchInfo(preferredIpApiUrl, force)
@@ -166,5 +171,6 @@ class HomeViewModel(
 
     private companion object {
         const val RETRY_DELAY_MS = 1_200L
+        const val HEALTH_RETRY_MS = 3_000L
     }
 }
