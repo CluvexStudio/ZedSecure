@@ -54,6 +54,10 @@ targets:
         link: false
         embed: true
         codeSign: true
+      - framework: Frameworks/Aether.xcframework
+        link: false
+        embed: true
+        codeSign: true
       - sdk: NetworkExtension.framework
       - sdk: CoreFoundation.framework
       - sdk: CoreGraphics.framework
@@ -94,6 +98,8 @@ targets:
       - framework: Frameworks/HevSocks5Tunnel.xcframework
         embed: false
       - framework: Frameworks/Tor.xcframework
+        embed: false
+      - framework: Frameworks/Aether.xcframework
         embed: false
       - sdk: NetworkExtension.framework
       - sdk: CoreFoundation.framework

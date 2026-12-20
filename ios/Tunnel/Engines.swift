@@ -1,3 +1,4 @@
+import Aether
 import Foundation
 import Tor
 import Zedcore
@@ -9,6 +10,7 @@ enum EngineName {
     static let dnstt = "dnstt"
     static let masterdns = "masterdns"
     static let singbox = "singbox"
+    static let aether = "aether"
 }
 
 class TunnelEngine {
@@ -29,6 +31,7 @@ class TunnelEngine {
         case EngineName.psiphon: return PsiphonEngine(stage: stage)
         case EngineName.dnstt: return DnsttEngine(stage: stage)
         case EngineName.masterdns: return MasterDnsEngine(stage: stage)
+        case EngineName.aether: return AetherEngine(stage: stage)
         default: throw TunnelError.message("Unknown engine \(stage.engine)")
         }
     }
@@ -260,5 +263,131 @@ final class MasterDnsEngine: TunnelEngine {
 
     override func stop() {
         MasterdnsStop()
+    }
+}
+
+final class AetherEngine: TunnelEngine {
+    private var job: UInt64 = 0
+    private var probe: Int32 = -1
+
+    override func start() throws {
+        guard let data = stage.config.data(using: .utf8),
+              let settings = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let arguments = settings["args"] as? [String] else {
+            throw TunnelError.message("Aether config incomplete")
+        }
+        let budget = (settings["budget"] as? NSNumber)?.doubleValue ?? 210
+        if let home = settings["home"] as? String {
+            try? FileManager.default.createDirectory(atPath: home, withIntermediateDirectories: true)
+            setenv("HOME", home, 1)
+        }
+        if let log = settings["log"] as? String {
+            AetherEngine.capture(log)
+        }
+        AetherEngine.clamp()
+        guard let argumentData = try? JSONSerialization.data(withJSONObject: arguments),
+              let argumentText = String(data: argumentData, encoding: .utf8) else {
+            throw TunnelError.message("Aether arguments unreadable")
+        }
+        let reply = AetherEngine.object(aether_core_start(argumentText))
+        guard reply["ok"] as? Bool == true, let id = (reply["job"] as? NSNumber)?.uint64Value else {
+            throw TunnelError.message(reply["error"] as? String ?? "Aether did not start")
+        }
+        job = id
+        try wait(seconds: budget, { self.answers() }, failure: { self.failure() })
+    }
+
+    override func stop() {
+        if probe >= 0 {
+            close(probe)
+            probe = -1
+        }
+        guard job != 0 else { return }
+        _ = AetherEngine.object(aether_job_cancel(job))
+        _ = AetherEngine.object(aether_job_free(job))
+        job = 0
+    }
+
+    private func failure() -> String? {
+        guard job != 0 else { return "Aether stopped" }
+        let state = AetherEngine.object(aether_job_poll(job))
+        guard state["state"] as? String == "done" else { return nil }
+        let result = state["result"] as? [String: Any]
+        return result?["error"] as? String ?? "Aether stopped"
+    }
+
+    private func answers() -> Bool {
+        if probe < 0 {
+            probe = AetherEngine.greet(port: stage.port)
+            if probe < 0 { return false }
+        }
+        var reply = [UInt8](repeating: 0, count: 2)
+        let count = recv(probe, &reply, 2, 0)
+        if count == 2 && reply[0] == 5 && (reply[1] == 0 || reply[1] == 0xFF) {
+            close(probe)
+            probe = -1
+            return true
+        }
+        if count == 0 || (count < 0 && errno != EAGAIN && errno != EWOULDBLOCK) {
+            close(probe)
+            probe = -1
+        }
+        return false
+    }
+
+    private static func greet(port: Int) -> Int32 {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { return -1 }
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = in_port_t(UInt16(port).bigEndian)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let connected = withUnsafePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        guard connected == 0 else {
+            close(fd)
+            return -1
+        }
+        var timeout = timeval(tv_sec: 0, tv_usec: 200_000)
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+        let greeting: [UInt8] = [5, 1, 0]
+        guard send(fd, greeting, greeting.count, 0) == greeting.count else {
+            close(fd)
+            return -1
+        }
+        return fd
+    }
+
+    private static func clamp() {
+        let limits = [
+            ("AETHER_PERF_PROFILE", "low"),
+            ("AETHER_NETSTACK_TCP_RX", "65536"),
+            ("AETHER_NETSTACK_TCP_TX", "32768"),
+            ("AETHER_MAX_CLIENTS", "256"),
+        ]
+        for (key, value) in limits { setenv(key, value, 1) }
+    }
+
+    private static var captured = false
+
+    private static func capture(_ path: String) {
+        guard !captured else { return }
+        let fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
+        guard fd >= 0 else { return }
+        dup2(fd, STDERR_FILENO)
+        close(fd)
+        captured = true
+    }
+
+    private static func object(_ raw: UnsafeMutablePointer<CChar>?) -> [String: Any] {
+        guard let raw else { return [:] }
+        defer { aether_string_free(raw) }
+        guard let data = String(cString: raw).data(using: .utf8),
+              let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return [:] }
+        return parsed
     }
 }

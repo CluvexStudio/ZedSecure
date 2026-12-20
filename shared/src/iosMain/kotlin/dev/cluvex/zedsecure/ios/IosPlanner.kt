@@ -4,6 +4,8 @@ import dev.cluvex.zedsecure.core.AutoSelect
 import dev.cluvex.zedsecure.core.VpnManager
 import dev.cluvex.zedsecure.data.config.ConfigRepository
 import dev.cluvex.zedsecure.data.config.CrossChainUnsupportedException
+import dev.cluvex.zedsecure.domain.config.AetherCommand
+import dev.cluvex.zedsecure.domain.config.AetherProfile
 import dev.cluvex.zedsecure.domain.config.DnsTunnelEngineConfig
 import dev.cluvex.zedsecure.domain.config.DnsTunnelProfile
 import dev.cluvex.zedsecure.domain.config.Ikev2SingBox
@@ -78,6 +80,7 @@ data class TunnelRequest(
         const val ENGINE_DNSTT = "dnstt"
         const val ENGINE_MASTERDNS = "masterdns"
         const val ENGINE_SINGBOX = "singbox"
+        const val ENGINE_AETHER = "aether"
     }
 }
 
@@ -151,6 +154,21 @@ internal object IosPlanner {
 
         suspend fun single(profile: VpnProfile): TunnelRequest {
             val named = base.copy(remark = profile.name)
+            profile.aetherSettings()?.let { aether ->
+                when (val shape = config.aetherShape(profile)) {
+                    is ConfigRepository.AetherShape.Replaced -> return single(shape.profile)
+                    is ConfigRepository.AetherShape.Chained -> return chain(profile.name, shape.inner, shape.outer)
+                    ConfigRepository.AetherShape.Alone -> Unit
+                }
+                return named.copy(
+                    kind = VpnManager.KIND_AETHER,
+                    engine = TunnelRequest.ENGINE_AETHER,
+                    xray = front(LocalPorts.AETHER, udp = true),
+                    engineConfig = aetherConfig(aether, carrier = null, tcpOnly = false),
+                    enginePort = LocalPorts.AETHER,
+                    dns = engineDns,
+                )
+            }
             if (profile.isTor) {
                 return named.copy(
                     kind = VpnManager.KIND_TOR,
@@ -219,6 +237,10 @@ internal object IosPlanner {
 
         suspend fun crossChain(profile: VpnProfile): TunnelRequest {
             val (innerMember, outerMember) = config.crossChainMembers(profile)
+            return chain(profile.name, innerMember, outerMember)
+        }
+
+        suspend fun chain(name: String, innerMember: VpnProfile, outerMember: VpnProfile): TunnelRequest {
             val inner = innerMember.unsealed()
             val outer = outerMember.unsealed()
             val innerKind = kindOf(inner)
@@ -240,6 +262,11 @@ internal object IosPlanner {
                     config = psiphonConfig(outer),
                     port = LocalPorts.PSIPHON_SOCKS,
                 )
+                VpnManager.KIND_AETHER -> TunnelStage(
+                    engine = TunnelRequest.ENGINE_AETHER,
+                    config = aetherConfig(outer.aetherSettings()!!, carrier = null, tcpOnly = false),
+                    port = LocalPorts.AETHER,
+                )
                 else -> TunnelStage(
                     engine = TunnelRequest.ENGINE_XRAY,
                     config = XrayJsonBuilder.withSocksPort(
@@ -250,8 +277,23 @@ internal object IosPlanner {
                     port = LocalPorts.CHAIN_CARRIER,
                 )
             }
-            val chained = base.copy(remark = profile.name, kind = VpnManager.KIND_CROSS_CHAIN, carrier = carrier)
+            val chained = base.copy(remark = name, kind = VpnManager.KIND_CROSS_CHAIN, carrier = carrier)
             return when (innerKind) {
+                VpnManager.KIND_AETHER -> {
+                    val settings = inner.aetherSettings()!!
+                    val tcpOnly = outerKind == VpnManager.KIND_TOR || outerKind == VpnManager.KIND_PSIPHON
+                    if (tcpOnly && !settings.overMasque) {
+                        throw dev.cluvex.zedsecure.data.config.CrossChainUdpUnsupportedException("WireGuard", outer.name)
+                    }
+                    chained.copy(
+                        engine = TunnelRequest.ENGINE_AETHER,
+                        engineConfig = aetherConfig(settings, carrier = carrier.port, tcpOnly = tcpOnly),
+                        enginePort = LocalPorts.AETHER,
+                        engineUpstream = carrier.port,
+                        xray = front(LocalPorts.AETHER, udp = true),
+                        dns = engineDns,
+                    )
+                }
                 VpnManager.KIND_TOR -> chained.copy(
                     engine = TunnelRequest.ENGINE_TOR,
                     engineConfig = IosTor.build(settings, torDirectory(), LocalPorts.TOR_SOCKS, carrier.port),
@@ -279,6 +321,7 @@ internal object IosPlanner {
         private fun torDirectory(): String = torDir.also { IosFiles.mkdirs("$it/data") }
 
         private fun kindOf(profile: VpnProfile): String = when {
+            profile.isAether -> VpnManager.KIND_AETHER
             profile.isTor -> VpnManager.KIND_TOR
             profile.psiphonSettings() != null -> VpnManager.KIND_PSIPHON
             else -> VpnManager.KIND_XRAY
@@ -316,9 +359,29 @@ internal object IosPlanner {
             socksPort,
         )
 
-        private fun front(enginePort: Int, onion: Boolean = false): String = secured(
+        private fun aetherConfig(settings: AetherProfile, carrier: Int?, tcpOnly: Boolean): String {
+            val dir = "$container/aether".also { IosFiles.mkdirs(it) }
+            val url = carrier?.let { "socks5://127.0.0.1:$it" }
+            val handshake = url != null && settings.carrierIsHandshake
+            val arguments = AetherCommand.build(
+                settings,
+                LocalPorts.AETHER,
+                "$dir/aether.toml",
+                upstream = url.takeUnless { handshake },
+                handshakeVia = url.takeIf { handshake },
+                tcpOnlyUpstream = tcpOnly && !handshake,
+            )
+            return buildJsonObject {
+                putJsonArray("args") { arguments.forEach { add(JsonPrimitive(it)) } }
+                put("budget", settings.readyBudgetMs / 1000)
+                put("home", dir)
+                put("log", "$container/tunnel/aether.log")
+            }.toString()
+        }
+
+        private fun front(enginePort: Int, onion: Boolean = false, udp: Boolean = false): String = secured(
             XrayJsonBuilder.buildEngineFront(
-                XrayJsonBuilder.EngineFront(enginePort, onion),
+                XrayJsonBuilder.EngineFront(enginePort, onion, udp),
                 LocalProxy.SOCKS_PORT,
                 options(config, settings),
                 settings.engineRemoteDns(),
