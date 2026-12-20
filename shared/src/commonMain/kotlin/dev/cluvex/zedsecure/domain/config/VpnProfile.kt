@@ -341,7 +341,7 @@ data class VpnProfile(
             val endpoint = settings.pinnedEndpoint()
             return VpnProfile(
                 id = id,
-                name = name.ifBlank { "Aether" },
+                name = name.ifBlank { if (settings.warpUsed) "WARP · ${settings.label}" else settings.label },
                 protocol = "AETHER",
                 address = endpoint?.host ?: "warp",
                 port = endpoint?.port ?: 0,
