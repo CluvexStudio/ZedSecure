@@ -59,6 +59,8 @@ object DesktopVpn {
     @Volatile private var carrier: XrayCore? = null
     @Volatile private var openConnect: dev.cluvex.zedsecure.desktop.core.DesktopOpenConnect? = null
     @Volatile private var outerPsiphon: DesktopPsiphon? = null
+    @Volatile private var aether: dev.cluvex.zedsecure.desktop.core.DesktopAether? = null
+    @Volatile private var outerAether: dev.cluvex.zedsecure.desktop.core.DesktopAether? = null
     @Volatile private var outerTor: DesktopTor? = null
     @Volatile private var outerSsh: SshController? = null
     @Volatile private var outerDns: DesktopDnsTunnel? = null
@@ -111,8 +113,55 @@ object DesktopVpn {
             profile.masterDnsSettings() != null -> startMasterDns(profile.name, profile.masterDnsSettings()!!)
             profile.sshSettings() != null -> startSsh(profile.name, profile.sshSettings()!!)
             profile.isSingBoxConfig -> startSingBoxConfig(profile.name, profile)
+            profile.isAether -> startAether(profile, config)
             profile.isCrossChain -> startCrossChain(profile.name, profile, config)
             else -> startXray(profile.name, profile, config)
+        }
+    }
+
+    private fun startAether(profile: dev.cluvex.zedsecure.domain.config.VpnProfile, config: ConfigRepository) {
+        val shape = runCatching { config.aetherShape(profile) }.getOrElse {
+            VpnManager.onError(it.message ?: "This Aether profile cannot start"); return
+        }
+        when (shape) {
+            is ConfigRepository.AetherShape.Replaced -> {
+                val replaced = shape.profile
+                replaced.psiphonSettings()?.let { startPsiphon(profile.name, it) } ?: startTor(profile.name)
+            }
+            is ConfigRepository.AetherShape.Chained -> startChain(profile.name, shape.inner, shape.outer)
+            ConfigRepository.AetherShape.Alone -> {
+                val settings = profile.aetherSettings() ?: return
+                VpnManager.onStarting(profile.name)
+                thread(name = "desktop-aether") {
+                    val engine = dev.cluvex.zedsecure.desktop.core.DesktopAether(work, engineCgroup = engineCgroupForTun())
+                    aether = engine
+                    val enginePort = localPort(LocalPorts.AETHER)
+                    val egress = dev.cluvex.zedsecure.domain.config.XrayJsonBuilder.aetherEgress(
+                        localPort(LocalPorts.AETHER_EGRESS, setOf(enginePort)),
+                        settings,
+                    )
+                    val connected = connectThrough(enginePort, "Aether", udp = true, egress = egress) {
+                        val arguments = dev.cluvex.zedsecure.domain.config.AetherCommand.build(
+                            settings, enginePort, engine.configPath, upstream = egress.upstream,
+                        )
+                        engine.start(arguments, enginePort, settings.readyBudgetMs).fold(
+                            onSuccess = { aether === engine },
+                            onFailure = { e ->
+                                if (aether === engine) VpnManager.onError(e.message ?: "Aether failed to start")
+                                false
+                            },
+                        )
+                    }
+                    if (aether !== engine) return@thread
+                    if (!connected) {
+                        engine.stop()
+                        aether = null
+                        teardown()
+                        return@thread
+                    }
+                    VpnManager.onConnected(profile.name)
+                }
+            }
         }
     }
 
@@ -290,17 +339,30 @@ object DesktopVpn {
         }
     }
 
-    private fun connectThrough(upstreamPort: Int, engine: String, bypass: List<String>? = null, onion: Boolean = false): Boolean {
+    private fun connectThrough(
+        upstreamPort: Int,
+        engine: String,
+        bypass: List<String>? = null,
+        onion: Boolean = false,
+        udp: Boolean = false,
+        egress: dev.cluvex.zedsecure.domain.config.XrayJsonBuilder.EngineEgress? = null,
+        beforeRoute: (() -> Boolean)? = null,
+    ): Boolean {
         val tunReady = runMode == RunMode.Vpn && TunMode.supported()
         val cgroup = engineCgroup.takeIf { bypass == null && tunReady }
-        val viaTun = tunReady && (cgroup != null || bypass != null)
-        val socksPort = proxyPort(setOf(upstreamPort))
-        val metricsPort = localPort(METRICS_PORT, setOf(socksPort, socksPort + 1, upstreamPort))
-        val json = DesktopXray.augmentWithMetrics(frontJson(upstreamPort, socksPort, onion), metricsPort)
+        val viaTun = tunReady && (cgroup != null || bypass != null || egress != null)
+        val socksPort = proxyPort(setOfNotNull(upstreamPort, egress?.port))
+        val metricsPort = localPort(METRICS_PORT, setOfNotNull(socksPort, socksPort + 1, upstreamPort, egress?.port))
+        val json = DesktopXray.augmentWithMetrics(frontJson(upstreamPort, socksPort, onion, udp, egress), metricsPort)
             .let { if (viaTun && cgroup == null) keepCoreOutside(it) else it }
         val core = adopt(XrayCore(work, engineCgroup = cgroup))
         if (!core.start(json)) {
             VpnManager.onError("Core failed to start")
+            return false
+        }
+        if (beforeRoute != null && !beforeRoute()) {
+            core.stop()
+            xray = null
             return false
         }
         if (!route(socksPort, bypass.orEmpty(), udpOverTcp = false, tunCarries = engine.takeIf { !viaTun }, excludeCgroup = cgroup)) {
@@ -334,7 +396,13 @@ object DesktopVpn {
         }
     }
 
-    private fun frontJson(upstreamPort: Int, socksPort: Int, onion: Boolean): String {
+    private fun frontJson(
+        upstreamPort: Int,
+        socksPort: Int,
+        onion: Boolean,
+        udp: Boolean = false,
+        egress: dev.cluvex.zedsecure.domain.config.XrayJsonBuilder.EngineEgress? = null,
+    ): String {
         val settings = settingsProvider()
         val rulesets = dev.cluvex.zedsecure.domain.config.RoutingMigration.effectiveRulesets(settings)
         val options = settings.toBuildOptions(
@@ -344,7 +412,7 @@ object DesktopVpn {
             ruleGroups = ruleGroupsProvider(rulesets),
         ).let(::vpnModeOptions)
         return dev.cluvex.zedsecure.domain.config.XrayJsonBuilder.buildEngineFront(
-            dev.cluvex.zedsecure.domain.config.XrayJsonBuilder.EngineFront(upstreamPort, onion),
+            dev.cluvex.zedsecure.domain.config.XrayJsonBuilder.EngineFront(upstreamPort, onion, udp, egress),
             socksPort,
             options,
             settings.engineRemoteDns(),
@@ -359,6 +427,14 @@ object DesktopVpn {
         val (inner, outer) = runCatching { config.crossChainMembers(profile) }.getOrElse {
             VpnManager.onError(it.message ?: "This chain cannot be built"); return
         }
+        startChain(name, inner, outer)
+    }
+
+    private fun startChain(
+        name: String,
+        inner: dev.cluvex.zedsecure.domain.config.VpnProfile,
+        outer: dev.cluvex.zedsecure.domain.config.VpnProfile,
+    ) {
         if (inner.isTor && !dev.cluvex.zedsecure.core.tor.TorConfigBuilder.supportsUpstreamProxy(settingsProvider())) {
             val refused = dev.cluvex.zedsecure.data.config.CrossChainUnsupportedException(
                 dev.cluvex.zedsecure.data.config.CrossChainUnsupportedException.DIALER, inner.name,
@@ -392,6 +468,16 @@ object DesktopVpn {
 
     private fun startCarrier(outer: dev.cluvex.zedsecure.domain.config.VpnProfile): Int {
         carrierBypass = null
+        outer.aetherSettings()?.let { settings ->
+            val engine = dev.cluvex.zedsecure.desktop.core.DesktopAether(work, engineCgroup = engineCgroupForTun())
+            outerAether = engine
+            val port = localPort(LocalPorts.AETHER)
+            val arguments = dev.cluvex.zedsecure.domain.config.AetherCommand.build(settings, port, engine.configPath)
+            return engine.start(arguments, port, settings.readyBudgetMs).getOrElse {
+                LogBus.append("E/Aether ${it.message}")
+                -1
+            }
+        }
         outer.psiphonSettings()?.let { psiphonProfile ->
             val socks = localPort(LocalPorts.PSIPHON_SOCKS)
             val http = localPort(LocalPorts.PSIPHON_HTTP, setOf(socks))
@@ -428,6 +514,25 @@ object DesktopVpn {
     }
 
     private fun startInner(inner: dev.cluvex.zedsecure.domain.config.VpnProfile, carrierPort: Int): String? {
+        inner.aetherSettings()?.let { settings ->
+            val tcpOnly = outerPsiphon != null || outerTor != null || outerSsh != null || outerDns != null
+            if (tcpOnly && !settings.overMasque) return "WireGuard needs UDP, which this carrier cannot relay"
+            val engine = dev.cluvex.zedsecure.desktop.core.DesktopAether(work, engineCgroup = engineCgroupForTun())
+            aether = engine
+            val port = localPort(LocalPorts.AETHER, setOf(carrierPort))
+            val carrier = "socks5://127.0.0.1:$carrierPort"
+            val handshake = settings.carrierIsHandshake
+            val arguments = dev.cluvex.zedsecure.domain.config.AetherCommand.build(
+                settings,
+                port,
+                engine.configPath,
+                upstream = carrier.takeUnless { handshake },
+                handshakeVia = carrier.takeIf { handshake },
+                tcpOnlyUpstream = tcpOnly && !handshake,
+            )
+            engine.start(arguments, port, settings.readyBudgetMs).exceptionOrNull()?.let { return it.message ?: "Aether failed to start" }
+            return if (connectThrough(port, CHAIN, carrierBypass, udp = true)) null else "the core did not start"
+        }
         inner.psiphonSettings()?.let { psiphonProfile ->
             val socks = localPort(LocalPorts.PSIPHON_SOCKS, setOf(carrierPort))
             val http = localPort(LocalPorts.PSIPHON_HTTP, setOf(socks, carrierPort))
@@ -829,6 +934,7 @@ object DesktopVpn {
         ikev2?.let { ikev2 = null; it.disconnect() }
         openConnect?.let { openConnect = null; it.disconnect() }
         psiphon?.let { psiphon = null; it.stop() }
+        aether?.let { aether = null; it.stop() }
         masterDns?.let { masterDns = null; it.stop() }
         ssh?.stop(); ssh = null
         dnsTunnel?.stop(); dnsTunnel = null
@@ -836,6 +942,7 @@ object DesktopVpn {
         xray?.stop(); xray = null
         carrier?.let { carrier = null; it.stop() }
         outerPsiphon?.let { outerPsiphon = null; it.stop() }
+        outerAether?.let { outerAether = null; it.stop() }
         outerTor?.let { outerTor = null; it.stop() }
         outerSsh?.let { outerSsh = null; it.stop() }
         outerDns?.let { outerDns = null; it.stop() }
