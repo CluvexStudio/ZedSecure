@@ -35,6 +35,7 @@ class JvmAetherTools(
             }
             produced.forEach { it.copyTo(File(directory, it.name), overwrite = true) }
             renewal.deleteRecursively()
+            Unit
         }
     }
 
