@@ -85,6 +85,21 @@ object AetherKeys {
     }
 }
 
+object AetherLogLine {
+    private val header = Regex("""^\[(\S+)\s+(ERROR|WARN|INFO|DEBUG|TRACE)\s+(\S+)]\s?(.*)$""")
+
+    fun parse(line: String): Pair<Char, String> {
+        val match = header.find(line)
+        val level = when (match?.groupValues?.get(2)) {
+            "ERROR" -> 'E'
+            "WARN" -> 'W'
+            "DEBUG", "TRACE" -> 'D'
+            else -> if (line.startsWith("Error:")) 'E' else 'I'
+        }
+        return level to (match?.groupValues?.get(4) ?: line)
+    }
+}
+
 object AetherScanLines {
     private val masque = Regex("""selected MASQUE gateway (\S+)""")
     private val wireguard = Regex("""selected WireGuard endpoint (\S+)""")

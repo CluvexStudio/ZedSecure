@@ -71,7 +71,7 @@ jobs:
         if: ${{ inputs.cores == '' }}
         run: |
           mkdir -p ios/Frameworks
-          for fw in Zedcore Tor HevSocks5Tunnel Aether; do
+          for fw in Zedcore Tor HevSocks5Tunnel Aether ZedScan; do
             ditto -x -k "cores/$fw.xcframework.zip" ios/Frameworks
           done
           ls ios/Frameworks

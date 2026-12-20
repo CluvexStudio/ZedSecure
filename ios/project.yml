@@ -55,7 +55,9 @@ targets:
         embed: true
         codeSign: true
       - framework: Frameworks/Aether.xcframework
-        link: false
+        embed: true
+        codeSign: true
+      - framework: Frameworks/ZedScan.xcframework
         embed: true
         codeSign: true
       - sdk: NetworkExtension.framework

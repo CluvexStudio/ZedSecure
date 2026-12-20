@@ -78,7 +78,7 @@ case "$TARGET" in
   ios)
     dest="$ROOT/ios/Frameworks"
     mkdir -p "$dest"
-    for fw in Zedcore Tor HevSocks5Tunnel Aether; do
+    for fw in Zedcore Tor HevSocks5Tunnel Aether ZedScan; do
       rm -rf "$dest/$fw.xcframework"
       extract "$(fetch ios "$fw.xcframework.zip")" "$dest"
     done

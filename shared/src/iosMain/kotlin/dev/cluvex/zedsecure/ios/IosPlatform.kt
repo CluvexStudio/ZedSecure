@@ -65,6 +65,13 @@ object IosPlatform : Platform {
 
     override val geoipFile: String? get() = "${IosGeoAssets.dir}/${GeoAssets.GEOIP}".takeIf { IosFiles.exists(it) }
 
+    override val dnsScanner: dev.cluvex.zedsecure.scan.ScanBackend?
+        get() = IosScanBackend.takeIf { runCatching { IosApp.host.scannerAvailable() }.getOrDefault(false) }
+
+    private val aether by lazy { IosAetherTools("${IosApp.containerPath}/aether") }
+
+    override val aetherTools: dev.cluvex.zedsecure.core.AetherTools get() = aether
+
     override suspend fun pickFileBytes(): FilePick? {
         val picked = withContext(Dispatchers.Main) {
             suspendCancellableCoroutine<Pair<String, String>?> { continuation ->

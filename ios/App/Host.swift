@@ -1,6 +1,8 @@
+import Aether
 import CFNetwork
 import Foundation
 import UIKit
+import ZedScan
 import Zedcore
 import ZedShared
 
@@ -89,6 +91,77 @@ final class Host: NSObject, IosHost {
 
     func toast(message: String) {
         DispatchQueue.main.async { Toast.show(message) }
+    }
+
+    private var scanFailure = ""
+
+    func scannerAvailable() -> Bool {
+        true
+    }
+
+    func scanStart(config: String) -> Int64 {
+        var failure: UnsafeMutablePointer<CChar>?
+        let scan = zedscan_start(config, nil, nil, &failure)
+        if let failure {
+            scanFailure = String(cString: failure)
+            zedscan_string_free(failure)
+        }
+        guard let scan else { return 0 }
+        scanFailure = ""
+        return Int64(Int(bitPattern: scan))
+    }
+
+    func scanError() -> String {
+        scanFailure
+    }
+
+    func scanPoll(handle: Int64, waitMs: Int32) -> String? {
+        guard let scan = UnsafeMutableRawPointer(bitPattern: Int(handle)), let events = zedscan_poll(scan, waitMs) else { return nil }
+        defer { zedscan_string_free(events) }
+        return String(cString: events)
+    }
+
+    func scanStop(handle: Int64) {
+        guard let scan = UnsafeMutableRawPointer(bitPattern: Int(handle)) else { return }
+        zedscan_stop(scan)
+    }
+
+    func scanFree(handle: Int64) {
+        guard let scan = UnsafeMutableRawPointer(bitPattern: Int(handle)) else { return }
+        zedscan_free(scan)
+    }
+
+    func scanCountryGroups(geoip: String, codes: String) -> String? {
+        guard let groups = zedscan_country_groups(geoip, codes) else { return nil }
+        defer { zedscan_string_free(groups) }
+        return String(cString: groups)
+    }
+
+    func aetherAvailable() -> Bool {
+        true
+    }
+
+    func aetherStart(arguments: String, lines: IosTextCallback) -> String {
+        AetherLines.shared.begin(lines)
+        let reply = Host.aetherReply(aether_core_start(arguments))
+        if !reply.contains("\"job\"") { AetherLines.shared.end() }
+        return reply
+    }
+
+    func aetherPoll(job: Int64) -> String {
+        Host.aetherReply(aether_job_poll(UInt64(job)))
+    }
+
+    func aetherStop(job: Int64) {
+        _ = Host.aetherReply(aether_job_cancel(UInt64(job)))
+        _ = Host.aetherReply(aether_job_free(UInt64(job)))
+        AetherLines.shared.end()
+    }
+
+    private static func aetherReply(_ raw: UnsafeMutablePointer<CChar>?) -> String {
+        guard let raw else { return "{\"ok\":false,\"error\":\"the core gave no reply\"}" }
+        defer { aether_string_free(raw) }
+        return String(cString: raw)
     }
 
     func open(_ url: URL) {

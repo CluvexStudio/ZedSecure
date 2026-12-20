@@ -36,4 +36,26 @@ interface IosHost {
     fun otherVpnActive(): Boolean
 
     fun toast(message: String)
+
+    fun scannerAvailable(): Boolean
+
+    fun scanStart(config: String): Long
+
+    fun scanError(): String
+
+    fun scanPoll(handle: Long, waitMs: Int): String?
+
+    fun scanStop(handle: Long)
+
+    fun scanFree(handle: Long)
+
+    fun scanCountryGroups(geoip: String, codes: String): String?
+
+    fun aetherAvailable(): Boolean
+
+    fun aetherStart(arguments: String, lines: IosTextCallback): String
+
+    fun aetherPoll(job: Long): String
+
+    fun aetherStop(job: Long)
 }

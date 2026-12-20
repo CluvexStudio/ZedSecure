@@ -135,18 +135,7 @@ class AetherProcess(
     }
 
     companion object {
-        fun parse(line: String): Pair<Char, String> {
-            val match = HEADER.find(line)
-            val level = when (match?.groupValues?.get(2)) {
-                "ERROR" -> 'E'
-                "WARN" -> 'W'
-                "DEBUG", "TRACE" -> 'D'
-                else -> if (line.startsWith("Error:")) 'E' else 'I'
-            }
-            return level to (match?.groupValues?.get(4) ?: line)
-        }
-
-        private val HEADER = Regex("""^\[(\S+)\s+(ERROR|WARN|INFO|DEBUG|TRACE)\s+(\S+)]\s?(.*)$""")
+        fun parse(line: String): Pair<Char, String> = AetherLogLine.parse(line)
         private const val NO_ECH_KEY = "ECH is on but there is no ECH key to offer"
         private val GREETING = byteArrayOf(5, 1, 0)
         private const val POLL_MS = 500L
