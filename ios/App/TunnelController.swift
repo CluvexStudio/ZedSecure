@@ -8,9 +8,19 @@ final class TunnelController {
     private var statsTimer: Timer?
     private var lastStatus: NEVPNStatus = .invalid
 
-    private static var extensionIdentifier: String {
-        (Bundle.main.bundleIdentifier ?? "") + ".tunnel"
-    }
+    private static let extensionIdentifier: String = {
+        if let plugins = Bundle.main.builtInPlugInsURL,
+           let items = try? FileManager.default.contentsOfDirectory(at: plugins, includingPropertiesForKeys: nil) {
+            for item in items where item.pathExtension == "appex" {
+                guard let bundle = Bundle(url: item),
+                      let info = bundle.object(forInfoDictionaryKey: "NSExtension") as? [String: Any],
+                      info["NSExtensionPointIdentifier"] as? String == "com.apple.networkextension.packet-tunnel",
+                      let identifier = bundle.bundleIdentifier else { continue }
+                return identifier
+            }
+        }
+        return (Bundle.main.bundleIdentifier ?? "") + ".tunnel"
+    }()
 
     var isConnected: Bool { manager?.connection.status == .connected }
 
