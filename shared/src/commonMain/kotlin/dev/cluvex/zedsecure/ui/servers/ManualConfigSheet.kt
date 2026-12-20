@@ -163,7 +163,7 @@ fun ManualConfigSheet(
     var headers by remember { mutableStateOf(initial?.transport?.headers ?: "") }
     var xdriveSettings by remember { mutableStateOf(initial?.transport?.xdriveSettings ?: "") }
     var hopInterval by remember { mutableStateOf(initial?.hopInterval ?: "") }
-    var warp by remember { mutableStateOf(initial?.isWarp ?: false) }
+    val warp = false
     var allowInsecure by remember { mutableStateOf(initial?.tls?.allowInsecure ?: false) }
     var verifyCertName by remember { mutableStateOf(initial?.tls?.verifyPeerCertByName ?: "") }
     var mldsa65Verify by remember { mutableStateOf(initial?.tls?.mldsa65Verify ?: "") }
@@ -388,24 +388,8 @@ fun ManualConfigSheet(
                     InsecureSwitch(allowInsecure, { allowInsecure = it }, sni.isBlank() && pinnedCert.isBlank() && !singBoxChosen)
                 }
                 Protocol.MASQUE -> {
-                    LabeledSwitch(
-                        label = stringResource(Res.string.manual_masque_warp),
-                        checked = warp,
-                        onChange = { warp = it },
-                    )
-                    if (warp) {
-                        Text(
-                            stringResource(Res.string.manual_masque_warp_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Field(secretKey, { secretKey = it }, Res.string.manual_masque_warp_private_key)
-                        Field(peerPublicKey, { peerPublicKey = it }, Res.string.manual_masque_warp_public_key)
-                        Field(localAddress, { localAddress = it }, Res.string.manual_local_address)
-                    } else {
-                        Field(username, { username = it }, Res.string.manual_username)
-                        Field(userId, { userId = it }, Res.string.manual_password)
-                    }
+                    Field(username, { username = it }, Res.string.manual_username)
+                    Field(userId, { userId = it }, Res.string.manual_password)
                     PickerField(
                         label = stringResource(Res.string.manual_masque_http),
                         options = MASQUE_ALPNS,
