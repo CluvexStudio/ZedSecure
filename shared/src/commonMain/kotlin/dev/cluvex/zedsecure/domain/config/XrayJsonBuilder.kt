@@ -70,7 +70,6 @@ object XrayJsonBuilder {
 
     private val ALLOWED_VLESS_FLOWS = setOf("xtls-rprx-vision", "xtls-rprx-vision-udp443")
 
-    const val WARP_MASQUE_SNI = "consumer-masque.cloudflareclient.com"
 
     private val MASQUE_TYPED_KEYS = setOf("host", "path", "user", "pass", "headers", "warp")
 
@@ -172,7 +171,60 @@ object XrayJsonBuilder {
     data class EngineFront(
         val port: Int,
         val onion: Boolean = false,
+        val udp: Boolean = false,
+        val egress: EngineEgress? = null,
     )
+
+    data class EngineEgress(
+        val port: Int,
+        val user: String,
+        val pass: String,
+        val finalMask: String = "",
+        val tcpUserTimeout: Int = 0,
+    ) {
+        val upstream: String get() = "socks5h://$user:$pass@127.0.0.1:$port"
+    }
+
+    fun aetherEgress(port: Int, profile: AetherProfile): EngineEgress = EngineEgress(
+        port = port,
+        user = "a" + dev.cluvex.zedsecure.platform.secureRandomToken(11),
+        pass = dev.cluvex.zedsecure.platform.secureRandomToken(24),
+        finalMask = profile.finalMask,
+        tcpUserTimeout = profile.tcpUserTimeout.takeIf { profile.connectsOverTcp } ?: 0,
+    )
+
+    const val TAG_EGRESS_IN = "aether-egress"
+    const val TAG_EGRESS_OUT = "aether-exit"
+
+    private fun egressInbound(egress: EngineEgress) = buildJsonObject {
+        put("tag", TAG_EGRESS_IN)
+        put("listen", "127.0.0.1")
+        put("port", egress.port)
+        put("protocol", "socks")
+        putJsonObject("settings") {
+            put("auth", "password")
+            putJsonArray("accounts") {
+                addJsonObject {
+                    put("user", egress.user)
+                    put("pass", egress.pass)
+                }
+            }
+            put("udp", true)
+        }
+    }
+
+    private fun egressOutbound(egress: EngineEgress) = buildJsonObject {
+        put("tag", TAG_EGRESS_OUT)
+        put("protocol", "freedom")
+        putJsonObject("settings") { put("domainStrategy", "AsIs") }
+        val mask = runCatching { leanJson.parseToJsonElement(egress.finalMask.trim()) as? JsonObject }.getOrNull()
+        if (mask != null || egress.tcpUserTimeout > 0) {
+            putJsonObject("streamSettings") {
+                mask?.let { put("finalmask", it) }
+                if (egress.tcpUserTimeout > 0) putJsonObject("sockopt") { put("tcpUserTimeout", egress.tcpUserTimeout) }
+            }
+        }
+    }
 
     fun buildEngineFront(
         front: EngineFront,
@@ -566,6 +618,7 @@ object XrayJsonBuilder {
             if (!forSpeedtest) {
                 putJsonArray("inbounds") {
                     add(socksInbound(socksPort, options))
+                    options.engineFront?.egress?.let { add(egressInbound(it)) }
                     if (options.appendHttpProxy) add(httpInbound(socksPort + 1, options))
 
                     lanInbounds(options).forEach { add(it) }
@@ -594,6 +647,7 @@ object XrayJsonBuilder {
                 }
 
                 options.dialerSocksPort?.let { add(chainOutOutbound(it)) }
+                options.engineFront?.egress?.let { add(egressOutbound(it)) }
             }
             val geo = options.geoAssetsAvailable
 
@@ -605,6 +659,14 @@ object XrayJsonBuilder {
                 put("domainStrategy", options.domainStrategy)
                 putJsonArray("rules") {
                     if (forSpeedtest) return@putJsonArray
+
+                    if (options.engineFront?.egress != null) {
+                        addJsonObject {
+                            put("type", "field")
+                            putJsonArray("inboundTag") { add(TAG_EGRESS_IN) }
+                            put("outboundTag", TAG_EGRESS_OUT)
+                        }
+                    }
 
                     if (options.tunTraffic && !options.carrier) tunNoiseRules(TAG_SOCKS_IN).forEach { add(it) }
 
@@ -685,7 +747,7 @@ object XrayJsonBuilder {
                         }
                     }
 
-                    if (options.engineFront != null) {
+                    if (options.engineFront != null && !options.engineFront.udp) {
                         addJsonObject {
                             put("type", "field")
                             put("network", "udp")
@@ -856,7 +918,7 @@ object XrayJsonBuilder {
         val hostHeader = s.transport.host?.split(",")?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
         val sni = s.tls.sni?.trim()?.takeIf { it.isNotEmpty() }
         val nameIsExplicit = when {
-            s.protocol == Protocol.HYSTERIA || s.protocol == Protocol.MASQUE -> sni != null || s.isWarp
+            s.protocol == Protocol.HYSTERIA || s.protocol == Protocol.MASQUE -> sni != null
             s.protocol.isWireguardFamily -> true
             else -> when (s.tls.security.lowercase()) {
                 "tls" -> sni != null || hostHeader != null
@@ -1707,7 +1769,7 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
         val alpn = s.tls.alpn?.split(",")?.map(String::trim)?.filter(String::isNotEmpty)
             ?.firstOrNull { it == "h3" || it == "h2" } ?: "h3"
         val sni = s.tls.sni?.takeIf { it.isNotBlank() }
-            ?: if (s.isWarp) WARP_MASQUE_SNI else s.transport.host?.takeIf { it.isNotBlank() }
+            ?: s.transport.host?.takeIf { it.isNotBlank() }
         put("tlsSettings", tlsSettingsOf(s, sni, options, alpnOverride = listOf(alpn), fingerprint = alpn == "h2"))
         putJsonObject("masqueSettings") {
             (runCatching { Json.parseToJsonElement(s.transport.xhttpExtra.orEmpty()) }.getOrNull() as? JsonObject)
@@ -1715,16 +1777,8 @@ private fun statsPolicy(slowUpstream: Boolean = false) = buildJsonObject {
             s.transport.host?.takeIf { it.isNotBlank() }?.let { put("host", it) }
             s.transport.path?.takeIf { it.isNotBlank() }?.let { put("path", it) }
             masqueHeaders(s.transport.headers)?.let { put("headers", it) }
-            if (s.isWarp) {
-                putJsonObject("warp") {
-                    put("privateKey", s.secretKey.trim())
-                    if (s.peerPublicKey.isNotBlank()) put("publicKey", s.peerPublicKey.trim())
-                    putJsonArray("address") { s.localAddresses.forEach { add(it.trim()) } }
-                }
-            } else {
-                if (s.username.isNotBlank()) put("user", s.username)
-                if (s.userId.isNotBlank()) put("pass", s.userId)
-            }
+            if (s.username.isNotBlank()) put("user", s.username)
+            if (s.userId.isNotBlank()) put("pass", s.userId)
         }
         putSockopt(s, options, dialerProxy)
     }

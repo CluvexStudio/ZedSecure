@@ -51,7 +51,7 @@ object ConfigParser {
 
     fun isSupportedLink(link: String): Boolean {
         val scheme = link.trim().substringBefore("://", "").lowercase()
-        return Protocol.fromScheme(scheme) != null || SingBoxLinks.handles(link)
+        return Protocol.fromScheme(scheme) != null || SingBoxLinks.handles(link) || AetherLink.handles(link)
     }
 
     private fun parseVless(link: String): ServerConfig {

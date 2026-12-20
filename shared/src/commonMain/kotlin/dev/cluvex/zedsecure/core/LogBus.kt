@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-enum class LogSource { Xray, SingBox, Tor, Psiphon, DnsTunnel, MasterDns, Ssh, OpenConnect, Ikev2, SniSpoof, Tun, App }
+enum class LogSource { Xray, SingBox, Tor, Psiphon, DnsTunnel, MasterDns, Ssh, OpenConnect, Ikev2, SniSpoof, Aether, Tun, App }
 
 data class LogEntry(val time: Long, val source: LogSource, val level: Char, val text: String)
 
@@ -45,6 +45,7 @@ object LogBus {
         "OpenConnect" -> LogSource.OpenConnect
         "Ikev2Controller", "Ikev2EventReceiver", "IKEv2" -> LogSource.Ikev2
         "SniSpoof" -> LogSource.SniSpoof
+        "Aether", "AetherController", "aether" -> LogSource.Aether
         "HevTunCore", "ZepTunCore", "tun" -> LogSource.Tun
         else -> LogSource.App
     }

@@ -13,6 +13,7 @@ import dev.cluvex.zedsecure.crypto.ZsxCrypto
 import dev.cluvex.zedsecure.crypto.ZsxExpiredException
 import dev.cluvex.zedsecure.crypto.ZsxMetadata
 import dev.cluvex.zedsecure.crypto.ZsxSealRequest
+import dev.cluvex.zedsecure.domain.config.Aether
 import dev.cluvex.zedsecure.domain.config.AmneziaLink
 import dev.cluvex.zedsecure.domain.config.AutoMember
 import dev.cluvex.zedsecure.domain.config.AutoSelectNoMembersException
@@ -515,6 +516,29 @@ class ConfigRepository(private val store: KeyValueStore) {
         return profile
     }
 
+    fun addAether(
+        settings: dev.cluvex.zedsecure.domain.config.AetherProfile,
+        name: String,
+        id: String? = null,
+    ): VpnProfile {
+        val existing = id?.let { profile(it) }
+        val profile = VpnProfile.fromAether(
+            settings = settings.normalized(),
+            id = existing?.id ?: newId(),
+            addedAt = existing?.addedAt ?: currentTimeMillis(),
+            name = name,
+            subscriptionId = existing?.subscriptionId.orEmpty(),
+        ).let { carryOver(existing, it) }
+        _profiles.value = if (existing != null) {
+            _profiles.value.map { if (it.id == profile.id) profile else it }
+        } else {
+            listOf(profile) + _profiles.value
+        }
+        persistProfiles()
+        if (_activeId.value == null) setActive(profile.id)
+        return profile
+    }
+
     fun addOpenConnect(
         settings: dev.cluvex.zedsecure.domain.config.OpenConnectProfile,
         name: String,
@@ -628,6 +652,37 @@ class ConfigRepository(private val store: KeyValueStore) {
         return profile
     }
 
+    sealed interface AetherShape {
+        data object Alone : AetherShape
+        data class Replaced(val profile: VpnProfile) : AetherShape
+        data class Chained(val inner: VpnProfile, val outer: VpnProfile) : AetherShape
+    }
+
+    fun aetherShape(profile: VpnProfile): AetherShape {
+        val s = profile.aetherSettings() ?: return AetherShape.Alone
+        fun psiphon(settings: dev.cluvex.zedsecure.domain.config.PsiphonProfile) =
+            VpnProfile.fromPsiphon(settings, "${profile.id}-psiphon", profile.addedAt, profile.name)
+        fun tor() = VpnProfile.fromTor("${profile.id}-tor", profile.addedAt, profile.name)
+        val shape = when {
+            s.hasCommand -> null
+            s.psiphon == Aether.ONLY -> AetherShape.Replaced(psiphon(s.psiphonProfile()))
+            s.tor == Aether.ONLY -> AetherShape.Replaced(tor())
+            s.psiphon == Aether.CHAIN -> AetherShape.Chained(psiphon(s.psiphonProfile()), profile)
+            s.psiphon == Aether.REVERSE -> AetherShape.Chained(profile, psiphon(s.psiphonProfile()))
+            s.tor == Aether.CHAIN -> AetherShape.Chained(tor(), profile)
+            s.tor == Aether.REVERSE -> AetherShape.Chained(profile, tor())
+            s.usesHandshakeVia -> AetherShape.Chained(profile, psiphon(s.handshakePsiphonProfile()))
+            else -> null
+        }
+        if (shape != null) return shape
+        val exitId = s.exitProfileId.takeIf { it.isNotBlank() } ?: return AetherShape.Alone
+        val exit = profile(exitId) ?: throw ProxyChainMemberMissingException(listOf(exitId.take(8)))
+        if (!exit.canCarryChain || exit.isAether) {
+            throw CrossChainUnsupportedException(CrossChainUnsupportedException.CARRIER, exit.name)
+        }
+        return AetherShape.Chained(profile, exit.runnable())
+    }
+
     fun crossChainMembers(profile: VpnProfile): Pair<VpnProfile, VpnProfile> {
         val (innerId, outerId) = profile.crossChainSettings()
             ?: throw IllegalStateException("not a cross-chain profile")
@@ -673,6 +728,8 @@ class ConfigRepository(private val store: KeyValueStore) {
         }
 
         if (profile.source is ProfileSource.Sealed) return SEALED_UNKNOWN
+
+        profile.aetherSettings()?.let { return if (it.overMasque) null else "WireGuard" }
 
         (profile.runnable().source as? ProfileSource.SingBox)?.let { src ->
             val server = SingBoxJson.servers(src.json).firstOrNull() ?: return null
@@ -1766,7 +1823,28 @@ class ConfigRepository(private val store: KeyValueStore) {
         val raw = store.getString(KEY_PROFILES) ?: return emptyList()
         val loaded = runCatching { json.decodeFromString<List<VpnProfile>>(raw) }.getOrElse { salvage(raw, it) }
             .filterNot { it.subscriptionId.startsWith(STAGING) }
-        return relabelCrossChains(repairOpenVpnType(loaded))
+        return relabelCrossChains(moveWarpToAether(repairOpenVpnType(loaded)))
+    }
+
+    private fun moveWarpToAether(profiles: List<VpnProfile>): List<VpnProfile> {
+        var changed = false
+        val moved = profiles.map { profile ->
+            val link = (profile.source as? ProfileSource.Link)?.link ?: return@map profile
+            val server = runCatching { ConfigParser.parse(link) }.getOrNull()?.takeIf { it.isWarp } ?: return@map profile
+            changed = true
+            VpnProfile.fromAether(
+                dev.cluvex.zedsecure.domain.config.AetherWarp.fromServer(server),
+                profile.id,
+                profile.addedAt,
+                profile.name,
+                profile.subscriptionId,
+            ).copy(isLocked = profile.isLocked, note = profile.note, bytesDown = profile.bytesDown, bytesUp = profile.bytesUp)
+        }
+        if (changed) {
+            store.putString(KEY_PROFILES, json.encodeToString(moved))
+            LogBus.append("I/Servers old WARP servers now run on the Aether core")
+        }
+        return moved
     }
 
     private fun relabelCrossChains(profiles: List<VpnProfile>): List<VpnProfile> {

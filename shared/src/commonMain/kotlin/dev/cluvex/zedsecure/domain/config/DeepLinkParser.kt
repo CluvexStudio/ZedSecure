@@ -169,6 +169,10 @@ data class DeepLinkPreview(
             if (SniSpoofLink.isSniSpoofLink(text)) {
                 return DeepLinkPreview(SniSpoofLink.parse(text)?.first?.takeIf { it.isNotBlank() }, "SNI spoof")
             }
+            if (AetherLink.handles(text)) {
+                val aether = AetherLink.parse(text)
+                return DeepLinkPreview(aether?.first?.takeIf { it.isNotBlank() }, aether?.second?.label ?: "Aether")
+            }
             if (SingBoxLinks.handles(text)) {
                 val singBox = runCatching { SingBoxLinks.parse(text) }.getOrNull()
                 val server = singBox?.let { SingBoxJson.servers(it.fragment).firstOrNull() }
@@ -200,6 +204,7 @@ data class DeepLinkPreview(
             is ProfileSource.AutoSelect -> "Auto-select"
             is ProfileSource.SingBox -> "sing-box"
             is ProfileSource.SingBoxConfig -> "sing-box config"
+            is ProfileSource.Aether -> "Aether"
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.Sealed -> "Config"
         }
     }
