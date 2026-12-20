@@ -60,6 +60,8 @@ class ZedVpnService : VpnService() {
     private var dnsTunnel: DnsTunnelController? = null
     private var masterDns: MasterDnsController? = null
     private var tor: dev.cluvex.zedsecure.core.tor.TorController? = null
+    private var aether: AetherController? = null
+    private var outerAether: AetherController? = null
     private var ssh: SshController? = null
     private var sniSpoof: SniSpoofController? = null
 
@@ -358,6 +360,7 @@ class ZedVpnService : VpnService() {
             VpnManager.KIND_SSH -> startSsh(configJson, descriptor, tunMtu, settings)
             VpnManager.KIND_SNISPOOF -> startSniSpoof(configJson, socksPort, descriptor, tunMtu)
             VpnManager.KIND_CROSS_CHAIN -> startCrossChain(configJson, descriptor, tunMtu, settings)
+            VpnManager.KIND_AETHER -> startAether(configJson, descriptor, tunMtu)
             else -> startXray(configJson, socksPort, descriptor, tunMtu)
         }
     }
@@ -715,6 +718,7 @@ class ZedVpnService : VpnService() {
             VpnManager.KIND_MASTERDNS -> startMasterDns(configJson, null, mtu, settings)
             VpnManager.KIND_TOR -> startTor(settings, null, mtu)
             VpnManager.KIND_SSH -> startSsh(configJson, null, mtu, settings)
+            VpnManager.KIND_AETHER -> startAether(configJson, null, mtu)
         }
     }
 
@@ -829,6 +833,87 @@ class ZedVpnService : VpnService() {
         autoSelectSession = false
     }
 
+    private fun aetherSettingsOf(configJson: String): dev.cluvex.zedsecure.domain.config.AetherProfile? = runCatching {
+        kotlinx.serialization.json.Json.decodeFromString(dev.cluvex.zedsecure.domain.config.AetherProfile.serializer(), configJson)
+    }.getOrNull()
+
+    private fun startAether(configJson: String, descriptor: ParcelFileDescriptor?, tunMtu: Int) {
+        val settings = aetherSettingsOf(configJson)
+        if (settings == null) {
+            VpnManager.onError(getString(R.string.config_invalid)); stopEverything(); return
+        }
+        val controller = AetherController(this)
+        aether = controller
+        val enginePort = LocalPortPicker.pick(LocalPorts.AETHER)
+        val port = freePairFor(localProxyPort)
+        val egress = XrayJsonBuilder.aetherEgress(
+            LocalPortPicker.pick(LocalPorts.AETHER_EGRESS, setOf(enginePort, port, port + 1)),
+            settings,
+        )
+        val front = runCatching { StartPlanner(this).engineFront(enginePort, udp = true, egress = egress) }
+            .onFailure { Log.e(TAG, "the routing front could not be built", it) }
+            .getOrNull()
+        if (front == null || !FrontCore.start(this, ported(front, port))) {
+            VpnManager.onError(coreStartError(FrontCore.lastError))
+            stopEverything(); return
+        }
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val arguments = dev.cluvex.zedsecure.domain.config.AetherCommand.build(
+                settings, enginePort, controller.configPath, upstream = egress.upstream,
+            )
+            if (!controller.start(arguments) || !controller.awaitReady(enginePort, settings.readyBudgetMs)) {
+                if (aether !== controller) return@launch
+                VpnManager.onError(controller.failureMessage())
+                stopEverything(); return@launch
+            }
+            if (aether !== controller) return@launch
+            if (descriptor != null) {
+                if (!bridge(descriptor, port, tunMtu, pipeline = true)) return@launch
+            } else {
+                advance(VpnNotifications.Stage.Engine)
+            }
+            VpnManager.activeSocksPort = port
+            finishConnected()
+        }
+    }
+
+    private fun startAetherEngine(
+        configJson: String,
+        upstreamPort: Int?,
+        tcpOnlyUpstream: Boolean,
+        outer: Boolean,
+        onReady: (Int) -> Unit,
+    ) {
+        val settings = aetherSettingsOf(configJson) ?: return onReady(-1)
+        if (tcpOnlyUpstream && !settings.overMasque) {
+            VpnManager.onError(getString(R.string.crosschain_udp_unsupported, "WireGuard", engineLabel(crossOuterKind)))
+            stopEverything(); return
+        }
+        val controller = AetherController(this)
+        if (outer) outerAether = controller else aether = controller
+        val enginePort = LocalPortPicker.pick(LocalPorts.AETHER, setOfNotNull(upstreamPort))
+        val carrier = upstreamPort?.let { "socks5://127.0.0.1:$it" }
+        val handshake = carrier != null && settings.carrierIsHandshake
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val arguments = dev.cluvex.zedsecure.domain.config.AetherCommand.build(
+                settings,
+                enginePort,
+                controller.configPath,
+                upstream = carrier.takeUnless { handshake },
+                handshakeVia = carrier.takeIf { handshake },
+                tcpOnlyUpstream = tcpOnlyUpstream && !handshake,
+            )
+            val ok = controller.start(arguments) && controller.awaitReady(enginePort, settings.readyBudgetMs)
+            if ((if (outer) outerAether else aether) !== controller) return@launch
+            if (ok) {
+                onReady(enginePort)
+            } else {
+                VpnManager.onError(controller.failureMessage())
+                stopEverything()
+            }
+        }
+    }
+
     private fun startPsiphon(configJson: String, descriptor: ParcelFileDescriptor?, tunMtu: Int) {
         val socksPort = java.util.concurrent.atomic.AtomicInteger(0)
         val bridged = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -853,12 +938,13 @@ class ZedVpnService : VpnService() {
         tunMtu: Int,
         onion: Boolean = false,
         unreachable: Int? = null,
+        udp: Boolean = false,
     ) {
         if (enginePort <= 0) {
             VpnManager.onError(getString(R.string.crosschain_inner_failed))
             stopEverything(); return
         }
-        val front = runCatching { StartPlanner(this).engineFront(enginePort, onion) }
+        val front = runCatching { StartPlanner(this).engineFront(enginePort, onion, udp) }
             .onFailure { Log.e(TAG, "the routing front could not be built", it) }
             .getOrNull()
         val port = freePairFor(localProxyPort)
@@ -982,6 +1068,7 @@ class ZedVpnService : VpnService() {
             VpnManager.KIND_SINGBOX -> "sing-box"
             VpnManager.KIND_IKEV2 -> "IKEv2"
             VpnManager.KIND_SNISPOOF -> "Xray · SNI"
+            VpnManager.KIND_AETHER -> "Aether"
 
             VpnManager.KIND_CROSS_CHAIN ->
                 "${engineLabel(crossInnerKind)} → ${engineLabel(crossOuterKind)}"
@@ -996,6 +1083,7 @@ class ZedVpnService : VpnService() {
         VpnManager.KIND_MASTERDNS -> "MasterDNS"
         VpnManager.KIND_TOR -> "Tor"
         VpnManager.KIND_SSH -> "SSH"
+        VpnManager.KIND_AETHER -> "Aether"
         else -> "Xray"
     }
 
@@ -1240,6 +1328,7 @@ class ZedVpnService : VpnService() {
                     VpnManager.KIND_SSH -> ssh?.isRunning == true
                     VpnManager.KIND_OPENCONNECT -> openConnect?.isRunning == true
                     VpnManager.KIND_SINGBOX -> singBox?.isRunning == true
+                    VpnManager.KIND_AETHER -> aether?.isRunning == true
 
                     VpnManager.KIND_CROSS_CHAIN ->
                         engineAlive(crossInnerKind, outer = false) && engineAlive(crossOuterKind, outer = true)
@@ -1532,6 +1621,8 @@ class ZedVpnService : VpnService() {
         dnsTunnel?.stop(); dnsTunnel = null
         masterDns?.stop(); masterDns = null
         tor?.stop(); tor = null
+        aether?.stop(); aether = null
+        outerAether?.stop(); outerAether = null
         ssh?.stop(); ssh = null
         sniSpoof?.stop(); sniSpoof = null
         openConnect?.stop(); openConnect = null
@@ -1906,6 +1997,7 @@ class ZedVpnService : VpnService() {
         VpnManager.KIND_MASTERDNS -> masterDns?.isRunning == true
         VpnManager.KIND_TOR -> (if (outer) outerTor else tor)?.isRunning == true
         VpnManager.KIND_SSH -> (if (outer) outerSsh else ssh)?.isRunning == true
+        VpnManager.KIND_AETHER -> (if (outer) outerAether else aether)?.isRunning == true
         else -> if (outer && carrierOnFront) FrontCore.isRunning else XrayController.isRunning
     }
 
@@ -2001,6 +2093,7 @@ class ZedVpnService : VpnService() {
                     }
                 }
             }
+            VpnManager.KIND_AETHER -> startAetherEngine(config, upstreamPort = null, tcpOnlyUpstream = false, outer = true, onReady = onReady)
             VpnManager.KIND_DNS_TUNNEL -> {
                 val p = runCatching {
                     kotlinx.serialization.json.Json.decodeFromString(
@@ -2045,6 +2138,12 @@ class ZedVpnService : VpnService() {
         settings: AppSettings,
     ) {
         when (innerKind) {
+            VpnManager.KIND_AETHER -> startAetherEngine(
+                config,
+                upstreamPort = carrierPort,
+                tcpOnlyUpstream = crossOuterKind == VpnManager.KIND_TOR || crossOuterKind == VpnManager.KIND_PSIPHON,
+                outer = false,
+            ) { port -> bridgeEngine(descriptor, port, tunMtu, udp = true) }
             VpnManager.KIND_DNS_TUNNEL -> {
                 val p = runCatching {
                     kotlinx.serialization.json.Json.decodeFromString(
@@ -2166,6 +2265,7 @@ class ZedVpnService : VpnService() {
 
         private val ENGINE_INNERS = setOf(
             VpnManager.KIND_DNS_TUNNEL, VpnManager.KIND_SSH, VpnManager.KIND_TOR, VpnManager.KIND_PSIPHON,
+            VpnManager.KIND_AETHER,
         )
 
         private const val ZEPTUN_PROOF_MS = 6_000L

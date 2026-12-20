@@ -680,4 +680,9 @@
     <string name="widget_upload">آپلود</string>
     <string name="widget_toggle_label">کلید ZedSecure</string>
     <string name="widget_toggle_description">با یک لمس وصل یا قطع کنید.</string>
+    <string name="aether_missing">هستهٔ Aether برای این دستگاه موجود نیست</string>
+    <string name="aether_stopped">هستهٔ Aether متوقف شد</string>
+    <string name="aether_no_ech_key">Aether متوقف شد: ECH روشن است ولی کلید ECH قابل استفاده‌ای پیدا نشد. بدون آن نام سرور بدون رمزنگاری فرستاده می‌شد.</string>
+    <string name="aether_timeout">Aether در زمان مقرر گیت‌وی سالمی برای WARP پیدا نکرد. حالت اسکن، نسخهٔ IP یا اندپوینت دیگری را امتحان کنید.</string>
+    <string name="aether_failed_reason">Aether: %1$s</string>
 </resources>

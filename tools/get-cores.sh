@@ -42,6 +42,10 @@ fetch_geo() {
   printf '%s\n' "$dir/$asset"
 }
 
+pinned() {
+  awk -v n="$1" '$1 == n { found = 1 } END { exit !found }' "$ROOT/tools/cores.txt"
+}
+
 extract() {
   if command -v unzip >/dev/null 2>&1; then
     unzip -q -o "$1" -d "$2"
@@ -74,7 +78,7 @@ case "$TARGET" in
   ios)
     dest="$ROOT/ios/Frameworks"
     mkdir -p "$dest"
-    for fw in Zedcore Tor HevSocks5Tunnel; do
+    for fw in Zedcore Tor HevSocks5Tunnel Aether; do
       rm -rf "$dest/$fw.xcframework"
       extract "$(fetch ios "$fw.xcframework.zip")" "$dest"
     done
@@ -88,6 +92,9 @@ case "$TARGET" in
       for core in tor snispoof hev zedscan openconnect; do
         extract "$(fetch "$core" "$core-android-$abi.zip")" "$jni/$abi"
       done
+      if pinned aether; then
+        extract "$(fetch aether "aether-android-$abi.zip")" "$jni/$abi"
+      fi
     done
     unpack "$(fetch zeptun zeptun-android-jniLibs.zip)" "$CACHE/zeptun-android"
     cp -r "$CACHE/zeptun-android/jniLibs/." "$jni/"
@@ -111,6 +118,10 @@ case "$TARGET" in
     cp "$(fetch psiphon "psiphon-linux$a")" "$bin/psiphon"
     tor_tree "$(fetch tor "tor-linux$a.zip")" "$bin/tor"
     chmod +x "$bin/xray" "$bin/hev-socks5-tunnel" "$bin/zeddns" "$bin/masterdns" "$bin/psiphon"
+    if pinned aether; then
+      cp "$(fetch aether "aether-linux$a")" "$bin/aether"
+      chmod +x "$bin/aether"
+    fi
     ;;
   windows|windows-x86_64|windows-arm64)
     bin="$ROOT/desktop/src/main/resources/bin/windows"
@@ -135,6 +146,9 @@ case "$TARGET" in
     cp "$(fetch psiphon "psiphon-windows$a.exe")" "$bin/psiphon.exe"
     unpack "$(fetch openconnect openconnect-windows.zip)" "$bin/openconnect"
     tor_tree "$(fetch tor tor-windows.zip)" "$bin/tor"
+    if pinned aether; then
+      cp "$(fetch aether "aether-windows$a.exe")" "$bin/aether.exe"
+    fi
     ;;
   macos-arm64|macos-x86_64)
     arch=${TARGET#macos-}
@@ -149,6 +163,10 @@ case "$TARGET" in
     cp "$(fetch zedscan "libzedscan-macos-$arch.dylib")" "$bin/libzedscan.dylib"
     tor_tree "$(fetch tor "tor-macos-$arch.zip")" "$bin/tor"
     chmod +x "$bin/xray" "$bin/zeptun" "$bin/zeddns" "$bin/masterdns" "$bin/psiphon" "$bin/hev-socks5-tunnel"
+    if pinned aether; then
+      cp "$(fetch aether "aether-macos-$arch")" "$bin/aether"
+      chmod +x "$bin/aether"
+    fi
     ;;
   *)
     echo "unknown target $TARGET" >&2

@@ -168,4 +168,9 @@
     <string name="widget_upload">上传</string>
     <string name="widget_toggle_label">ZedSecure 开关</string>
     <string name="widget_toggle_description">轻点一下即可连接或断开。</string>
+    <string name="aether_missing">此设备没有可用的 Aether 核心</string>
+    <string name="aether_stopped">Aether 核心已停止运行</string>
+    <string name="aether_no_ech_key">Aether 已停止：ECH 已开启，但没有找到可用的 ECH 密钥。没有它，服务器名称会以明文发送。</string>
+    <string name="aether_timeout">Aether 未能及时找到可用的 WARP 网关。请尝试其他扫描模式、IP 版本或端点。</string>
+    <string name="aether_failed_reason">Aether：%1$s</string>
 </resources>

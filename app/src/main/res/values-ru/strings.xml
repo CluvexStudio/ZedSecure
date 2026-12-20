@@ -168,4 +168,9 @@
     <string name="widget_upload">Отдача</string>
     <string name="widget_toggle_label">Переключатель ZedSecure</string>
     <string name="widget_toggle_description">Подключение и отключение одним касанием.</string>
+    <string name="aether_missing">Ядро Aether недоступно на этом устройстве</string>
+    <string name="aether_stopped">Ядро Aether остановилось</string>
+    <string name="aether_no_ech_key">Aether остановлен: ECH включён, но пригодный ключ ECH не найден. Без него имя сервера ушло бы открытым текстом.</string>
+    <string name="aether_timeout">Aether не нашёл рабочий шлюз WARP вовремя. Попробуйте другой режим сканирования, версию IP или адрес.</string>
+    <string name="aether_failed_reason">Aether: %1$s</string>
 </resources>

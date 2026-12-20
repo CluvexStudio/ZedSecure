@@ -4,6 +4,7 @@ import android.content.Context
 import dev.cluvex.zedsecure.R
 import dev.cluvex.zedsecure.ZedSecureApp
 import dev.cluvex.zedsecure.data.assets.GeoAssetsRepository
+import dev.cluvex.zedsecure.data.config.ConfigRepository
 import dev.cluvex.zedsecure.data.assets.GeoCodeReader
 import dev.cluvex.zedsecure.domain.config.Ikev2Profile
 import dev.cluvex.zedsecure.domain.config.LocalPorts
@@ -56,12 +57,25 @@ class StartPlanner(context: Context) {
     fun plan(chosen: VpnProfile?, allowProxyOnly: Boolean = true): Plan {
         AutoSelect.clearPrepared()
         if (chosen == null) return Plan.Failure(appContext.getString(R.string.select_config_first))
-        val profile = chosen.unsealed()
-        profile.ikev2Settings()?.let { return Plan.Ikev2(profile.name, it) }
-        val kind = engineKindOf(profile)
+        val opened = chosen.unsealed()
+        opened.ikev2Settings()?.let { return Plan.Ikev2(opened.name, it) }
+        val shape = try {
+            configRepository.aetherShape(opened)
+        } catch (e: Exception) {
+            return Plan.Failure(messageFor(e))
+        }
+        val profile = (shape as? ConfigRepository.AetherShape.Replaced)?.profile ?: opened
+        val aetherChain = shape as? ConfigRepository.AetherShape.Chained
+        if (profile.isAether && !AetherController.isSupported(appContext)) {
+            return Plan.Failure(appContext.getString(R.string.aether_missing))
+        }
+        val kind = if (aetherChain != null) VpnManager.KIND_CROSS_CHAIN else engineKindOf(profile)
         val configJson = try {
-            if (kind == VpnManager.KIND_CROSS_CHAIN) buildCrossChainWrapper(profile)
-            else engineConfigOf(profile, resolveServers = kind == VpnManager.KIND_XRAY)
+            when {
+                aetherChain != null -> buildCrossChainWrapper(aetherChain.inner, aetherChain.outer)
+                kind == VpnManager.KIND_CROSS_CHAIN -> buildCrossChainWrapper(profile)
+                else -> engineConfigOf(profile, resolveServers = kind == VpnManager.KIND_XRAY)
+            }
         } catch (e: Exception) {
             return Plan.Failure(messageFor(e))
         }
@@ -132,6 +146,7 @@ class StartPlanner(context: Context) {
         profile.sshSettings() != null -> VpnManager.KIND_SSH
         profile.sniSpoofSettings() != null -> VpnManager.KIND_SNISPOOF
         profile.isSingBoxConfig -> VpnManager.KIND_SINGBOX
+        profile.isAether -> VpnManager.KIND_AETHER
         else -> VpnManager.KIND_XRAY
     }
 
@@ -154,6 +169,11 @@ class StartPlanner(context: Context) {
             }.toString()
         }
         if (profile.isTor) return "tor"
+        profile.aetherSettings()?.let {
+            return kotlinx.serialization.json.Json.encodeToString(
+                dev.cluvex.zedsecure.domain.config.AetherProfile.serializer(), it,
+            )
+        }
         (profile.source as? dev.cluvex.zedsecure.domain.config.ProfileSource.SingBoxConfig)?.let { src ->
 
             val s = settingsRepository.settings.value
@@ -240,6 +260,10 @@ class StartPlanner(context: Context) {
 
     private fun buildCrossChainWrapper(profile: VpnProfile): String {
         val (inner, outer) = configRepository.crossChainMembers(profile)
+        return buildCrossChainWrapper(inner, outer)
+    }
+
+    private fun buildCrossChainWrapper(inner: VpnProfile, outer: VpnProfile): String {
 
         if (inner.isTor &&
             !dev.cluvex.zedsecure.core.tor.TorConfigBuilder.supportsUpstreamProxy(
@@ -259,10 +283,15 @@ class StartPlanner(context: Context) {
         }.toString()
     }
 
-    fun engineFront(enginePort: Int, onion: Boolean = false): String {
+    fun engineFront(
+        enginePort: Int,
+        onion: Boolean = false,
+        udp: Boolean = false,
+        egress: XrayJsonBuilder.EngineEgress? = null,
+    ): String {
         val settings = settingsRepository.settings.value
         return XrayJsonBuilder.buildEngineFront(
-            XrayJsonBuilder.EngineFront(enginePort, onion),
+            XrayJsonBuilder.EngineFront(enginePort, onion, udp, egress),
             LocalProxy.SOCKS_PORT,
             settings.buildOptions(GeoAssetsRepository(appContext).allPresent()),
             settings.engineRemoteDns(),
@@ -355,6 +384,7 @@ class StartPlanner(context: Context) {
             VpnManager.KIND_MASTERDNS,
             VpnManager.KIND_TOR,
             VpnManager.KIND_SSH,
+            VpnManager.KIND_AETHER,
         )
     }
 }

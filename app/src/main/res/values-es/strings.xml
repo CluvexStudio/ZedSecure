@@ -650,4 +650,9 @@
     <string name="widget_upload">Subida</string>
     <string name="widget_toggle_label">Interruptor de ZedSecure</string>
     <string name="widget_toggle_description">Conecta o desconecta con un toque.</string>
+    <string name="aether_missing">El núcleo Aether no está disponible para este dispositivo</string>
+    <string name="aether_stopped">El núcleo Aether se detuvo</string>
+    <string name="aether_no_ech_key">Aether se detuvo: ECH está activado, pero no se encontró una clave ECH utilizable. Sin ella, el nombre del servidor se habría enviado sin cifrar.</string>
+    <string name="aether_timeout">Aether no encontró a tiempo una pasarela WARP que funcione. Prueba otro modo de escaneo, versión de IP o punto de conexión.</string>
+    <string name="aether_failed_reason">Aether: %1$s</string>
 </resources>
