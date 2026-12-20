@@ -6,16 +6,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -58,6 +62,7 @@ import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.ui.components.PickerField
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -78,31 +83,103 @@ fun AetherSheet(
     var name by remember { mutableStateOf(initialName) }
     var p by remember { mutableStateOf(initial ?: AetherProfile()) }
     var otherOpen by remember { mutableStateOf(initial?.let { it.dns.isNotBlank() || it.exitLoc.isNotBlank() || it.command.isNotBlank() } ?: false) }
+    var apiOpen by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<AetherProblem?>(null) }
     val log = remember { mutableStateListOf<String>() }
     var job by remember { mutableStateOf<Job?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    var registering by remember { mutableStateOf(false) }
     var keysRevision by remember { mutableStateOf(0) }
     var apiAddress by remember { mutableStateOf("") }
     var apiSni by remember { mutableStateOf("") }
     var apiHost by remember { mutableStateOf("") }
-    var keyKind by remember { mutableStateOf(AetherKeys.kindOf(p.protocol)) }
-    val busy = job?.isActive == true
+    val busy = scanning || registering
+    val ready = tools?.supported == true
 
     fun note(line: String) {
         log.add(line)
-        while (log.size > 300) log.removeAt(0)
+        while (log.size > 400) log.removeAt(0)
     }
 
     val exits = remember(profiles) {
         profiles.filter { it.canCarryChain && !it.isAether && !it.isCrossChain && !it.isAutoSelect }
     }
-    val scanFound = stringResource(Res.string.aether_scan_found, "%s")
-    val scanHops = stringResource(Res.string.aether_scan_found_hops, "%1", "%2")
+    val scanFound = stringResource(Res.string.aether_scan_found, "\u0001")
+    val scanHops = stringResource(Res.string.aether_scan_found_hops, "\u0001", "\u0002")
     val scanNone = stringResource(Res.string.aether_scan_none)
+    val scanStarted = stringResource(Res.string.aether_scanning)
+    val scanStopped = stringResource(Res.string.aether_scan_cancelled)
+    val keysStarted = stringResource(Res.string.aether_keys_busy)
     val keysDone = stringResource(Res.string.aether_keys_done)
-    val keysFailed = stringResource(Res.string.aether_keys_failed, "%s")
+    val keysFailed = stringResource(Res.string.aether_keys_failed, "\u0001")
+    val keysStopped = stringResource(Res.string.aether_keys_cancelled)
     val disconnectFirst = stringResource(Res.string.aether_disconnect_first)
-    val unavailable = stringResource(Res.string.aether_unavailable)
+
+    fun scan() {
+        val target = tools ?: return
+        if (busy) return
+        if (sessionUsesAether) { platform.toast(disconnectFirst); return }
+        val profile = p
+        log.clear()
+        note(scanStarted)
+        scanning = true
+        job = scope.launch {
+            try {
+                target.scan(profile) { line -> scope.launch { note(line) } }
+                    .onSuccess { found ->
+                        p = found.applyTo(p)
+                        val text = if (profile.twoHops && found.inner.isNotEmpty()) {
+                            scanHops.replace("\u0001", found.endpoint).replace("\u0002", found.inner)
+                        } else {
+                            scanFound.replace("\u0001", found.endpoint)
+                        }
+                        note(text)
+                        platform.toast(text)
+                    }
+                    .onFailure { error ->
+                        if (error is CancellationException) throw error
+                        note(scanNone)
+                        platform.toast(scanNone)
+                    }
+            } finally {
+                scanning = false
+                keysRevision++
+            }
+        }
+    }
+
+    fun register() {
+        val target = tools ?: return
+        if (busy) return
+        if (sessionUsesAether) { platform.toast(disconnectFirst); return }
+        val profile = p
+        val api = AetherApi(apiAddress, apiSni, apiHost)
+        log.clear()
+        note(keysStarted)
+        registering = true
+        job = scope.launch {
+            try {
+                target.register(profile, api) { line -> scope.launch { note(line) } }
+                    .onSuccess { note(keysDone); platform.toast(keysDone) }
+                    .onFailure { error ->
+                        if (error is CancellationException) throw error
+                        val text = keysFailed.replace("\u0001", error.message.orEmpty())
+                        note(text)
+                        platform.toast(text)
+                    }
+            } finally {
+                registering = false
+                keysRevision++
+            }
+        }
+    }
+
+    fun stop(text: String) {
+        val running = job ?: return
+        if (!running.isActive) return
+        running.cancel()
+        note(text)
+    }
 
     ModalBottomSheet(
         onDismissRequest = { job?.cancel(); onDismiss() },
@@ -131,7 +208,7 @@ fun AetherSheet(
                     label = stringResource(Res.string.aether_protocol),
                     options = Aether.PROTOCOLS.map { it to Aether.protocolLabel(it) },
                     selected = p.protocol,
-                    onSelect = { p = p.copy(protocol = it); keyKind = AetherKeys.kindOf(it) },
+                    onSelect = { if (!busy) p = p.copy(protocol = it) },
                 )
                 if (p.overMasque) {
                     PickerField(
@@ -146,16 +223,6 @@ fun AetherSheet(
                     options = Aether.SCAN_MODES.map { it to scanLabel(it) },
                     selected = p.scanMode,
                     onSelect = { p = p.copy(scanMode = it) },
-                )
-                PickerField(
-                    label = stringResource(Res.string.aether_ip),
-                    options = listOf(
-                        Aether.IP_V4 to "IPv4",
-                        Aether.IP_V6 to "IPv6",
-                        Aether.IP_BOTH to stringResource(Res.string.aether_ip_both),
-                    ),
-                    selected = p.ipVersion,
-                    onSelect = { p = p.copy(ipVersion = it) },
                 )
 
                 Label(Res.string.aether_section_censorship)
@@ -177,6 +244,16 @@ fun AetherSheet(
                             p = p.copy(echDomain = it)
                         }
                     }
+                }
+                if (!p.onHttp2) {
+                    PickerField(
+                        label = stringResource(Res.string.aether_obfuscation),
+                        options = Aether.OBFUSCATIONS.map { it to obfuscationLabel(it) },
+                        selected = p.obfuscation,
+                        onSelect = { p = p.copy(obfuscation = it) },
+                    )
+                }
+                if (p.overMasque) {
                     PickerField(
                         label = stringResource(Res.string.aether_fingerprint),
                         options = AetherFingerprint.entries.map { it.id to fingerprintLabel(it) },
@@ -193,14 +270,6 @@ fun AetherSheet(
                         Hint(Res.string.aether_opener_hint)
                     }
                 }
-                if (!p.onHttp2) {
-                    PickerField(
-                        label = stringResource(Res.string.aether_obfuscation),
-                        options = Aether.OBFUSCATIONS.map { it to obfuscationLabel(it) },
-                        selected = p.obfuscation,
-                        onSelect = { p = p.copy(obfuscation = it) },
-                    )
-                }
                 if (p.takesHandshakeVia) {
                     SwitchRow(Res.string.aether_handshake, p.handshakeRegion != null) { on ->
                         p = p.copy(handshakeVia = if (on) "DE" else "")
@@ -210,46 +279,6 @@ fun AetherSheet(
                         Hint(Res.string.aether_handshake_hint)
                     }
                 }
-
-                Label(Res.string.aether_section_endpoint)
-                if (p.twoHops) {
-                    Field(p.outer, Res.string.aether_outer, Res.string.aether_hop_hint) { p = p.copy(outer = it) }
-                    Field(p.inner, Res.string.aether_inner, Res.string.aether_hop_hint) { p = p.copy(inner = it) }
-                    if (p.protocol == Aether.PROTOCOL_WG_OVER_MASQUE) {
-                        PresetField(
-                            p.nat64,
-                            Res.string.aether_nat64,
-                            Aether.NAT64_PRESETS.map { it to it.ifEmpty { "auto" } },
-                            "auto",
-                        ) { p = p.copy(nat64 = it) }
-                        Hint(Res.string.aether_nat64_hint)
-                    }
-                } else {
-                    Field(p.endpoint, Res.string.aether_endpoint, Res.string.aether_endpoint_hint) { p = p.copy(endpoint = it) }
-                }
-                OutlinedButton(
-                    enabled = !busy && tools?.supported == true,
-                    onClick = {
-                        if (sessionUsesAether) { platform.toast(disconnectFirst); return@OutlinedButton }
-                        val target = tools ?: return@OutlinedButton
-                        log.clear()
-                        job = scope.launch {
-                            target.scan(p) { note(it) }
-                                .onSuccess { found ->
-                                    p = when {
-                                        found.outer.isNotEmpty() -> p.copy(outer = found.outer, inner = found.inner)
-                                        else -> p.copy(endpoint = found.endpoint)
-                                    }.let { if (found.sni.isNotEmpty()) it.copy(masqueSni = Aether.withSniFirst(it.masqueSni, found.sni)) else it }
-                                    val text = if (found.outer.isNotEmpty()) scanHops.replace("%1", found.outer).replace("%2", found.inner)
-                                    else scanFound.replace("%s", found.endpoint)
-                                    note(text)
-                                    platform.toast(text)
-                                }
-                                .onFailure { note(scanNone); platform.toast(scanNone) }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(if (busy) Res.string.aether_scanning else Res.string.aether_scan)) }
             }
 
             Label(Res.string.aether_section_exit)
@@ -307,56 +336,78 @@ fun AetherSheet(
             }
 
             if (p.warpUsed) {
-                Label(Res.string.aether_keys)
-                val identities = remember(keysRevision, tools) { tools?.identities().orEmpty() }
-                val wanted = AetherKeys.filesOf(p.protocol)
-                val shown = identities.filter { it.file in wanted }
-                if (shown.isEmpty()) {
-                    Hint(Res.string.aether_keys_none)
+                Label(Res.string.aether_section_endpoint)
+                if (p.twoHops) {
+                    Field(p.outer, Res.string.aether_outer, Res.string.aether_hop_hint) { p = p.copy(outer = it) }
+                    Field(p.inner, Res.string.aether_inner, Res.string.aether_hop_hint) { p = p.copy(inner = it) }
+                    if (p.protocol == Aether.PROTOCOL_WG_OVER_MASQUE) {
+                        PresetField(
+                            p.nat64,
+                            Res.string.aether_nat64,
+                            Aether.NAT64_PRESETS.map { it to it.ifEmpty { "auto" } },
+                            "auto",
+                        ) { p = p.copy(nat64 = it) }
+                        Hint(Res.string.aether_nat64_hint)
+                    }
                 } else {
-                    shown.forEach { id ->
+                    Field(p.endpoint, Res.string.aether_endpoint, Res.string.aether_endpoint_hint) { p = p.copy(endpoint = it) }
+                }
+                PickerField(
+                    label = stringResource(Res.string.aether_ip),
+                    options = listOf(
+                        Aether.IP_V4 to "IPv4",
+                        Aether.IP_V6 to "IPv6",
+                        Aether.IP_BOTH to stringResource(Res.string.aether_ip_both),
+                    ),
+                    selected = p.ipVersion,
+                    onSelect = { p = p.copy(ipVersion = it) },
+                )
+                ActionRow(
+                    text = stringResource(if (scanning) Res.string.aether_scanning else Res.string.aether_scan),
+                    running = scanning,
+                    enabled = ready && !busy,
+                    onClick = ::scan,
+                    onStop = { stop(scanStopped) },
+                )
+
+                Label(Res.string.aether_keys)
+                Hint(Res.string.aether_keys_of, Aether.protocolLabel(p.protocol))
+                val identities = remember(keysRevision, tools) { tools?.identities().orEmpty() }
+                AetherKeys.filesOf(p.protocol).forEach { file ->
+                    val id = identities.firstOrNull { it.file == file }
+                    Column {
+                        Text(stringResource(keyLabel(p.protocol, file)), style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            stringResource(Res.string.aether_keys_device, id.deviceId.take(8) + "…") +
-                                listOf(id.ipv4, id.ipv6).filter { it.isNotBlank() }.joinToString(prefix = " · ", separator = " · "),
+                            if (id == null) {
+                                stringResource(Res.string.aether_key_none)
+                            } else {
+                                stringResource(Res.string.aether_keys_device, id.deviceId.take(8) + "…") +
+                                    listOf(id.ipv4, id.ipv6).filter { it.isNotBlank() }.joinToString(prefix = " · ", separator = " · ")
+                            },
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                PickerField(
-                    label = stringResource(Res.string.aether_keys_kind),
-                    options = AetherKeys.KINDS.map { it to keyKindLabel(it) },
-                    selected = keyKind,
-                    onSelect = { keyKind = it },
+                ActionRow(
+                    text = stringResource(if (registering) Res.string.aether_keys_busy else Res.string.aether_keys_get),
+                    running = registering,
+                    enabled = ready && !busy,
+                    onClick = ::register,
+                    onStop = { stop(keysStopped) },
                 )
-                PresetField(
-                    apiAddress,
-                    Res.string.aether_api_address,
-                    AetherKeys.API_ADDRESSES.map { it to it.ifEmpty { stringResource(Res.string.aether_default) } },
-                    "",
-                ) { apiAddress = it }
-                Field(apiSni, Res.string.aether_api_sni) { apiSni = it }
-                Field(apiHost, Res.string.aether_api_host) { apiHost = it }
-                OutlinedButton(
-                    enabled = !busy && tools?.supported == true,
-                    onClick = {
-                        if (sessionUsesAether) { platform.toast(disconnectFirst); return@OutlinedButton }
-                        val target = tools ?: return@OutlinedButton
-                        log.clear()
-                        job = scope.launch {
-                            target.register(keyKind, AetherApi(apiAddress, apiSni, apiHost)) { note(it) }
-                                .onSuccess { note(keysDone); platform.toast(keysDone) }
-                                .onFailure { e ->
-                                    val text = keysFailed.replace("%s", e.message.orEmpty())
-                                    note(text)
-                                    platform.toast(text)
-                                }
-                            keysRevision++
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(if (busy) Res.string.aether_keys_busy else Res.string.aether_keys_get)) }
+                TextButton(onClick = { apiOpen = !apiOpen }) { Text(stringResource(Res.string.aether_keys_api_title)) }
+                if (apiOpen) {
+                    Hint(Res.string.aether_keys_api_hint)
+                    Field(apiAddress, Res.string.aether_api_address, Res.string.aether_api_address_hint) { apiAddress = it }
+                    Field(apiSni, Res.string.aether_api_sni) { apiSni = it }
+                    Field(apiHost, Res.string.aether_api_host) { apiHost = it }
+                }
+                when {
+                    tools == null -> Hint(Res.string.aether_tools_on_connect)
+                    !ready -> Hint(Res.string.aether_unavailable)
+                }
             }
-            if (tools?.supported != true) Hint(Res.string.aether_unavailable)
 
             if (log.isNotEmpty()) {
                 Label(Res.string.aether_log)
@@ -368,7 +419,7 @@ fun AetherSheet(
                         .verticalScroll(rememberScrollState(), reverseScrolling = true)
                         .padding(10.dp),
                 ) {
-                    log.takeLast(120).forEach {
+                    log.takeLast(150).forEach {
                         Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                     }
                 }
@@ -415,6 +466,23 @@ fun AetherSheet(
 }
 
 @Composable
+private fun ActionRow(text: String, running: Boolean, enabled: Boolean, onClick: () -> Unit, onStop: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(enabled = enabled, onClick = onClick, modifier = Modifier.weight(1f)) {
+            if (running) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(text)
+        }
+        if (running) {
+            Spacer(Modifier.width(8.dp))
+            TextButton(onClick = onStop) { Text(stringResource(Res.string.action_cancel)) }
+        }
+    }
+}
+
+@Composable
 private fun Label(res: StringResource) {
     Text(
         stringResource(res),
@@ -426,8 +494,8 @@ private fun Label(res: StringResource) {
 }
 
 @Composable
-private fun Hint(res: StringResource) {
-    Text(stringResource(res), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Hint(res: StringResource, vararg args: Any) {
+    Text(stringResource(res, *args), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -490,6 +558,14 @@ private fun PresetField(
     }
 }
 
+private fun keyLabel(protocol: String, file: String): StringResource = when (file) {
+    AetherKeys.WIREGUARD -> if (protocol == Aether.PROTOCOL_GOOL) Res.string.aether_key_wireguard_outer else Res.string.aether_key_wireguard
+    AetherKeys.WIREGUARD_INNER -> Res.string.aether_key_wireguard_inner
+    AetherKeys.MASQUE -> if (protocol == Aether.PROTOCOL_MIM) Res.string.aether_key_masque_outer else Res.string.aether_key_masque
+    AetherKeys.MASQUE_INNER -> Res.string.aether_key_masque_inner
+    else -> Res.string.aether_key_gool
+}
+
 @Composable
 private fun scanLabel(mode: String): String = stringResource(
     when (mode) {
@@ -535,16 +611,6 @@ private fun carrierLabel(mode: String, psiphon: Boolean): String = stringResourc
     },
 )
 
-@Composable
-private fun keyKindLabel(kind: String): String = when (kind) {
-    AetherKeys.ALL -> stringResource(Res.string.aether_keys_all)
-    "masque" -> "MASQUE"
-    "gool-classic" -> "WARP-in-WARP"
-    "mim" -> "MASQUE-in-MASQUE"
-    "gool" -> "WireGuard over MASQUE"
-    else -> "WireGuard"
-}
-
 private fun problemText(problem: AetherProblem): StringResource = when (problem) {
     AetherProblem.TorAndPsiphon -> Res.string.aether_problem_tor_psiphon
     AetherProblem.ExitWithCarrier -> Res.string.aether_problem_exit_carrier
@@ -556,6 +622,7 @@ private fun problemText(problem: AetherProblem): StringResource = when (problem)
     AetherProblem.Dns -> Res.string.aether_problem_dns
     AetherProblem.ExitLoc -> Res.string.aether_problem_exit_loc
     AetherProblem.Nat64 -> Res.string.aether_problem_nat64
+    AetherProblem.HandshakeIpv4 -> Res.string.aether_problem_handshake_ipv4
     AetherProblem.EchDns -> Res.string.aether_problem_ech_dns
     AetherProblem.EchDomain -> Res.string.aether_problem_ech_domain
     AetherProblem.FinalMask -> Res.string.aether_problem_final_mask

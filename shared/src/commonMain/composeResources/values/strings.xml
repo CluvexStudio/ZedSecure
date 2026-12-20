@@ -2136,14 +2136,11 @@
     <string name="aether_scan_found_hops">Found outer %1$s and inner %2$s</string>
     <string name="aether_scan_none">No endpoint found</string>
     <string name="aether_keys">WARP keys</string>
-    <string name="aether_keys_none">None yet. One is registered on the first scan or connection.</string>
     <string name="aether_keys_device">Device %1$s</string>
     <string name="aether_keys_get">Get new WARP keys</string>
     <string name="aether_keys_busy">Registering new keys…</string>
     <string name="aether_keys_done">The new WARP keys are in place and are used from the next connection</string>
     <string name="aether_keys_failed">Registering new keys failed; the current keys were kept: %1$s</string>
-    <string name="aether_keys_kind">Which keys</string>
-    <string name="aether_keys_all">All</string>
     <string name="aether_api_address">WARP API address</string>
     <string name="aether_api_sni">WARP API server name</string>
     <string name="aether_api_host">WARP API host</string>
@@ -2165,4 +2162,20 @@
     <string name="aether_problem_ech_domain">The ECH domain must be a domain name such as cloudflare-ech.com</string>
     <string name="aether_problem_final_mask">The finalmask must be a JSON object</string>
     <string name="aether_problem_command">The command has no arguments</string>
+    <string name="aether_scan_cancelled">Scan stopped</string>
+    <string name="aether_keys_cancelled">Stopped; the current keys were kept</string>
+    <string name="aether_problem_handshake_ipv4">The handshake through Psiphon works over IPv4 only; pick IPv4 and an IPv4 endpoint</string>
+    <string name="aether_keys_of">Keys used by %1$s</string>
+    <string name="aether_key_wireguard">WireGuard key</string>
+    <string name="aether_key_wireguard_outer">WireGuard key, outer hop</string>
+    <string name="aether_key_wireguard_inner">WireGuard key, inner hop</string>
+    <string name="aether_key_masque">MASQUE key</string>
+    <string name="aether_key_masque_outer">MASQUE key, outer hop</string>
+    <string name="aether_key_masque_inner">MASQUE key, inner hop</string>
+    <string name="aether_key_gool">WireGuard key inside MASQUE</string>
+    <string name="aether_key_none">Not registered yet; the first scan or connection registers it</string>
+    <string name="aether_keys_api_title">If the WARP API is blocked</string>
+    <string name="aether_keys_api_hint">Where requests for new keys go. Leave these empty to use Cloudflare\'s own address.</string>
+    <string name="aether_api_address_hint">An IP address or domain name, with or without a port</string>
+    <string name="aether_tools_on_connect">On this device the endpoint scan and new keys run when you connect</string>
 </resources>

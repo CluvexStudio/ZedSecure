@@ -2090,14 +2090,11 @@
     <string name="aether_scan_found_hops">Encontrados exterior %1$s e interior %2$s</string>
     <string name="aether_scan_none">No se encontró ningún punto de conexión</string>
     <string name="aether_keys">Claves de WARP</string>
-    <string name="aether_keys_none">Aún no. Se registra una en el primer escaneo o conexión.</string>
     <string name="aether_keys_device">Dispositivo %1$s</string>
     <string name="aether_keys_get">Obtener claves nuevas de WARP</string>
     <string name="aether_keys_busy">Registrando claves nuevas…</string>
     <string name="aether_keys_done">Las claves nuevas de WARP ya están y se usan desde la próxima conexión</string>
     <string name="aether_keys_failed">No se pudieron registrar claves nuevas; se conservaron las actuales: %1$s</string>
-    <string name="aether_keys_kind">Qué claves</string>
-    <string name="aether_keys_all">Todas</string>
     <string name="aether_api_address">Dirección de la API de WARP</string>
     <string name="aether_api_sni">Nombre de servidor de la API de WARP</string>
     <string name="aether_api_host">Host de la API de WARP</string>
@@ -2119,4 +2116,20 @@
     <string name="aether_problem_ech_domain">El dominio de ECH debe ser un nombre como cloudflare-ech.com</string>
     <string name="aether_problem_final_mask">El finalmask debe ser un objeto JSON</string>
     <string name="aether_problem_command">El comando no tiene argumentos</string>
+    <string name="aether_scan_cancelled">Escaneo detenido</string>
+    <string name="aether_keys_cancelled">Detenido; se conservan las claves actuales</string>
+    <string name="aether_problem_handshake_ipv4">El saludo a través de Psiphon solo funciona con IPv4; elige IPv4 y un punto de conexión IPv4</string>
+    <string name="aether_keys_of">Claves que usa %1$s</string>
+    <string name="aether_key_wireguard">Clave de WireGuard</string>
+    <string name="aether_key_wireguard_outer">Clave de WireGuard, salto exterior</string>
+    <string name="aether_key_wireguard_inner">Clave de WireGuard, salto interior</string>
+    <string name="aether_key_masque">Clave de MASQUE</string>
+    <string name="aether_key_masque_outer">Clave de MASQUE, salto exterior</string>
+    <string name="aether_key_masque_inner">Clave de MASQUE, salto interior</string>
+    <string name="aether_key_gool">Clave de WireGuard dentro de MASQUE</string>
+    <string name="aether_key_none">Aún no registrada; el primer escaneo o conexión la registra</string>
+    <string name="aether_keys_api_title">Si la API de WARP está bloqueada</string>
+    <string name="aether_keys_api_hint">A dónde van las solicitudes de claves nuevas. Déjalo vacío para usar la dirección de Cloudflare.</string>
+    <string name="aether_api_address_hint">Una dirección IP o un nombre de dominio, con o sin puerto</string>
+    <string name="aether_tools_on_connect">En este dispositivo, el escaneo y las claves nuevas se hacen al conectar</string>
 </resources>

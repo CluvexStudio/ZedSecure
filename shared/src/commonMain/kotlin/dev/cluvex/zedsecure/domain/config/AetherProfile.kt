@@ -52,7 +52,7 @@ data class AetherProfile(
         get() = handshakeVia.trim().uppercase().takeIf { it.length == 2 && it.all { c -> c in 'A'..'Z' } }
 
     val takesHandshakeVia: Boolean
-        get() = overMasque && warpUsed && !onHttp2 && !reverse
+        get() = overMasque && psiphon == Aether.OFF && tor == Aether.OFF && !onHttp2
 
     val usesHandshakeVia: Boolean get() = takesHandshakeVia && handshakeRegion != null
 
@@ -112,6 +112,9 @@ data class AetherProfile(
         if (onHttp2 && fragment) {
             if (fragmentSize.isNotBlank() && AetherRange.parse(fragmentSize, AetherRange.FRAGMENT_SIZE) == null) return AetherProblem.Fragment
             if (fragmentDelay.isNotBlank() && AetherRange.parse(fragmentDelay, AetherRange.FRAGMENT_DELAY) == null) return AetherProblem.Fragment
+        }
+        if (usesHandshakeVia && (ipVersion == Aether.IP_V6 || pinnedEndpoint()?.host?.contains(':') == true)) {
+            return AetherProblem.HandshakeIpv4
         }
         if (twoHops) {
             val o = outer.trim()
@@ -174,6 +177,7 @@ enum class AetherProblem {
     Dns,
     ExitLoc,
     Nat64,
+    HandshakeIpv4,
     EchDns,
     EchDomain,
     FinalMask,
@@ -446,7 +450,6 @@ enum class AetherFingerprint(
         certCompression = "brotli",
         alps = "new",
         trustAnchors = CHROME_TRUST_ANCHORS,
-        serverPadding = 6000,
         echGrease = true,
     ),
     CHROME_120(

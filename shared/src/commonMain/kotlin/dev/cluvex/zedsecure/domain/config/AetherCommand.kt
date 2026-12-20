@@ -24,35 +24,13 @@ object AetherCommand {
             addAll(listOf("--config", configPath))
             addAll(listOf("--protocol", Aether.coreProtocol(p.protocol)))
             if (p.protocol == Aether.PROTOCOL_GOOL) add("--gool-classic")
-            addAll(listOf("--scan", p.scanMode.takeIf { it in Aether.SCAN_MODES } ?: Aether.SCAN_BALANCED))
-            p.obfuscation.takeIf { it in Aether.OBFUSCATIONS && it != Aether.AUTO && !http2 }
-                ?.let { addAll(listOf("--noize", it)) }
-            addAll(listOf("--ip", p.ipVersion.takeIf { it in Aether.IP_VERSIONS } ?: Aether.IP_V4))
+            addAll(transportArguments(p, tcpOnlyUpstream))
             Aether.dnsList(p.dns)?.takeIf { it.isNotEmpty() }?.let { addAll(listOf("--dns", it.joinToString(","))) }
-            Aether.exitLocOf(p.exitLoc)?.takeIf { it.isNotEmpty() }?.let { addAll(listOf("--exit-loc", it)) }
-            if (p.overMasque) {
-                addAll(listOf("--masque-sni", Aether.masqueSniOf(p.masqueSni) ?: Aether.DEFAULT_MASQUE_SNI))
-                if (http2) {
-                    add("--h2")
-                    if (p.fragment) {
-                        add("--fragment")
-                        AetherRange.parse(p.fragmentSize, AetherRange.FRAGMENT_SIZE)
-                            ?.let { addAll(listOf("--fragment-size", it.toString())) }
-                        AetherRange.parse(p.fragmentDelay, AetherRange.FRAGMENT_DELAY)
-                            ?.let { addAll(listOf("--fragment-delay", it.toString())) }
-                    }
-                }
-                if (p.ech) {
-                    addAll(listOf("--ech", "auto"))
-                    addAll(listOf("--ech-dns", p.echDns.trim().takeIf { Aether.isEchDns(it) } ?: Aether.DEFAULT_ECH_DNS))
-                    addAll(listOf("--ech-domain", p.echDomain.trim().takeIf { Aether.isDomain(it) } ?: Aether.DEFAULT_ECH_DOMAIN))
-                }
-                addAll(AetherFingerprint.of(p.fingerprint).arguments)
-                if (!http2) {
-                    p.opener.takeIf { it in Aether.OPENERS && it != Aether.AUTO }?.let { addAll(listOf("--opener", it)) }
-                }
-            }
-            if (handshakeVia != null && p.overMasque && !http2) addAll(listOf("--handshake-via", handshakeVia))
+            val handshake = handshakeVia?.takeIf { p.overMasque && !http2 }
+            val exitLoc = Aether.exitLocOf(p.exitLoc)?.takeIf { it.isNotEmpty() }
+                ?: p.handshakeRegion?.takeIf { handshake != null && !namesNat64(p) }
+            exitLoc?.let { addAll(listOf("--exit-loc", it)) }
+            handshake?.let { addAll(listOf("--handshake-via", it)) }
             when {
                 p.protocol == Aether.PROTOCOL_WG_OVER_MASQUE -> {
                     AetherEndpoint.parse(p.outer).takeUnless { scan }?.let { addAll(listOf("--peer", it.toString())) }
@@ -74,6 +52,41 @@ object AetherCommand {
             addAll(listOf("--log-level", logLevel))
         }
     }
+
+    fun transportArguments(profile: AetherProfile, tcpOnly: Boolean): List<String> {
+        val p = profile
+        val http2 = p.overMasque && (p.onHttp2 || tcpOnly)
+        return buildList {
+            addAll(listOf("--scan", p.scanMode.takeIf { it in Aether.SCAN_MODES } ?: Aether.SCAN_BALANCED))
+            p.obfuscation.takeIf { it in Aether.OBFUSCATIONS && it != Aether.AUTO && !http2 }
+                ?.let { addAll(listOf("--noize", it)) }
+            addAll(listOf("--ip", p.ipVersion.takeIf { it in Aether.IP_VERSIONS } ?: Aether.IP_V4))
+            if (!p.overMasque) return@buildList
+            addAll(listOf("--masque-sni", Aether.masqueSniOf(p.masqueSni) ?: Aether.DEFAULT_MASQUE_SNI))
+            if (http2) {
+                add("--h2")
+                if (p.fragment) {
+                    add("--fragment")
+                    AetherRange.parse(p.fragmentSize, AetherRange.FRAGMENT_SIZE)
+                        ?.let { addAll(listOf("--fragment-size", it.toString())) }
+                    AetherRange.parse(p.fragmentDelay, AetherRange.FRAGMENT_DELAY)
+                        ?.let { addAll(listOf("--fragment-delay", it.toString())) }
+                }
+            }
+            if (p.ech) {
+                addAll(listOf("--ech", "auto"))
+                addAll(listOf("--ech-dns", p.echDns.trim().takeIf { Aether.isEchDns(it) } ?: Aether.DEFAULT_ECH_DNS))
+                addAll(listOf("--ech-domain", p.echDomain.trim().takeIf { Aether.isDomain(it) } ?: Aether.DEFAULT_ECH_DOMAIN))
+            }
+            addAll(AetherFingerprint.of(p.fingerprint).arguments)
+            if (!http2) {
+                p.opener.takeIf { it in Aether.OPENERS && it != Aether.AUTO }?.let { addAll(listOf("--opener", it)) }
+            }
+        }
+    }
+
+    private fun namesNat64(p: AetherProfile): Boolean =
+        p.protocol == Aether.PROTOCOL_WG_OVER_MASQUE && Aether.nat64Of(p.nat64).let { it != null && it.isNotEmpty() && it != Aether.OFF }
 
     fun preview(profile: AetherProfile): String =
         (listOf("aether") + build(profile.copy(command = ""), Aether.PREVIEW_PORT, "aether.toml")

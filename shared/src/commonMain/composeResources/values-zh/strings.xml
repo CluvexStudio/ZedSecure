@@ -2137,14 +2137,11 @@
     <string name="aether_scan_found_hops">已找到外层 %1$s 和内层 %2$s</string>
     <string name="aether_scan_none">未找到端点</string>
     <string name="aether_keys">WARP 密钥</string>
-    <string name="aether_keys_none">还没有。首次扫描或连接时会注册一个。</string>
     <string name="aether_keys_device">设备 %1$s</string>
     <string name="aether_keys_get">获取新的 WARP 密钥</string>
     <string name="aether_keys_busy">正在注册新密钥…</string>
     <string name="aether_keys_done">新的 WARP 密钥已就位，下次连接起生效</string>
     <string name="aether_keys_failed">注册新密钥失败，已保留当前密钥：%1$s</string>
-    <string name="aether_keys_kind">哪些密钥</string>
-    <string name="aether_keys_all">全部</string>
     <string name="aether_api_address">WARP API 地址</string>
     <string name="aether_api_sni">WARP API 服务器名称</string>
     <string name="aether_api_host">WARP API 主机</string>
@@ -2166,4 +2163,20 @@
     <string name="aether_problem_ech_domain">ECH 域名必须是域名，如 cloudflare-ech.com</string>
     <string name="aether_problem_final_mask">finalmask 必须是 JSON 对象</string>
     <string name="aether_problem_command">命令没有参数</string>
+    <string name="aether_scan_cancelled">扫描已停止</string>
+    <string name="aether_keys_cancelled">已停止，当前密钥保持不变</string>
+    <string name="aether_problem_handshake_ipv4">通过 Psiphon 握手仅支持 IPv4，请选择 IPv4 和 IPv4 端点</string>
+    <string name="aether_keys_of">%1$s 使用的密钥</string>
+    <string name="aether_key_wireguard">WireGuard 密钥</string>
+    <string name="aether_key_wireguard_outer">WireGuard 密钥（外层跳点）</string>
+    <string name="aether_key_wireguard_inner">WireGuard 密钥（内层跳点）</string>
+    <string name="aether_key_masque">MASQUE 密钥</string>
+    <string name="aether_key_masque_outer">MASQUE 密钥（外层跳点）</string>
+    <string name="aether_key_masque_inner">MASQUE 密钥（内层跳点）</string>
+    <string name="aether_key_gool">MASQUE 内的 WireGuard 密钥</string>
+    <string name="aether_key_none">尚未注册，首次扫描或连接时会自动注册</string>
+    <string name="aether_keys_api_title">如果 WARP API 被屏蔽</string>
+    <string name="aether_keys_api_hint">新密钥请求发送到哪里。留空则使用 Cloudflare 自己的地址。</string>
+    <string name="aether_api_address_hint">IP 地址或域名，可带端口</string>
+    <string name="aether_tools_on_connect">在此设备上，端点扫描和新密钥会在连接时进行</string>
 </resources>

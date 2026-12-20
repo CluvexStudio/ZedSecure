@@ -2129,14 +2129,11 @@
     <string name="aether_scan_found_hops">هاپ بیرونی %1$s و درونی %2$s پیدا شد</string>
     <string name="aether_scan_none">اندپوینتی پیدا نشد</string>
     <string name="aether_keys">کلیدهای WARP</string>
-    <string name="aether_keys_none">هنوز نیست. اولین اسکن یا اتصال یکی ثبت می‌کند.</string>
     <string name="aether_keys_device">دستگاه %1$s</string>
     <string name="aether_keys_get">گرفتن کلیدهای جدید WARP</string>
     <string name="aether_keys_busy">در حال ثبت کلیدهای جدید…</string>
     <string name="aether_keys_done">کلیدهای جدید WARP جایگزین شدند و از اتصال بعدی استفاده می‌شوند</string>
     <string name="aether_keys_failed">ثبت کلیدهای جدید نشد؛ کلیدهای فعلی سر جایشان هستند: %1$s</string>
-    <string name="aether_keys_kind">کدام کلیدها</string>
-    <string name="aether_keys_all">همه</string>
     <string name="aether_api_address">آدرس API وارپ</string>
     <string name="aether_api_sni">نام سرور API وارپ</string>
     <string name="aether_api_host">هاست API وارپ</string>
@@ -2158,4 +2155,20 @@
     <string name="aether_problem_ech_domain">دامنهٔ ECH باید یک دامنه مثل cloudflare-ech.com باشد</string>
     <string name="aether_problem_final_mask">finalmask باید یک شیء JSON باشد</string>
     <string name="aether_problem_command">دستور هیچ آرگومانی ندارد</string>
+    <string name="aether_scan_cancelled">اسکن متوقف شد</string>
+    <string name="aether_keys_cancelled">متوقف شد؛ کلیدهای فعلی سر جایشان ماندند</string>
+    <string name="aether_problem_handshake_ipv4">دست‌دادن از طریق سایفون فقط روی IPv4 کار می‌کند؛ IPv4 و یک اندپوینت IPv4 انتخاب کنید</string>
+    <string name="aether_keys_of">کلیدهایی که %1$s استفاده می‌کند</string>
+    <string name="aether_key_wireguard">کلید WireGuard</string>
+    <string name="aether_key_wireguard_outer">کلید WireGuard، هاپ بیرونی</string>
+    <string name="aether_key_wireguard_inner">کلید WireGuard، هاپ درونی</string>
+    <string name="aether_key_masque">کلید MASQUE</string>
+    <string name="aether_key_masque_outer">کلید MASQUE، هاپ بیرونی</string>
+    <string name="aether_key_masque_inner">کلید MASQUE، هاپ درونی</string>
+    <string name="aether_key_gool">کلید WireGuard داخل MASQUE</string>
+    <string name="aether_key_none">هنوز ثبت نشده؛ اولین اسکن یا اتصال آن را ثبت می‌کند</string>
+    <string name="aether_keys_api_title">اگر API وارپ مسدود است</string>
+    <string name="aether_keys_api_hint">درخواست کلید جدید به کجا برود. خالی بگذارید تا آدرس خود کلودفلر استفاده شود.</string>
+    <string name="aether_api_address_hint">یک IP یا نام دامنه، با پورت یا بدون آن</string>
+    <string name="aether_tools_on_connect">روی این دستگاه اسکن اندپوینت و گرفتن کلید هنگام اتصال انجام می‌شود</string>
 </resources>

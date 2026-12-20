@@ -6,6 +6,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -22,38 +24,50 @@ class JvmAetherTools(
         File(directory, name).takeIf { it.isFile }?.let { runCatching { AetherKeys.parseIdentity(name, it.readText()) }.getOrNull() }
     }
 
-    override suspend fun register(kind: String, api: AetherApi, onLine: (String) -> Unit): Result<Unit> = withContext(Dispatchers.IO) {
+    override suspend fun register(profile: AetherProfile, api: AetherApi, onLine: (String) -> Unit): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val renewal = File(directory, "renewal").apply { deleteRecursively(); mkdirs() }
-            val arguments = listOf("--register", kind, "--config", File(renewal, "aether.toml").absolutePath) +
-                api.arguments() + listOf("--log-level", "info")
-            val code = run(arguments, renewal, REGISTER_MS) { line -> onLine(line); false }
-            val produced = renewal.listFiles { f -> f.isFile && f.name.endsWith(".toml") && "lastconn" !in f.name }.orEmpty()
-            if (produced.isEmpty()) {
-                renewal.deleteRecursively()
-                error("no keys were registered (exit $code)")
-            }
-            produced.forEach { it.copyTo(File(directory, it.name), overwrite = true) }
+            val renewal = File(directory.parentFile ?: directory, "${directory.name}-renewal")
             renewal.deleteRecursively()
-            Unit
+            renewal.mkdirs()
+            try {
+                val arguments = listOf("--config", File(renewal, AetherKeys.WIREGUARD).absolutePath) + AetherKeys.arguments(profile, api)
+                var registered = false
+                val code = run(arguments, renewal, REGISTER_MS) { line ->
+                    onLine(line)
+                    if (AetherKeys.isRegistered(line)) registered = true
+                    false
+                }
+                val wanted = AetherKeys.filesOf(profile.protocol)
+                val produced = wanted.map { File(renewal, it) }
+                val readable = produced.all { file -> file.isFile && runCatching { AetherKeys.parseIdentity(file.name, file.readText()) }.getOrNull() != null }
+                if (!readable) error(if (registered) "the new keys could not be read" else "no keys were registered (exit $code)")
+                directory.mkdirs()
+                produced.forEach { file ->
+                    val target = File(directory, file.name)
+                    runCatching { Files.move(file.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE) }
+                        .getOrElse { Files.move(file.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING) }
+                }
+                Unit
+            } finally {
+                renewal.deleteRecursively()
+            }
         }
     }
 
     override suspend fun scan(profile: AetherProfile, onLine: (String) -> Unit): Result<AetherScanResult> = withContext(Dispatchers.IO) {
         runCatching {
-            val state = AetherScanLines.State(needsExit = profile.exitLoc.isNotBlank())
+            val state = AetherScanLines.State(profile.protocol, exitRuled = profile.exitLoc.isNotBlank())
             val arguments = AetherCommand.build(
                 profile.copy(command = ""),
                 bindPort = 0,
-                configPath = File(directory, "aether.toml").absolutePath,
+                configPath = File(directory, AetherKeys.WIREGUARD).absolutePath,
                 scan = true,
             )
             run(arguments, directory, SCAN_MS) { line ->
                 onLine(line)
                 state.feed(line)
-                state.done
             }
-            state.result.takeIf { it.found } ?: error("no endpoint found")
+            state.result ?: error("no endpoint found")
         }
     }
 
@@ -70,10 +84,10 @@ class JvmAetherTools(
         }
         val process = launcher(builder)
         val finished = AtomicBoolean(false)
-        Thread {
+        val reader = Thread {
             runCatching {
                 process.inputStream.bufferedReader().forEachLine { raw ->
-                    if (raw.isBlank()) return@forEachLine
+                    if (raw.isBlank() || finished.get()) return@forEachLine
                     val (level, text) = AetherProcess.parse(raw.trimEnd())
                     LogBus.log(LogSource.Aether, level, text)
                     if (onLine(text)) finished.set(true)
@@ -82,7 +96,8 @@ class JvmAetherTools(
         }.apply { isDaemon = true; name = "aether-tool"; start() }
         try {
             val deadline = System.currentTimeMillis() + timeoutMs
-            while (process.isAlive && !finished.get() && System.currentTimeMillis() < deadline) delay(250)
+            while (process.isAlive && !finished.get() && System.currentTimeMillis() < deadline) delay(200)
+            if (!process.isAlive) reader.join(2_000)
         } finally {
             if (process.isAlive) {
                 process.destroy()
