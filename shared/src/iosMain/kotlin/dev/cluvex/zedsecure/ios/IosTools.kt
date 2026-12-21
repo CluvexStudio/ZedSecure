@@ -114,11 +114,11 @@ internal class IosAetherTools(private val directory: String) : AetherTools {
     private suspend fun run(arguments: List<String>, timeoutMs: Long, onLine: (String) -> Boolean) {
         val lines = Lines(onLine)
         val list = JsonArray(arguments.map { JsonPrimitive(it) }).toString()
-        val reply = reply(IosApp.host.aetherStart(list, lines))
-        if (reply?.get("ok")?.jsonPrimitive?.booleanOrNull != true) {
-            error(reply?.get("error")?.jsonPrimitive?.content ?: "the Aether core is not available")
+        val started = reply(IosApp.host.aetherStart(list, lines))
+        if (started?.get("ok")?.jsonPrimitive?.booleanOrNull != true) {
+            error(started?.get("error")?.jsonPrimitive?.content ?: "the Aether core is not available")
         }
-        val job = reply?.get("job")?.jsonPrimitive?.longOrNull ?: error("the Aether core gave no job")
+        val job = started?.get("job")?.jsonPrimitive?.longOrNull ?: error("the Aether core gave no job")
         try {
             val deadline = currentTimeMillis() + timeoutMs
             while (!lines.finished && currentTimeMillis() < deadline) {

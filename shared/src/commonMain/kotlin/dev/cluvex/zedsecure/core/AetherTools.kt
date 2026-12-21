@@ -77,7 +77,12 @@ object AetherKeys {
         val field = Regex("""^(device_id|ipv4|ipv6)\s*=\s*"([^"]*)"$""")
         text.lineSequence().forEach { raw ->
             val line = raw.trim()
-            if (!insideMultiline) field.matchEntire(line)?.let { fields.putIfAbsent(it.groupValues[1], it.groupValues[2]) }
+            if (!insideMultiline) {
+                field.matchEntire(line)?.let { match ->
+                    val key = match.groupValues[1]
+                    if (key !in fields) fields[key] = match.groupValues[2]
+                }
+            }
             if (Regex("\"\"\"|'''").findAll(line).count() % 2 == 1) insideMultiline = !insideMultiline
         }
         val device = fields["device_id"]?.takeIf { it.isNotBlank() } ?: return null
