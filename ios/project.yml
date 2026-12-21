@@ -30,6 +30,9 @@ targets:
       - path: App
         excludes:
           - Info.plist
+          - PrivacyInfo.xcprivacy
+      - path: App/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: Shared
     settings:
       base:
@@ -84,6 +87,9 @@ targets:
       - path: Tunnel
         excludes:
           - Info.plist
+          - PrivacyInfo.xcprivacy
+      - path: Tunnel/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: Shared
     settings:
       base:
