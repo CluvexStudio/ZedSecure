@@ -2068,6 +2068,12 @@ private fun VpnPage(
                 checked = s.killSwitch,
                 onCheckedChange = { v -> onUpdate { it.copy(killSwitch = v) } },
             )
+            SettingsSwitchRow(
+                title = stringResource(Res.string.title_pref_hide_from_recents),
+                summary = stringResource(Res.string.summary_pref_hide_from_recents),
+                checked = s.hideFromRecents,
+                onCheckedChange = { v -> onUpdate { it.copy(hideFromRecents = v) } },
+            )
             if (!batteryPlatform.isComputer) {
                 SettingsSwitchRow(
                     title = stringResource(Res.string.bento_net_change_title),

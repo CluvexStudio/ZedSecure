@@ -2179,4 +2179,7 @@
     <string name="aether_keys_api_hint">新密钥请求发送到哪里。留空则使用 Cloudflare 自己的地址。</string>
     <string name="aether_api_address_hint">IP 地址或域名，可带端口</string>
     <string name="aether_tools_on_connect">在此设备上，端点扫描和新密钥会在连接时进行</string>
+
+    <string name="title_pref_hide_from_recents">在最近任务中隐藏</string>
+    <string name="summary_pref_hide_from_recents">让 ZedSecure 不出现在最近任务列表里，切换应用时看不到它的卡片。</string>
 </resources>

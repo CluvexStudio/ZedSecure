@@ -2178,4 +2178,7 @@
     <string name="aether_keys_api_hint">Where requests for new keys go. Leave these empty to use Cloudflare\'s own address.</string>
     <string name="aether_api_address_hint">An IP address or domain name, with or without a port</string>
     <string name="aether_tools_on_connect">On this device the endpoint scan and new keys run when you connect</string>
+
+    <string name="title_pref_hide_from_recents">Hide from recent apps</string>
+    <string name="summary_pref_hide_from_recents">Keep ZedSecure out of the Android recent-apps list, so its card does not appear when switching apps.</string>
 </resources>
