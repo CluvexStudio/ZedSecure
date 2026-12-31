@@ -7,7 +7,7 @@ class ZeptunTun(
     private val zeptun: File,
     private val socksPort: Int,
     private val workDir: File,
-    private val bypassIps: List<String> = emptyList(),
+    bypassIps: List<String> = emptyList(),
     private val udpOverTcp: Boolean = false,
     private val dnsServers: String = DEFAULT_DNS,
     private val includeOnly: List<String> = emptyList(),
@@ -16,6 +16,17 @@ class ZeptunTun(
 ) : DesktopTun {
     @Volatile private var state: File? = null
     @Volatile private var windowsUp = false
+
+    private val macBypass: List<String>
+    private val excluded: List<String>
+
+    init {
+        // Only one owner per route. Zeptun keeps IPv6 on macOS and both families on Windows.
+        val (helper, engine) = bypassIps.mapNotNull(::hostPrefix).distinct()
+            .partition { os == Os.MACOS && it.endsWith("/32") }
+        macBypass = helper.map { it.removeSuffix("/32") }
+        excluded = engine
+    }
 
     internal fun toml(strictFirewall: Boolean = os == Os.WINDOWS && ZeptunBinary.hasStrictFirewall(zeptun)): String = buildString {
         appendLine("preset = \"desktop\"")
@@ -46,7 +57,6 @@ class ZeptunTun(
             if (apps.isNotEmpty()) appendLine("allow_app = ${tomlList(apps)}")
         }
         if (includeOnly.isNotEmpty()) appendLine("include = ${tomlList(includeOnly)}")
-        val excluded = bypassIps.mapNotNull(::hostPrefix).distinct()
         if (excluded.isNotEmpty()) appendLine("exclude = ${tomlList(excluded)}")
         appendLine()
         appendLine("[dns]")
@@ -100,7 +110,7 @@ class ZeptunTun(
     }
 
     private fun startMac(): Boolean {
-        val up = MacTunHelper.up(workDir, zeptun, toml())
+        val up = MacTunHelper.up(workDir, zeptun, toml(), macBypass)
         if (!up) MacTunHelper.lastLog().forEach { println("[zeptun] $it") }
         return up
     }
