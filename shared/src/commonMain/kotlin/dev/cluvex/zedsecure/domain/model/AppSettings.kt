@@ -481,6 +481,8 @@ data class AppSettings(
 
     val killSwitch: Boolean = false,
 
+    val hideFromRecents: Boolean = false,
+
     val torBridgesMode: String = "none",
 
     val torBridgeTransport: String = "obfs4",

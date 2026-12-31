@@ -260,6 +260,7 @@ class SettingsRepository(context: Context) {
             sshMaxChannels = prefs.getInt("ssh_max_channels", d.sshMaxChannels),
 
             killSwitch = prefs.getBoolean("kill_switch", d.killSwitch),
+            hideFromRecents = prefs.getBoolean("hide_from_recents", d.hideFromRecents),
 
             bento = prefs.getString("bento_prefs", null)
                 ?.let { runCatching { aiJson.decodeFromString(BentoPrefs.serializer(), it) }.getOrNull() }
@@ -491,6 +492,7 @@ class SettingsRepository(context: Context) {
             putInt("ssh_max_channels", s.sshMaxChannels)
 
             putBoolean("kill_switch", s.killSwitch)
+            putBoolean("hide_from_recents", s.hideFromRecents)
 
             putString("bento_prefs", aiJson.encodeToString(BentoPrefs.serializer(), s.bento))
             putString("glass_prefs", aiJson.encodeToString(GlassPrefs.serializer(), s.glass))

@@ -306,6 +306,13 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         setContent {
             val settings by repo.settings.collectAsStateWithLifecycle()
+            val hideRecents = settings.hideFromRecents
+            androidx.compose.runtime.LaunchedEffect(hideRecents) {
+                runCatching {
+                    getSystemService(android.app.ActivityManager::class.java)
+                        ?.appTasks?.forEach { it.setExcludeFromRecents(hideRecents) }
+                }
+            }
             val dark = when (settings.themeMode) {
                 ThemeMode.System -> isSystemInDarkTheme()
                 ThemeMode.Light -> false

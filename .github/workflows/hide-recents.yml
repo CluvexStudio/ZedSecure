@@ -1,0 +1,22 @@
+name: hide-from-recents
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: python3 .github/scripts/hide_recents.py
+      - name: Commit to branch
+        run: |
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git checkout -b feature/hide-from-recents
+          git add -A
+          git commit -m "Add hide from recent apps setting"
+          git push -f origin HEAD:feature/hide-from-recents
