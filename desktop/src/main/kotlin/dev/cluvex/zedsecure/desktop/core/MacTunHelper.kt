@@ -17,13 +17,11 @@ internal object MacTunHelper {
     val dnsLeftBehind: Boolean get() = File(ZeptunTun.MAC_DNS_RESTORE).isFile
 
     @Synchronized
-    fun up(workDir: File, zeptun: File, toml: String): Boolean {
+    fun up(workDir: File, zeptun: File, toml: String, bypass: List<String>): Boolean {
         val ctrl = ensure(workDir, zeptun, HevBinary.extract(workDir)) ?: return false
         listOf("ready", "failed", "lost", "stop").forEach { File(ctrl, it).delete() }
         File(ctrl, "zeptun.toml").writeText(toml)
-        File(ctrl, "engine").writeText("zeptun")
-        File(ctrl, "start").writeText("start")
-        return awaitReady(ctrl)
+        return start(ctrl, "zeptun", bypass)
     }
 
     @Synchronized
@@ -32,8 +30,12 @@ internal object MacTunHelper {
         listOf("ready", "failed", "lost", "stop").forEach { File(ctrl, it).delete() }
         File(ctrl, "hev.yml").writeText(yaml)
         File(ctrl, "dns").writeText(dns)
+        return start(ctrl, "hev", bypass)
+    }
+
+    private fun start(ctrl: File, engine: String, bypass: List<String>): Boolean {
         File(ctrl, "bypass").writeText(bypass.joinToString("") { "$it\n" })
-        File(ctrl, "engine").writeText("hev")
+        File(ctrl, "engine").writeText(engine)
         File(ctrl, "start").writeText("start")
         return awaitReady(ctrl)
     }
@@ -185,6 +187,7 @@ internal object MacTunHelper {
         |fi
         |ZP=
         |TUNIF=
+        |${checkNotNull(javaClass.getResource("mac-bypass.sh")).readText()}
         |TUN_DNS=${ZeptunTun.MAC_TUN_DNS}
         |restore_dns() {
         |  [ -f "${'$'}1" ] || return 0
@@ -233,16 +236,23 @@ internal object MacTunHelper {
         |  fi
         |  ZP=
         |  TUNIF=
+        |  stop_bypass
         |  rm -f "${'$'}CTRL/ready"
         |}
         |tun_up() {
         |  tun_down
         |  rm -f "${'$'}CTRL/failed" "${'$'}CTRL/lost"
+        |  if [ -s "${'$'}RUN/owned" ]; then
+        |    echo "macOS could not remove the previous tunnel's bypass routes" >"${'$'}CTRL/failed"
+        |    return
+        |  fi
+        |  start_bypass
         |  if [ "${'$'}(cat "${'$'}CTRL/engine" 2>/dev/null)" = hev ]; then
         |    hev_up
         |  else
         |    zeptun_up
         |  fi
+        |  [ -n "${'$'}ZP" ] || stop_bypass
         |}
         |hev_up() {
         |  TUN_DNS=${'$'}(cat "${'$'}CTRL/dns" 2>/dev/null)
@@ -271,13 +281,6 @@ internal object MacTunHelper {
         |    return
         |  fi
         |  : > "${'$'}RUN/routes"
-        |  GW=${'$'}(route -n get default 2>/dev/null | awk '/gateway:/ { print ${'$'}2; exit }')
-        |  if [ -n "${'$'}GW" ] && [ -f "${'$'}CTRL/bypass" ]; then
-        |    while IFS= read -r ip; do
-        |      case ${'$'}ip in ''|*[!0-9.]*) continue ;; esac
-        |      route -n add -host "${'$'}ip" "${'$'}GW" >/dev/null 2>&1 && echo "-host ${'$'}ip" >> "${'$'}RUN/routes"
-        |    done < "${'$'}CTRL/bypass"
-        |  fi
         |  for net in 0.0.0.0/1 128.0.0.0/1; do
         |    if ! route -n add -net "${'$'}net" -interface "${'$'}TUNIF" >/dev/null 2>&1; then
         |      echo "macOS refused the tunnel route ${'$'}net" >"${'$'}CTRL/failed"
@@ -343,6 +346,7 @@ internal object MacTunHelper {
         |    tun_down
         |    echo "zeptun stopped" >"${'$'}CTRL/lost"
         |  fi
+        |  poll_bypass
         |  sleep 0.25
         |done
         |exit 0
